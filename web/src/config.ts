@@ -9,3 +9,5 @@ export async function loadConfig() {
   try { config = { ...config, ...(await (await fetch('/config.json', { cache: 'no-store' })).json()) }; } catch { /* defaults */ }
 }
 export const TEAM = { name: 'Knights', full: 'Delaware Knights Hockey', short: 'DEK' };
+/** Month (1-12) a new season starts in. Games from this month on count toward the next season, e.g. Aug 2026 -> "2026-27". */
+export const SEASON_START_MONTH = 8;

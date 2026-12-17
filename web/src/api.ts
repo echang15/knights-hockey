@@ -1,4 +1,4 @@
-import type { Checkin, Collection, Game, Player, Post } from '../../shared/types';
+import type { Checkin, Collection, Game, ImportBatch, Player, Post, SeasonStat } from '../../shared/types';
 import { config } from './config';
 import { authHeader, signOut } from './auth';
 import type { AlbumDetail, AlbumSummary, Album, MediaView, Me, Member } from '../../shared/types';
@@ -15,17 +15,22 @@ export const list = <T,>(c: Collection): Promise<T[]> => req('/' + c);
 export const save = (c: Collection, item: { id: string }) => req(`/${c}/${item.id}`, { method: 'PUT', body: JSON.stringify(item) });
 export const remove = (c: Collection, id: string) => req(`/${c}/${id}`, { method: 'DELETE' });
 
-export interface Data { players: Player[]; games: Game[]; posts: Post[]; checkins: Checkin[]; me: Me | null }
+export interface Data { players: Player[]; games: Game[]; posts: Post[]; checkins: Checkin[]; seasonStats: SeasonStat[]; me: Me | null }
 export const checkin = (gameId: string, playerId: string, status: 'in' | 'out') =>
   req(`/games/${gameId}/checkin`, { method: 'POST', body: JSON.stringify({ playerId, status }) });
 /** Check-ins are members-only, so guests never request them. */
 export async function loadAll(isMember: boolean): Promise<Data> {
-  const [players, games, posts, checkins, me] = await Promise.all([list<Player>('players'), list<Game>('games'), list<Post>('posts'), isMember ? list<Checkin>('checkins') : Promise.resolve([]), isMember ? (req('/me') as Promise<Me>) : Promise.resolve(null)]);
+  const [players, games, posts, seasonStats, checkins, me] = await Promise.all([list<Player>('players'), list<Game>('games'), list<Post>('posts'),
+    list<SeasonStat>('seasonstats').catch(() => [] as SeasonStat[]), // tolerate an older API that predates imports
+    isMember ? list<Checkin>('checkins') : Promise.resolve([]), isMember ? (req('/me') as Promise<Me>) : Promise.resolve(null)]);
   games.sort((a, b) => a.date.localeCompare(b.date));
   posts.sort((a, b) => b.date.localeCompare(a.date));
   players.sort((a, b) => a.number - b.number);
-  return { players, games, posts, checkins, me };
+  return { players, games, posts, checkins, seasonStats, me };
 }
+// --- legacy import (admins)
+export const importBatch = (b: ImportBatch): Promise<{ players: number; seasonStats: number }> => req('/import', { method: 'POST', body: JSON.stringify(b) });
+export const deleteSeason = (season: string): Promise<{ removed: number }> => req('/import/delete-season', { method: 'POST', body: JSON.stringify({ season }) });
 export async function uploadPhoto(playerId: string, base64Jpeg: string): Promise<string> {
   return (await req(`/photos/${playerId}`, { method: 'PUT', body: JSON.stringify({ image: base64Jpeg }) })).url;
 }

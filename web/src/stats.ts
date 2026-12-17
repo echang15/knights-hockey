@@ -1,4 +1,5 @@
-import type { Game, Player } from '../../shared/types';
+import type { Game, Player, SeasonStat } from '../../shared/types';
+import { SEASON_START_MONTH } from './config';
 
 export const finals = (games: Game[]) => games.filter((g) => g.status === 'final' && g.ourScore != null && g.theirScore != null);
 
@@ -17,7 +18,8 @@ export function record(games: Game[]) {
 export interface Skater { player: Player; gp: number; g: number; a: number; pts: number; pim: number; sog: number; shPct: number }
 export interface Goalie { player: Player; gp: number; sa: number; ga: number; sv: number; svPct: number; gaa: number }
 
-export function playerStats(players: Player[], games: Game[]) {
+/** Totals from per-game box scores plus any imported season totals (legacy seasons). */
+export function playerStats(players: Player[], games: Game[], legacy: SeasonStat[] = []) {
   const skaters: Skater[] = [], goalies: Goalie[] = [];
   for (const p of players) {
     let gp = 0, g = 0, a = 0, pim = 0, sog = 0, sa = 0, ga = 0;
@@ -25,6 +27,10 @@ export function playerStats(players: Player[], games: Game[]) {
       const l = game.lines?.find((x) => x.playerId === p.id);
       if (!l) continue;
       gp++; g += l.g ?? 0; a += l.a ?? 0; pim += l.pim ?? 0; sog += l.sog ?? 0; sa += l.sa ?? 0; ga += l.ga ?? 0;
+    }
+    for (const l of legacy) {
+      if (l.playerId !== p.id) continue;
+      gp += l.gp; g += l.g ?? 0; a += l.a ?? 0; pim += l.pim ?? 0; sog += l.sog ?? 0; sa += l.sa ?? 0; ga += l.ga ?? 0;
     }
     if (p.position === 'G') goalies.push({ player: p, gp, sa, ga, sv: sa - ga, svPct: sa ? (sa - ga) / sa : 0, gaa: gp ? ga / gp : 0 });
     else skaters.push({ player: p, gp, g, a, pts: g + a, pim, sog, shPct: sog ? g / sog : 0 });
@@ -67,4 +73,40 @@ export function gameLog(playerId: string, games: Game[]) {
     .map((g) => ({ game: g, line: g.lines?.find((l) => l.playerId === playerId) }))
     .filter((x) => x.line)
     .reverse();
+}
+
+// ---------------------------------------------------------------- seasons
+/** Hockey season a game date falls in, e.g. 2026-11-14 -> "2026-27" (seasons start in SEASON_START_MONTH). */
+export function seasonOf(iso: string): string {
+  const y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7));
+  const start = m >= SEASON_START_MONTH ? y : y - 1;
+  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
+}
+
+/** Tidy the ways people write a season: "2019-2020", "2019/20", "2019–20", "19-20" -> "2019-20". Anything else is kept as typed. */
+export function normalizeSeason(raw: string): string {
+  const t = raw.trim();
+  const m = /^(\d{2}|\d{4})\s*[-/–—]\s*(\d{2}|\d{4})$/.exec(t);
+  if (!m) return t;
+  const a = m[1].length === 2 ? 2000 + Number(m[1]) : Number(m[1]);
+  return `${a}-${m[2].slice(-2)}`;
+}
+
+/** The season the site is "in": the newest season that has a game on the schedule, else today's. */
+export const currentSeason = (games: Game[]) => (games.length ? seasonOf(games[games.length - 1].date) : seasonOf(new Date().toISOString()));
+
+/** Every season with results (from games or imports), newest first. */
+export function seasonsOf(games: Game[], legacy: SeasonStat[]): string[] {
+  const set = new Set([...finals(games).map((g) => seasonOf(g.date)), ...legacy.map((l) => l.season)]);
+  return [...set].sort((a, b) => b.localeCompare(a));
+}
+
+export const gamesIn = (games: Game[], season: string) => games.filter((g) => seasonOf(g.date) === season);
+
+/** One player's per-season totals (box scores and imports combined), oldest first. */
+export function seasonBySeason(player: Player, games: Game[], legacy: SeasonStat[]) {
+  return [...seasonsOf(games, legacy)].reverse().map((season) => {
+    const { skaters, goalies } = playerStats([player], gamesIn(games, season), legacy.filter((l) => l.season === season));
+    return { season, skater: skaters[0], goalie: goalies[0] };
+  }).filter((r) => (r.skater ?? r.goalie)!.gp > 0);
 }

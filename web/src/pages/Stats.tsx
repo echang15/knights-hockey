@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useData } from '../DataContext';
 import { Link } from 'react-router-dom';
-import { pct, playerStats, ranked, record } from '../stats';
+import { currentSeason, gamesIn, pct, playerStats, ranked, record, seasonsOf } from '../stats';
 import { Avatar } from '../components/Avatar';
 import { LeaderCard } from '../components/LeaderCard';
 
@@ -11,26 +11,45 @@ function useSort<T>(rows: T[], init: keyof T & string) {
   return { sorted, key, th: (k: string, label: string) => <th className={key === k ? 'on' : ''} onClick={() => setKey(k)}>{label}</th> };
 }
 
+const ALL = 'all';
+
 export default function Stats() {
   const { data } = useData();
-  const { games, players } = data!;
-  const rec = record(games);
+  const { games, players, seasonStats } = data!;
+  const current = currentSeason(games);
+  const seasons = [...new Set([current, ...seasonsOf(games, seasonStats)])].sort((a, b) => b.localeCompare(a));
+  const [season, setSeason] = useState(current);
   const [showRetired, setShowRetired] = useState(false);
+  const allTime = season === ALL;
+  const sGames = allTime ? games : gamesIn(games, season);
+  const sLegacy = allTime ? seasonStats : seasonStats.filter((l) => l.season === season);
+  const rec = record(sGames);
   const hasRetired = players.some((p) => p.retired);
-  const { skaters, goalies } = playerStats(showRetired ? players : players.filter((p) => !p.retired), games);
+  // A single season lists whoever played in it (plus, for the current season, the whole active roster).
+  // All-time lists the active roster, and alumni when the box is ticked.
+  const pool = allTime ? (showRetired ? players : players.filter((p) => !p.retired)) : players;
+  const all = playerStats(pool, sGames, sLegacy);
+  const keep = <T extends { gp: number; player: { retired?: boolean } }>(r: T) => allTime || r.gp > 0 || (season === current && !r.player.retired);
+  const skaters = all.skaters.filter(keep), goalies = all.goalies.filter(keep);
   const pointsBoard = ranked(skaters, (r) => r.pts, (a, b) => b.g - a.g || a.gp - b.gp);
   const sk = useSort(skaters.map((s) => ({ ...s, name: s.player.name })), 'pts');
   const gl = useSort(goalies, 'svPct');
+  const imported = sGames.every((g) => g.status !== 'final') && sLegacy.length > 0;
   return (
     <>
       <h1 className="page">Stats</h1>
-      <div className="tiles">
+      {seasons.length > 1 && (
+        <label className="season-pick">Season <select value={season} onChange={(e) => setSeason(e.target.value)}>
+          {seasons.map((s) => <option key={s} value={s}>{s}{s === current ? ' (current)' : ''}</option>)}
+          <option value={ALL}>All-time</option>
+        </select></label>
+      )}
+      {rec.gp > 0 && <div className="tiles">
         {[['GP', rec.gp], ['W-L-OTL', `${rec.w}-${rec.l}-${rec.otl}`], ['PTS', rec.pts], ['GF', rec.gf], ['GA', rec.ga]].map(([k, v]) => <div key={k} className="tile"><small>{k}</small><b>{v}</b></div>)}
-      </div>
+      </div>}
+      {imported && <p className="muted">Season totals imported from team records; no game-by-game results.</p>}
 
-
-
-      {hasRetired && <label className="check"><input type="checkbox" checked={showRetired} onChange={(e) => setShowRetired(e.target.checked)} /> Include retired players / alumni</label>}
+      {allTime && hasRetired && <label className="check"><input type="checkbox" checked={showRetired} onChange={(e) => setShowRetired(e.target.checked)} /> Include retired players / alumni</label>}
       <h3 className="sect">Team leaders</h3>
       <div className="leader-grid">
         <LeaderCard title="Points" rows={pointsBoard.filter((r) => r.pts > 0).map((r) => ({ player: r.player, value: String(r.pts), rank: r.rank, tied: r.tied }))} />

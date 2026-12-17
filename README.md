@@ -21,6 +21,24 @@ In **Admin → players → Edit**, choose a photo plus optional hometown, height
 
 **Privacy:** the site is public, and many players are minors. Get parent/guardian consent before posting photos or personal details like hometown, height and weight (all optional).
 
+## Importing history (old seasons and alumni)
+
+**Admin → History** imports past seasons from a spreadsheet: one row per player per season, with season totals. Copy the cells from Excel or Google Sheets and paste them in, or upload a `.csv` (there's a template to download).
+
+| Column | |
+|---|---|
+| `Season` | e.g. `2019-20` (`2019/2020`, `19-20` also work) |
+| `Name` | or `First` + `Last`; `Smith, John` works too |
+| `GP` | required on any row with stats |
+| optional | `#`, `Pos` (F/D/G, or C/LW/RW/Goalie…), `G`, `A`, `PIM`, `SOG`, goalie `SA`/`GA` (or `SV`/`GA`), `Retired year`, `Active` |
+
+- You see a preview before anything is saved. Rows with problems are flagged, and nothing is imported until they're fixed.
+- Players are matched to existing ones by name (and by `#`/position when two share a name). Anyone new is created as an **alumnus**, retired in their last imported season (override with `Retired year`, or `Active` = yes). A row with just a name adds a player with no stats.
+- Re-importing the same season and player **replaces** that line, so you can fix the spreadsheet and import again. **Delete season** removes a season's imported totals (players stay).
+- Imported totals are added to any game-by-game box scores. Don't import a season whose games are already entered game by game, or it gets counted twice (the preview warns you).
+
+The **Stats** page has a season picker (current season, each past season, and All-time). Player pages show career totals plus a season-by-season table. The home page record and leaders cover the current season. Seasons start in August; change `SEASON_START_MONTH` in `web/src/config.ts` if yours start in a different month.
+
 ## Game check-in (player availability, members only)
 
 Purely internal, so coaches know who is coming and can set lines and defensive pairings — it has nothing to do with fans. On an upcoming game's page, signed-in members (players, families, admins) pick a **roster player** from a dropdown and mark them **In** or **Out**. The page shows **In / Out / No response** columns grouped by forwards, defense and goalies, with a tally per position (e.g. `9/12 Forwards`, `5/6 Defense`, `1/2 Goalies`).

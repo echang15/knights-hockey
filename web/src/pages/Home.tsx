@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useData } from '../DataContext';
-import { finals, fmtDate, fmtTime, playerStats, ranked, record, rsvpFor } from '../stats';
+import { currentSeason, finals, fmtDate, fmtTime, gamesIn, playerStats, ranked, record, rsvpFor } from '../stats';
 import { GameRow } from '../components/GameRow';
 import { useAuth } from '../auth';
 import { LeaderCard } from '../components/LeaderCard';
@@ -10,10 +10,11 @@ export default function Home() {
   const { data } = useData();
   const { isMember } = useAuth();
   const { games, players, posts } = data!;
-  const rec = record(games);
+  const season = gamesIn(games, currentSeason(games)); // record and leaders are for this season only
+  const rec = record(season);
   const next = games.find((g) => g.status === 'scheduled');
   const last = finals(games).at(-1);
-  const { skaters } = playerStats(players.filter((p) => !p.retired), games);
+  const { skaters } = playerStats(players.filter((p) => !p.retired), season);
   const pts = ranked(skaters.filter((s) => s.pts > 0), (s) => s.pts, (a, b) => b.g - a.g);
   return (
     <>

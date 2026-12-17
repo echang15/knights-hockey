@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Album, AlbumDetail, AlbumSummary, Collection, Media, MediaView, Me, Member, Role } from '../../shared/types';
+import type { Album, AlbumDetail, AlbumSummary, Collection, Media, MediaView, Me, Member, Player, Role, SeasonStat } from '../../shared/types';
 import type { Store } from './store';
 import type { PhotoStore } from './photos';
 import type { GalleryStore } from './gallery';
@@ -11,15 +11,77 @@ export interface Res { status: number; body: unknown }
 export interface Ctx { store: Store; photos: PhotoStore; gallery: GalleryStore; members: MemberStore; caller: Role; email?: string }
 
 /** Collections served by the generic public-read / admin-write routes. Gallery data is deliberately NOT here. */
-const COLLECTIONS: Collection[] = ['players', 'games', 'posts', 'checkins'];
+const COLLECTIONS: Collection[] = ['players', 'games', 'posts', 'checkins', 'seasonstats'];
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 
 function validate(c: Collection, b: any): string | null {
   if (!b || typeof b !== 'object') return 'body must be an object';
   if (c === 'players' && (typeof b.name !== 'string' || !b.name || !['F', 'D', 'G'].includes(b.position))) return 'player needs name and position F/D/G';
   if (c === 'games' && (typeof b.opponent !== 'string' || !b.opponent || typeof b.date !== 'string')) return 'game needs opponent and date';
+  if (c === 'seasonstats' && !cleanStat(b)) return 'season stat needs season, playerId and gp';
   if (c === 'posts' && (typeof b.title !== 'string' || !b.title || typeof b.body !== 'string')) return 'post needs title and body';
   return null;
+}
+
+const SEASON = /^[A-Za-z0-9 _-]{1,20}$/;
+const count = (v: unknown) => (v === undefined || v === null || v === '' ? undefined : Number.isInteger(v) && (v as number) >= 0 && (v as number) < 100000 ? (v as number) : NaN);
+/** A well-formed SeasonStat (non-negative whole numbers only), or null. */
+function cleanStat(b: any): SeasonStat | null {
+  if (!b || typeof b.season !== 'string' || !SEASON.test(b.season) || typeof b.playerId !== 'string' || !ID.test(b.playerId)) return null;
+  const out: SeasonStat = { id: statId(b.season, b.playerId), season: b.season, playerId: b.playerId, gp: 0 };
+  for (const k of ['gp', 'g', 'a', 'pim', 'sog', 'sa', 'ga'] as const) {
+    const n = count(b[k]);
+    if (Number.isNaN(n)) return null;
+    if (n !== undefined) out[k] = n;
+  }
+  return out.gp !== undefined && b.gp !== undefined ? out : null;
+}
+export const statId = (season: string, playerId: string) => `${season.replace(/[^A-Za-z0-9_-]/g, '_')}__${playerId}`;
+
+const MAX_IMPORT_PLAYERS = 2000, MAX_IMPORT_STATS = 5000;
+/**
+ * ADMINS ONLY. POST /api/import {players, seasonStats}: creates new (usually retired) players, then upserts season totals.
+ * POST /api/import/delete-season {season}: removes every imported total for that season (players stay).
+ * Everything is validated before anything is written, so a bad file writes nothing.
+ */
+async function importData(sub: string | undefined, body: any, ctx: Ctx): Promise<Res> {
+  const store = ctx.store;
+  if (sub === 'delete-season') {
+    const season = typeof body?.season === 'string' ? body.season : '';
+    const mine = (await store.list('seasonstats')).filter((s) => s.season === season);
+    for (const s of mine) await store.remove('seasonstats', s.id);
+    return { status: 200, body: { ok: true, removed: mine.length } };
+  }
+  if (sub) return { status: 404, body: { error: 'not found' } };
+  const players: unknown[] = Array.isArray(body?.players) ? body.players : [];
+  const stats: unknown[] = Array.isArray(body?.seasonStats) ? body.seasonStats : [];
+  if (players.length > MAX_IMPORT_PLAYERS || stats.length > MAX_IMPORT_STATS) return { status: 400, body: { error: `at most ${MAX_IMPORT_PLAYERS} players and ${MAX_IMPORT_STATS} season rows per import` } };
+  const existing = new Set((await store.list('players')).map((p) => p.id));
+  const newPlayers: Player[] = [];
+  for (const [i, p] of players.entries()) {
+    const b = p as any;
+    const err = validate('players', b);
+    if (err || typeof b.id !== 'string' || !ID.test(b.id)) return { status: 400, body: { error: `player ${i + 1}: ${err ?? 'bad id'}` } };
+    if (existing.has(b.id)) return { status: 409, body: { error: `player ${b.name} already exists — reload and try again` } };
+    if (!Number.isInteger(b.number) || b.number < 0 || b.number > 999) return { status: 400, body: { error: `player ${b.name}: jersey number must be 0-999` } };
+    const keep = ['id', 'number', 'name', 'position', 'grade', 'shoots', 'retired', 'retiredYear', 'hometown', 'height', 'weight', 'bio'] as const;
+    const clean: any = {};
+    for (const k of keep) if (b[k] !== undefined && b[k] !== '') clean[k] = typeof b[k] === 'string' ? b[k].slice(0, k === 'bio' ? 4000 : 80) : b[k];
+    if (clean.shoots !== undefined && clean.shoots !== 'L' && clean.shoots !== 'R') delete clean.shoots;
+    if (clean.retired !== undefined) clean.retired = clean.retired === true || undefined;
+    newPlayers.push(clean);
+    existing.add(b.id);
+  }
+  const rows: SeasonStat[] = [];
+  for (const [i, s] of stats.entries()) {
+    const row = cleanStat(s);
+    if (!row) return { status: 400, body: { error: `season row ${i + 1}: needs season, playerId and whole-number stats` } };
+    if (!existing.has(row.playerId)) return { status: 400, body: { error: `season row ${i + 1}: unknown player` } };
+    rows.push(row);
+  }
+  await store.putMany('players', newPlayers as unknown as { id: string }[]);
+  await store.putMany('seasonstats', rows as unknown as { id: string }[]);
+  return { status: 200, body: { ok: true, players: newPlayers.length, seasonStats: rows.length } };
 }
 
 /**
@@ -224,6 +286,7 @@ export async function route(method: string, rawPath: string, body: unknown, ctx:
     const me: Me = { role: ctx.caller, email: ctx.email, playerId: await linkFor(ctx.store, ctx.email) };
     return { status: 200, body: me };
   }
+  if (api === 'api' && coll === 'import' && method === 'POST') return deny(ctx, 'admin') ?? importData(id, body, ctx);
   if (api === 'api' && coll === 'photos' && method === 'PUT') return deny(ctx, 'admin') ?? uploadPhoto(id, body, ctx.photos);
   if (api !== 'api' || !COLLECTIONS.includes(coll as Collection)) return { status: 404, body: { error: 'not found' } };
   const c = coll as Collection;
@@ -241,7 +304,11 @@ export async function route(method: string, rawPath: string, body: unknown, ctx:
   if (method === 'PUT') {
     const err = validate(c, body);
     if (err) return { status: 400, body: { error: err } };
-    await store.put(c, { ...(body as object), id });
+    if (c === 'seasonstats') {
+      const row = cleanStat(body)!;
+      if (row.id !== id) return { status: 400, body: { error: 'id must be season__playerId' } };
+      await store.put(c, row as unknown as { id: string });
+    } else await store.put(c, { ...(body as object), id });
     return { status: 200, body: { ok: true } };
   }
   if (method === 'DELETE') { await store.remove(c, id); return { status: 200, body: { ok: true } }; }

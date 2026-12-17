@@ -30,6 +30,27 @@ export interface StatLine {
   ga?: number;
 }
 
+/**
+ * Imported season totals for one player (legacy seasons that have no per-game box scores on the site).
+ * id = `${season}__${playerId}`, so re-importing the same season overwrites instead of duplicating.
+ */
+export interface SeasonStat {
+  id: string;
+  /** e.g. "2019-20" */
+  season: string;
+  playerId: string;
+  gp: number;
+  g?: number;
+  a?: number;
+  pim?: number;
+  sog?: number;
+  sa?: number;
+  ga?: number;
+}
+
+/** Body of POST /api/import (admins only): players to create, then season totals that reference them. */
+export interface ImportBatch { players: Player[]; seasonStats: SeasonStat[] }
+
 export interface Game {
   id: string;
   /** ISO local datetime, e.g. 2026-11-14T18:30 */
@@ -63,7 +84,7 @@ export interface Checkin {
   at: string;
 }
 
-export type Collection = 'players' | 'games' | 'posts' | 'checkins' | 'albums' | 'media' | 'links';
+export type Collection = 'players' | 'games' | 'posts' | 'checkins' | 'seasonstats' | 'albums' | 'media' | 'links';
 
 /** Who is calling. Derived server-side from Cognito groups; guests have no/unknown group. */
 export type Role = 'admin' | 'player' | 'guest';

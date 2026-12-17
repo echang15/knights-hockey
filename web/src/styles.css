@@ -141,3 +141,9 @@ label.btn{display:inline-block;color:#04170d}
 .whoami{flex:1 1 200px;align-self:center}.whoami b{color:var(--gold)}
 .rsvp .me{color:var(--gold);font-weight:600}
 .link-edit{display:flex;gap:8px;align-items:center}.link-edit select{max-width:230px}
+/* season picker + legacy import */
+.season-pick{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:15px;color:var(--ice)}.season-pick select{min-width:170px;font-weight:700}
+tr.total td{font-weight:700;border-top:2px solid var(--gold)}
+.import-preview{max-height:420px;overflow:auto}.import-preview td,.import-preview th{font-size:13px;padding:5px 7px}
+.import-preview tr.bad td{background:#3a1212}.import-preview tr.new td:nth-child(2){color:var(--gold)}
+.problems{color:#ffb4b4;margin:6px 0;padding-left:20px}

@@ -15,7 +15,7 @@ export default function Roster() {
   const { data } = useData();
   const active = data!.players.filter((p) => !p.retired);
   const retired = data!.players.filter((p) => p.retired);
-  const { skaters, goalies } = playerStats(retired, data!.games);
+  const { skaters, goalies } = playerStats(retired, data!.games, data!.seasonStats);
   const career = (id: string) => {
     const s = skaters.find((x) => x.player.id === id), g = goalies.find((x) => x.player.id === id);
     if (s) return `${s.gp} GP · ${s.g} G · ${s.a} A · ${s.pts} PTS`;

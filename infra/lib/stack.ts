@@ -60,7 +60,7 @@ export class KnightsStack extends Stack {
       entry: root('api/src/handler.ts'),
       runtime: Runtime.NODEJS_20_X,
       memorySize: 256,
-      timeout: Duration.seconds(15),
+      timeout: Duration.seconds(29), // HTTP API waits at most 30 s; large legacy imports need the headroom
       environment: { TABLE_NAME: table.tableName, PHOTO_BUCKET: photoBucket.bucketName, GALLERY_BUCKET: galleryBucket.bucketName, USER_POOL_ID: pool.userPoolId },
       bundling: { minify: true, target: 'node20' },
     });
@@ -78,7 +78,7 @@ export class KnightsStack extends Stack {
     const integration = new HttpLambdaIntegration('Lambda', fn);
     const jwt = new HttpJwtAuthorizer('Jwt', `https://cognito-idp.${this.region}.amazonaws.com/${pool.userPoolId}`, { jwtAudience: [client.userPoolClientId] });
     // Public reads: an explicit list, so a new private route can never be exposed by a catch-all GET.
-    for (const c of ['players', 'games', 'posts']) api.addRoutes({ path: `/api/${c}`, methods: [HttpMethod.GET], integration });
+    for (const c of ['players', 'games', 'posts', 'seasonstats']) api.addRoutes({ path: `/api/${c}`, methods: [HttpMethod.GET], integration });
     // Player availability (check-in) is internal: reading and writing both need a token; the Lambda checks the group.
     api.addRoutes({ path: '/api/games/{id}/checkin', methods: [HttpMethod.POST], integration, authorizer: jwt });
     api.addRoutes({ path: '/api/checkins', methods: [HttpMethod.GET], integration, authorizer: jwt });
