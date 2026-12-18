@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { opponentOf } from '../../../shared/teams';
 import { AWARDS, playerAwards } from '../../../shared/awards';
 import { milestoneWatch } from '../milestones';
+import { EditMyProfile } from '../components/EditMyProfile';
 import { Link, useParams } from 'react-router-dom';
 import type { Player, TaggedPhoto } from '../../../shared/types';
 import { useData } from '../DataContext';
@@ -45,6 +46,7 @@ export default function PlayerPage() {
           {shown.length > 0 && <dl className="bio-info">{shown.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
         </div>
       </div>
+      <EditMyProfile p={p} />
       {p.hof && p.hofCitation && <blockquote className="hof-quote">“{p.hofCitation}”<cite>Hall of Fame{p.hofYear ? `, class of ${p.hofYear}` : ''}</cite></blockquote>}
       {p.bio && <section><h3 className="sect">Bio</h3>{p.bio.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)}</section>}
       {(() => { const m = milestoneWatch([p], data!.games, data!.seasonStats, data!.honors)[0]; return m && <p className="milestone-note"><b>{m.toGo}</b> career point{m.toGo === 1 ? '' : 's'} from the <b>{m.club} Club</b>.</p>; })()}

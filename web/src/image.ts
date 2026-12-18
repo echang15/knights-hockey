@@ -8,3 +8,13 @@ export async function toJpeg(file: File, maxSide: number, quality: number): Prom
   bmp.close();
   return c.toDataURL('image/jpeg', quality).split(',')[1];
 }
+
+/** Crop the chosen image to a square profile photo (upper-middle, where faces sit) and return base64 JPEG. */
+export async function toSquareJpeg(file: File, side = 480): Promise<string> {
+  const bmp = await createImageBitmap(file);
+  const c = document.createElement('canvas'); c.width = c.height = side;
+  const m = Math.min(bmp.width, bmp.height);
+  // Crop from the upper-middle: headshots usually have the face in the top half.
+  c.getContext('2d')!.drawImage(bmp, (bmp.width - m) / 2, (bmp.height - m) * 0.25, m, m, 0, 0, side, side);
+  return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+}

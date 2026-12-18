@@ -49,6 +49,8 @@ export async function uploadAudio(gameId: string, file: File): Promise<string> {
   if (!r.ok) throw new Error(`upload failed (${r.status})`);
   return url;
 }
+/** A signed-in player updates their own photo and bio (the server only lets them touch those two). */
+export const updateMyProfile = (patch: { bio?: string; photoUrl?: string }): Promise<Player> => req('/me/profile', { method: 'PUT', body: JSON.stringify(patch) });
 export const newId = (prefix = '') => prefix + Math.random().toString(36).slice(2, 10);
 
 // --- gallery (anyone can view; writes are admin-only)

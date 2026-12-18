@@ -90,5 +90,6 @@ export default function App() {
 }
 
 function MemberHome() {
-  return <p>You're signed in. <Link to="/schedule">Check in for upcoming games →</Link></p>;
+  const me = useData().data?.me;
+  return <p>You're signed in. <Link to="/schedule">Check in for upcoming games →</Link>{me?.playerId && <> · <Link to={`/player/${me.playerId}`}>Edit your photo and bio →</Link></>}</p>;
 }

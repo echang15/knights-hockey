@@ -207,6 +207,29 @@ async function uploadPhoto(id: string, body: any, photos: PhotoStore): Promise<R
   return { status: 200, body: { url: `/photos/${key}` } };
 }
 
+/**
+ * PUT /api/me/profile {bio?, photoUrl?}: a signed-in member edits their own linked player's bio and photo, nothing else.
+ * photoUrl must be one of their own uploads (/photos/<their id>-….jpg) or '' to remove it.
+ */
+async function updateOwnProfile(body: any, ctx: Ctx): Promise<Res> {
+  const playerId = await linkFor(ctx.store, ctx.email);
+  if (!playerId) return { status: 403, body: { error: 'your account isn’t linked to a player yet — ask an admin' } };
+  const p = (await ctx.store.list('players')).find((x) => x.id === playerId) as Player | undefined;
+  if (!p) return { status: 404, body: { error: 'player not found' } };
+  const next: Player = { ...p };
+  if (body?.bio !== undefined) {
+    if (typeof body.bio !== 'string' || body.bio.length > 2000) return { status: 400, body: { error: 'bio must be 2000 characters or less' } };
+    next.bio = body.bio.trim() || undefined;
+  }
+  if (body?.photoUrl !== undefined) {
+    if (body.photoUrl === '') next.photoUrl = undefined;
+    else if (typeof body.photoUrl === 'string' && new RegExp(`^/photos/${playerId}-[a-z0-9]+\\.jpg$`).test(body.photoUrl)) next.photoUrl = body.photoUrl;
+    else return { status: 400, body: { error: 'photo must be one you uploaded' } };
+  }
+  await ctx.store.put('players', next as unknown as { id: string });
+  return { status: 200, body: next };
+}
+
 const deny = (ctx: Ctx, need: 'member' | 'admin'): Res | null => {
   if (ctx.caller === 'admin') return null;
   if (need === 'member' && ctx.caller === 'player') return null;
@@ -385,7 +408,13 @@ export async function route(method: string, rawPath: string, body: unknown, ctx:
     return { status: 200, body: me };
   }
   if (api === 'api' && coll === 'import' && method === 'POST') return deny(ctx, 'admin') ?? importData(id, body, ctx);
-  if (api === 'api' && coll === 'photos' && method === 'PUT') return deny(ctx, 'admin') ?? uploadPhoto(id, body, ctx.photos);
+  if (api === 'api' && coll === 'photos' && method === 'PUT') {
+    // admins upload any photo; a signed-in player only their own (their account's linked roster player)
+    if (ctx.caller === 'admin') return uploadPhoto(id, body, ctx.photos);
+    if (ctx.caller === 'player' && id && id === (await linkFor(ctx.store, ctx.email))) return uploadPhoto(id, body, ctx.photos);
+    return { status: 403, body: { error: 'you can only change your own photo' } };
+  }
+  if (api === 'api' && coll === 'me' && id === 'profile' && method === 'PUT') return deny(ctx, 'member') ?? updateOwnProfile(body, ctx);
   if (api === 'api' && coll === 'calendar.ics' && method === 'GET') {
     // public subscribable schedule (Schedule page → "Subscribe"): calendar apps re-fetch it every few hours
     const [games, teams] = await Promise.all([ctx.store.list('games'), ctx.store.list('teams')]);

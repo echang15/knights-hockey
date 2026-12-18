@@ -380,3 +380,9 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .cap-meta{font-size:14px;color:var(--muted)}
 .is-c .cap-meta{color:#cfe5d8}
 .cap-meta b{font:800 16px var(--cond);color:inherit}
+
+/* player page: edit my profile */
+.edit-profile-btn{margin:14px 0 4px}
+.edit-profile{margin:14px 0}
+.edit-profile-photo{width:96px;height:96px;object-fit:cover;flex:none}
+.edit-profile-photo.ph{display:grid;place-items:center;background:var(--brand-dk);color:var(--gold);font:900 36px var(--cond)}

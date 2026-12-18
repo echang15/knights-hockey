@@ -5,6 +5,7 @@ import { useData } from '../DataContext';
 import { signOut, useAuth } from '../auth';
 import { inviteMember, listMembers, newId, remove, removeMember, save, setMemberPlayer, uploadAudio, uploadPhoto } from '../api';
 import { Avatar } from '../components/Avatar';
+import { toSquareJpeg } from '../image';
 import { TaggedPhotoPicker } from '../components/TaggedPhotoPicker';
 import { SignIn } from '../components/SignIn';
 import { fmtDate, rsvpFor } from '../stats';
@@ -519,14 +520,6 @@ function Posts() {
 }
 
 /** Crops the chosen image to a 480px square JPEG in the browser (keeps uploads small), uploads it, and stores the URL in a hidden input. */
-async function toSquareJpeg(file: File, side = 480): Promise<string> {
-  const bmp = await createImageBitmap(file);
-  const c = document.createElement('canvas'); c.width = c.height = side;
-  const m = Math.min(bmp.width, bmp.height);
-  // Crop from the upper-middle: headshots usually have the face in the top half.
-  c.getContext('2d')!.drawImage(bmp, (bmp.width - m) / 2, (bmp.height - m) * 0.25, m, m, 0, 0, side, side);
-  return c.toDataURL('image/jpeg', 0.85).split(',')[1];
-}
 
 function PhotoField({ player }: { player: Player }) {
   const [url, setUrl] = useState(player.photoUrl ?? '');
