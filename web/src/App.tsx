@@ -21,6 +21,7 @@ import Gallery from './pages/Gallery';
 import AlbumPage from './pages/AlbumPage';
 import { SignIn } from './components/SignIn';
 import { setDevRole, signOut, useAuth, isLocalDev } from './auth';
+import { InstagramLink } from './components/Social';
 
 export default function App() {
   const { data, error } = useData();
@@ -39,6 +40,7 @@ export default function App() {
               <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive || (to === '/about' && inHistory) ? 'active' : '')}>{l}</NavLink>
             ))}
           </nav>
+          <InstagramLink className="nav-social" size={22} />
           <span className="nav-cta">{auth.isAdmin ? <Link to="/admin">Admin</Link> : !auth.isMember && <Link to="/login">Sign in</Link>}</span>
         </div>
       </header>
@@ -69,7 +71,7 @@ export default function App() {
       </main>
       <footer>
         <div className="foot-in">
-          <div className="foot-brand"><Crest size={64} /><span><b>{TEAM.name}</b><small>{TEAM.full}</small></span></div>
+          <div className="foot-brand"><Crest size={64} /><span><b>{TEAM.name}</b><small>{TEAM.full}</small><InstagramLink label className="foot-social" size={18} /></span></div>
           <nav className="foot-nav">{[['/schedule', 'Schedule'], ['/roster', 'Roster'], ['/stats', 'Stats'], ['/about', 'About'], ['/honors', 'Honors'], ['/hall-of-fame', 'Hall of Fame'], ['/alumni', 'Alumni'], ['/blog', 'News'], ['/gallery', 'Gallery']].map(([to, l]) => <Link key={to} to={to}>{l}</Link>)}</nav>
           <span className="foot-links">
             {isLocalDev() && <label className="devrole">DEV role <select value={auth.role} onChange={(e) => setDevRole(e.target.value as 'guest' | 'player' | 'admin')}><option>guest</option><option>player</option><option>admin</option></select></label>}

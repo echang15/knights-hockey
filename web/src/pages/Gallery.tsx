@@ -5,6 +5,7 @@ import { useAuth } from '../auth';
 import { listAlbums, newId, saveAlbum } from '../api';
 import { fmtDate } from '../stats';
 import { sitePhoto } from '../photos';
+import { InstagramLink } from '../components/Social';
 
 /** Signed links expire after 15 minutes, so the list refreshes itself well before that. */
 export function useRefreshing<T>(load: () => Promise<T>, deps: unknown[]) {
@@ -37,6 +38,7 @@ function Albums({ isAdmin }: { isAdmin: boolean }) {
     <>
       <h1 className="page has-photo" style={sitePhoto('gallery', '0% 28%', '150%')}>Gallery</h1>
       <p className="muted">Team photos — visible to signed-in players and admins only.</p>
+      <InstagramLink label className="gallery-social" size={22} />
       {isAdmin && !creating && <button className="btn" onClick={() => setCreating(true)}>+ New album</button>}
       {creating && (
         <form onSubmit={create} className="card form"><div className="row">

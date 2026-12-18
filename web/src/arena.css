@@ -230,3 +230,14 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .game-plays li:last-child{border-bottom:0}
 .play-team{flex:none;font:800 12px var(--cond);letter-spacing:.08em;color:#fff;background:var(--brand-dk);padding:4px 10px;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
 .game-plays li.penalty .play-team{background:#5b6b63}
+
+/* Instagram links: header icon, footer handle, gallery callout */
+.ig-link{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.nav-social{color:#fff;margin-left:auto;margin-right:14px;padding:6px;opacity:.85;transition:color .15s,opacity .15s}
+.nav-social:hover{color:var(--gold);opacity:1}
+.nav-social+.nav-cta{margin-left:0}
+.foot-social{margin-top:8px;color:var(--gold);font:700 14px var(--cond);letter-spacing:.04em}
+.foot-social:hover{color:#fff}
+.gallery-social{margin:0 0 18px;padding:10px 16px;background:var(--brand-dk);color:#fff;font:800 15px var(--cond);text-transform:uppercase;letter-spacing:.06em;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.gallery-social::before{content:"More from the rink on Instagram";margin-right:4px;color:var(--gold)}
+.gallery-social:hover{background:var(--brand)}
