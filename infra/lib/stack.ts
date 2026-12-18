@@ -64,11 +64,11 @@ export class KnightsStack extends Stack {
     // --- API ---
     const fn = new NodejsFunction(this, 'ApiFn', {
       entry: root('api/src/handler.ts'),
-      runtime: Runtime.NODEJS_20_X,
+      runtime: Runtime.NODEJS_24_X,
       memorySize: 256,
       timeout: Duration.seconds(29), // HTTP API waits at most 30 s; large legacy imports need the headroom
       environment: { TABLE_NAME: table.tableName, PHOTO_BUCKET: photoBucket.bucketName, GALLERY_BUCKET: galleryBucket.bucketName, USER_POOL_ID: pool.userPoolId },
-      bundling: { minify: true, target: 'node20' },
+      bundling: { minify: true, target: 'node24' },
     });
     table.grantReadWriteData(fn);
     photoBucket.grantPut(fn);
