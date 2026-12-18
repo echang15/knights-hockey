@@ -348,3 +348,10 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .hof-intro-panel p{position:relative;max-width:68ch;margin:0 auto 14px;font-size:17px;line-height:1.7;color:#d3e5db}
 .hof-intro-panel .lead{font-size:21px;line-height:1.55;color:#fff;font-style:italic}
 @media (max-width:640px){.hof-intro-panel{padding:30px 20px 22px}.hof-intro-panel .lead{font-size:18px}}
+
+/* about: full-width arena panorama */
+.panorama{position:relative;width:100vw;margin:8px 0 30px calc(50% - 50vw);border-top:4px solid var(--gold);border-bottom:4px solid var(--gold);background:var(--brand-xdk)}
+.panorama img{display:block;width:100%;height:clamp(160px,25.3vw,520px);object-fit:cover;object-position:50% 60%}
+.panorama figcaption{position:absolute;left:max(24px,calc(50% - 600px));bottom:14px;padding:6px 14px;background:rgba(3,20,12,.8);color:#e4efe8;font:600 14px var(--cond);letter-spacing:.08em;text-transform:uppercase;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.panorama figcaption b{color:var(--gold)}
+@media (max-width:640px){.panorama img{height:150px;object-position:30% 60%}.panorama figcaption{font-size:12px;left:12px;bottom:8px}}

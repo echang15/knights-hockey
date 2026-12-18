@@ -81,6 +81,10 @@ export default function About() {
       <h1 className="page has-photo" style={sitePhoto('about', '50% 45%')}>About the Knights</h1>
       <HistoryNav />
       <WhoWeAre />
+      <figure className="panorama" aria-label="The Knights at the Wells Fargo Center">
+        <img src="/site-photos/panorama-wells-fargo.jpg" alt="The Knights in white lined up for a faceoff at the Wells Fargo Center" loading="lazy" />
+        <figcaption><b>Wells Fargo Center</b> · Philadelphia · November 17, 2011</figcaption>
+      </figure>
       {history.length === 0 ? (
         <p className="muted">Nothing here yet.{isAdmin && <> Add championship seasons in <Link to="/admin" className="inline">Admin → about</Link>.</>}</p>
       ) : (
