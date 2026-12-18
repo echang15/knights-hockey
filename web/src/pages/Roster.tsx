@@ -5,6 +5,7 @@ import { useData } from '../DataContext';
 import { CaptainBadge, Headshot, MantoothStar, posLabel, weightNum } from '../components/playerBits';
 import { sitePhoto } from '../photos';
 import { MotionStrip } from '../components/MotionStrip';
+import { HypeModal, ROSTER_INTRO } from '../components/HypeVideo';
 
 /** Large photo at the top of a roster card; players without one get a same-size placeholder so cards line up. */
 function Photo({ p }: { p: Player }) {
@@ -33,6 +34,7 @@ const groups = [['F', 'Forwards'], ['D', 'Defensemen'], ['G', 'Goalies']] as con
 export default function Roster() {
   const { data } = useData();
   const [view, setView] = useState<'list' | 'cards'>(() => (localStorage.getItem('rosterView') as 'cards') ?? 'cards');
+  const [intro, setIntro] = useState(false);
   const pick = (v: typeof view) => { setView(v); localStorage.setItem('rosterView', v); };
   const active = data!.players.filter((p) => !p.retired).sort((a, b) => a.number - b.number);
   const retired = data!.players.filter((p) => p.retired);
@@ -47,6 +49,13 @@ export default function Roster() {
           <span className="seg">{(['list', 'cards'] as const).map((v) => <button key={v} className={view === v ? 'on' : ''} onClick={() => pick(v)}>{v === 'list' ? 'List' : 'Cards'}</button>)}</span>
         </div>
       )}
+      {active.length > 0 && (
+        <button type="button" className="intro-feature" onClick={() => setIntro(true)} style={{ backgroundImage: `url(${ROSTER_INTRO.poster})` }}>
+          <span className="intro-copy"><span className="eyebrow">Player intros</span><b>Meet the {active.length} Knights</b><small>Arena-style roster intro · 1:12 · sound on</small></span>
+          <span className="intro-play" aria-hidden>▶</span>
+        </button>
+      )}
+      {intro && <HypeModal onClose={() => setIntro(false)} src={ROSTER_INTRO.full} poster={ROSTER_INTRO.poster} label="Knights roster intro video" />}
       {groups.map(([pos, label]) => {
         const ps = active.filter((p) => p.position === pos);
         return ps.length ? (

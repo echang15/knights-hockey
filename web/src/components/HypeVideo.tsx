@@ -18,8 +18,11 @@ export function HypeBackdrop({ onPlay }: { onPlay: () => void }) {
   );
 }
 
-/** Full-screen player with sound. Esc or a click outside the video closes it. */
-export function HypeModal({ onClose }: { onClose: () => void }) {
+/** The roster page's arena-style player intro (rendered by ~/Documents/code/knights-roster-intro). */
+export const ROSTER_INTRO = { full: '/video/roster-intro.mp4', poster: '/video/roster-intro-poster.jpg' };
+
+/** Full-screen player with sound. Esc or a click outside the video closes it. Defaults to the hype video. */
+export function HypeModal({ onClose, src = HYPE.full, poster = HYPE.poster, label = 'Knights hype video' }: { onClose: () => void; src?: string; poster?: string; label?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -28,8 +31,8 @@ export function HypeModal({ onClose }: { onClose: () => void }) {
     return () => removeEventListener('keydown', key);
   }, [onClose]);
   return (
-    <div className="video-modal" role="dialog" aria-modal="true" aria-label="Knights hype video" onClick={onClose}>
-      <video ref={ref} src={HYPE.full} poster={HYPE.poster} controls playsInline onClick={(e) => e.stopPropagation()} onEnded={onClose} />
+    <div className="video-modal" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
+      <video ref={ref} src={src} poster={poster} controls playsInline onClick={(e) => e.stopPropagation()} onEnded={onClose} />
       <button type="button" className="video-close" onClick={onClose} aria-label="Close video">×</button>
     </div>
   );
