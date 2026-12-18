@@ -355,3 +355,28 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .panorama figcaption{position:absolute;left:max(24px,calc(50% - 600px));bottom:14px;padding:6px 14px;background:rgba(3,20,12,.8);color:#e4efe8;font:600 14px var(--cond);letter-spacing:.08em;text-transform:uppercase;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .panorama figcaption b{color:var(--gold)}
 @media (max-width:640px){.panorama img{height:150px;object-position:30% 60%}.panorama figcaption{font-size:12px;left:12px;bottom:8px}}
+
+/* playoffs */
+.tag.playoff-tag{background:var(--gold);color:var(--brand-xdk);border-color:var(--gold);margin-left:8px;vertical-align:3px}
+.playoff-banner{display:inline-block;margin-bottom:6px;padding:3px 14px;background:var(--gold);color:var(--brand-xdk);font:900 16px var(--cond);letter-spacing:.2em;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.tick-playoff{color:var(--gold)}
+.playoff-check{align-self:flex-end;min-height:42px}
+
+/* roster: captain and alternates */
+.leaders-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0 6px}
+.leader-card-cap{display:flex;align-items:stretch;background:#fff;text-decoration:none;color:var(--text);box-shadow:0 8px 20px rgba(0,0,0,.08);border-bottom:4px solid var(--line-2);transition:transform .15s,box-shadow .15s}
+.leader-card-cap:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.14)}
+.leader-card-cap.is-c{border-bottom-color:var(--gold);background:linear-gradient(135deg,var(--brand-dk),var(--brand-xdk));color:#fff}
+.leader-card-cap.is-a{border-bottom-color:var(--brand)}
+.cap-photo{position:relative;flex:none;width:92px;min-height:104px;background:var(--brand-xdk);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.cap-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.cap-num-ph{display:grid;place-items:center;height:100%;color:var(--gold);font:900 40px var(--cond)}
+.cap-badge{position:absolute;left:6px;bottom:6px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--brand-xdk);font:900 18px var(--cond);box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+.cap-body{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 16px}
+.cap-role{font:800 12px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+.is-c .cap-role{color:var(--gold)}
+.cap-name{font:900 24px/1.05 var(--cond);text-transform:uppercase;color:var(--ink)}
+.is-c .cap-name{color:#fff;font-size:27px}
+.cap-meta{font-size:14px;color:var(--muted)}
+.is-c .cap-meta{color:#cfe5d8}
+.cap-meta b{font:800 16px var(--cond);color:inherit}

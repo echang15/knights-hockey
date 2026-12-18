@@ -31,6 +31,8 @@ export function RosterTable({ ps, alumni }: { ps: Player[]; alumni?: boolean }) 
 }
 
 const groups = [['F', 'Forwards'], ['D', 'Defensemen'], ['G', 'Goalies']] as const;
+const POS_TITLE = { F: 'Forward', D: 'Defense', G: 'Goaltender' } as const;
+
 export default function Roster() {
   const { data } = useData();
   const [view, setView] = useState<'list' | 'cards'>(() => (localStorage.getItem('rosterView') as 'cards') ?? 'cards');
@@ -45,9 +47,23 @@ export default function Roster() {
       <h1 className="page has-photo" style={sitePhoto('roster', '55% 62%')}>Roster</h1>
       {active.length === 0 ? <p className="muted">No players yet — add them in Admin.</p> : (
         <div className="roster-bar">
-          <span className="muted"><b>{active.length}</b> players{caps.length > 0 && <> · {caps.map((p, i) => <span key={p.id}>{i ? ', ' : ''}<Link to={`/player/${p.id}`} className="inline">{p.name}</Link> ({p.captain})</span>)}</>}</span>
+          <span className="muted"><b>{active.length}</b> players</span>
           <span className="seg">{(['list', 'cards'] as const).map((v) => <button key={v} className={view === v ? 'on' : ''} onClick={() => pick(v)}>{v === 'list' ? 'List' : 'Cards'}</button>)}</span>
         </div>
+      )}
+      {caps.length > 0 && (
+        <section className="leaders-row" aria-label="Team captains">
+          {caps.map((p) => (
+            <Link key={p.id} to={`/player/${p.id}`} className={`leader-card-cap ${p.captain === 'C' ? 'is-c' : 'is-a'}`}>
+              <span className="cap-photo">{p.photoUrl ? <img src={p.photoUrl} alt="" loading="lazy" /> : <span className="cap-num-ph">{p.number}</span>}<span className="cap-badge">{p.captain}</span></span>
+              <span className="cap-body">
+                <small className="cap-role">{p.captain === 'C' ? 'Captain' : 'Alternate captain'}</small>
+                <b className="cap-name">{p.name}</b>
+                <span className="cap-meta"><b>#{p.number}</b> · {POS_TITLE[p.position]}</span>
+              </span>
+            </Link>
+          ))}
+        </section>
       )}
       {active.length > 0 && (
         <button type="button" className="intro-feature" onClick={() => setIntro(true)} style={{ backgroundImage: `url(${ROSTER_INTRO.poster})` }}>
