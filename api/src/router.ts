@@ -11,7 +11,7 @@ export interface Res { status: number; body: unknown }
 export interface Ctx { store: Store; photos: PhotoStore; gallery: GalleryStore; members: MemberStore; caller: Role; email?: string }
 
 /** Collections served by the generic public-read / admin-write routes. Gallery data is deliberately NOT here. */
-const COLLECTIONS: Collection[] = ['players', 'teams', 'games', 'posts', 'checkins', 'seasonstats', 'honors', 'history'];
+const COLLECTIONS: Collection[] = ['players', 'teams', 'seasons', 'games', 'posts', 'checkins', 'seasonstats', 'honors', 'history'];
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 
 export function validate(c: Collection, b: any): string | null {
@@ -23,6 +23,10 @@ export function validate(c: Collection, b: any): string | null {
   if (c === 'games' && (typeof b.opponent !== 'string' || !b.opponent || typeof b.date !== 'string')) return 'game needs opponent and date';
   if (c === 'games' && b.opponentId !== undefined && (typeof b.opponentId !== 'string' || !ID.test(b.opponentId))) return 'bad opponentId';
   if (c === 'games') { const e = validatePlays(b); if (e) return e; }
+  if (c === 'seasons') {
+    if (typeof b.name !== 'string' || !b.name.trim() || b.name.trim().length > 60) return 'season needs a name (≤60 chars)';
+    if (typeof b.start !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.start)) return 'season start must be a date (YYYY-MM-DD)';
+  }
   if (c === 'teams') {
     if (typeof b.name !== 'string' || !b.name.trim() || b.name.length > 60) return 'team needs a name (≤60 chars)';
     if (b.logoUrl !== undefined && (typeof b.logoUrl !== 'string' || !/^\/photos\/[A-Za-z0-9_.-]+\.jpg$/.test(b.logoUrl))) return 'logoUrl must be an uploaded photo';
