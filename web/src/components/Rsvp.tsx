@@ -5,6 +5,7 @@ import { useData } from '../DataContext';
 import { checkin, remove } from '../api';
 import { useAuth } from '../auth';
 import { lineupFor } from '../stats';
+import { sitePhoto } from '../photos';
 
 const KEY = 'checkinPlayerId';
 const POS = { F: 'Forwards', D: 'Defense', G: 'Goalies' } as const;
@@ -13,6 +14,15 @@ const POS = { F: 'Forwards', D: 'Defense', G: 'Goalies' } as const;
  * Player availability for an upcoming game, so coaches can plan lines and pairings.
  * Members pick a roster player and mark them In/Out; the In / Out / No-response columns are visible to members only.
  */
+/** The bench photo over the check-in panel: who's suiting up tonight. */
+function BenchBand() {
+  return (
+    <div className="bench-band" style={sitePhoto('bench', '50% 30%')}>
+      <h3>Availability</h3><span>Who's on the bench tonight?</span>
+    </div>
+  );
+}
+
 export function Rsvp({ game }: { game: Game }) {
   const { data, reload } = useData();
   const { isAdmin, isMember } = useAuth();
@@ -29,7 +39,7 @@ export function Rsvp({ game }: { game: Game }) {
   if (!isMember) {
     return (
       <section>
-        <h3 className="sect">Availability</h3>
+        <BenchBand />
         <div className="card rsvp"><p className="muted">Game-day check-in is for team members. <Link to="/login" className="more">Sign in</Link> to mark a player in or out.</p></div>
       </section>
     );
@@ -76,7 +86,7 @@ export function Rsvp({ game }: { game: Game }) {
 
   return (
     <section>
-      <h3 className="sect">Availability</h3>
+      <BenchBand />
       <div className="card rsvp">
         {!isAdmin && !linked ? (
           <p className="error">Your account isn’t linked to a player yet, so you can’t check in. Ask a coach to link it (Admin → members).</p>

@@ -7,7 +7,7 @@ import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations
 import { HttpJwtAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers';
 import { CfnUserPoolGroup, UserPool, UserPoolClient } from 'aws-cdk-lib/aws-cognito';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
-import { BlockPublicAccess, Bucket, BucketEncryption } from 'aws-cdk-lib/aws-s3';
+import { BlockPublicAccess, Bucket, BucketEncryption, HttpMethods } from 'aws-cdk-lib/aws-s3';
 import { BucketDeployment, Source } from 'aws-cdk-lib/aws-s3-deployment';
 import {
   AllowedMethods, CachePolicy, Distribution, Function as CfFunction, FunctionCode, FunctionEventType,
@@ -59,6 +59,9 @@ export class KnightsStack extends Stack {
     // public gallery gets signed, 15-minute links minted by the API, so a copied link stops working soon after.
     const galleryBucket = new Bucket(this, 'Gallery', {
       blockPublicAccess: BlockPublicAccess.BLOCK_ALL, encryption: BucketEncryption.S3_MANAGED, enforceSSL: true, removalPolicy: RemovalPolicy.RETAIN,
+      // Lets the site's own pages read a photo they already hold a signed link for (admin: crop a tagged photo into
+      // a profile photo). Access still needs the signed link; this only allows reading the response from script.
+      cors: [{ allowedMethods: [HttpMethods.GET], allowedOrigins: props?.domain ? [`https://${props.domain.name}`, `https://www.${props.domain.name}`] : ['*'], maxAge: 3600 }],
     });
 
     // --- API ---

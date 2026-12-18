@@ -7,6 +7,7 @@ import { useAuth } from '../auth';
 import { HistoryNav } from '../components/HistoryNav';
 import { linkify } from '../components/linkify';
 import { sitePhoto } from '../photos';
+import { MotionStrip } from '../components/MotionStrip';
 
 const anchor = (s: HistorySeason) => `s-${s.id}`;
 
@@ -73,6 +74,7 @@ export default function About() {
             <div className="tile"><small>Record in those seasons</small><b>{totals.w}-{totals.l}</b></div>
             <div className="tile"><small>First title</small><b>{(/\d{4}/.exec(history[0].title) ?? [''])[0]}</b></div>
           </div>
+          <MotionStrip clips={['cup-captain', 'cup-roar', 'cup-overhead']} eyebrow="April 6, 2016" title="Championship night" />
           <nav className="jump">{history.map((s) => <a key={s.id} href={`#${anchor(s)}`}>{s.title.replace(/\s*Champions!?.*$/i, '').replace(/ Season$/i, '')}</a>)}</nav>
           {history.map((s, i) => <Season key={s.id} s={s} players={players} flip={i % 2 === 1} />)}
           <p className="muted small-note">Scores show the Knights’ score first; hover a result to see it as originally recorded.</p>

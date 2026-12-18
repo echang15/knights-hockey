@@ -5,6 +5,7 @@ import { useData } from '../DataContext';
 import { signOut, useAuth } from '../auth';
 import { inviteMember, listMembers, newId, remove, removeMember, save, setMemberPlayer, uploadPhoto } from '../api';
 import { Avatar } from '../components/Avatar';
+import { TaggedPhotoPicker } from '../components/TaggedPhotoPicker';
 import { SignIn } from '../components/SignIn';
 import { fmtDate, rsvpFor } from '../stats';
 import { CURRENT_ROSTER, ROSTER_LABEL, nameKey } from '../../../shared/roster';
@@ -478,7 +479,10 @@ function PhotoField({ player }: { player: Player }) {
       <div>
         <label>Photo<input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} /></label>
         <small className="muted">{state || 'Any image; it is cropped to a square and shrunk automatically.'}</small>
-        {url && <button type="button" className="btn ghost" onClick={() => setUrl('')}>Remove photo</button>}
+        <div className="photo-actions">
+          <TaggedPhotoPicker player={player} onPicked={(u) => { setUrl(u); setState('Photo set from the gallery ✓ — remember to Save'); }} />
+          {url && <button type="button" className="btn ghost" onClick={() => setUrl('')}>Remove photo</button>}
+        </div>
       </div>
       <input type="hidden" name="photoUrl" value={url} />
     </div>

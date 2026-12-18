@@ -5,6 +5,7 @@ import { currentSeason, gamesIn, pct, playerStats, ranked, record, seasonsOf } f
 import { Avatar } from '../components/Avatar';
 import { LeaderCard } from '../components/LeaderCard';
 import { sitePhoto } from '../photos';
+import { MotionStrip } from '../components/MotionStrip';
 
 function useSort<T>(rows: T[], init: keyof T & string) {
   const [key, setKey] = useState<string>(init);
@@ -51,6 +52,7 @@ export default function Stats() {
       {imported && <p className="muted">Season totals imported from team records; no game-by-game results.</p>}
 
       {allTime && hasRetired && <label className="check"><input type="checkbox" checked={showRetired} onChange={(e) => setShowRetired(e.target.checked)} /> Include retired players / alumni</label>}
+      <MotionStrip clips={['crash-the-net', 'the-shot']} eyebrow="2016 championship" title="Go to the net" />
       <h3 className="sect">Team leaders</h3>
       <div className="leader-grid">
         <LeaderCard title="Points" rows={pointsBoard.filter((r) => r.pts > 0).map((r) => ({ player: r.player, value: String(r.pts), rank: r.rank, tied: r.tied }))} />

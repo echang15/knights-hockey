@@ -4,6 +4,7 @@ import type { Player } from '../../../shared/types';
 import { useData } from '../DataContext';
 import { CaptainBadge, Headshot, MantoothStar, posLabel, weightNum } from '../components/playerBits';
 import { sitePhoto } from '../photos';
+import { MotionStrip } from '../components/MotionStrip';
 
 /** Large photo at the top of a roster card; players without one get a same-size placeholder so cards line up. */
 function Photo({ p }: { p: Player }) {
@@ -39,7 +40,7 @@ export default function Roster() {
   const caps = active.filter((p) => p.captain).sort((a, b) => (a.captain === 'C' ? -1 : b.captain === 'C' ? 1 : a.number - b.number));
   return (
     <>
-      <h1 className="page has-photo" style={sitePhoto('roster', '62% 22%')}>Roster</h1>
+      <h1 className="page has-photo" style={sitePhoto('roster', '55% 62%')}>Roster</h1>
       {active.length === 0 ? <p className="muted">No players yet — add them in Admin.</p> : (
         <div className="roster-bar">
           <span className="muted"><b>{active.length}</b> players{caps.length > 0 && <> · {caps.map((p, i) => <span key={p.id}>{i ? ', ' : ''}<Link to={`/player/${p.id}`} className="inline">{p.name}</Link> ({p.captain})</span>)}</>}</span>
@@ -58,6 +59,7 @@ export default function Roster() {
           </section>
         ) : null;
       })}
+      <MotionStrip clips={['cup-yell', 'cup-beard', 'cup-lift']} eyebrow="2016 champions" title="Everybody gets a turn" />
       {(retired.length > 0 || hof > 0) && (
         <div className="teasers">
           {retired.length > 0 && <Link to="/alumni" className="card hof-teaser">
