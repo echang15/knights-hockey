@@ -32,8 +32,9 @@ SETS = {
     },
     # added 2026-12-18 (bench shots): roster page header (was 9E459079 in 'desktop'); game-page availability band
     'bench': {'roster': 'bench.jpg', 'bench': 'bench2.jpg'},
-    # added 2026-12-18: Hall of Fame header, the captain hoisting the cup (was champs #110); source dir ~/Documents/code/pillow-test/assets/photos-hd
-    'hof': {'hall-of-fame': '_EHC7318.jpg'},
+    # added 2026-12-18: Hall of Fame header, an AI-generated trophy hall with the inductees' retired jerseys (#7, #11, #41);
+    # source dir ~/Pictures/Knights Hockey/site
+    'hof': {'hall-of-fame': 'hall-of-fame-generated.jpg'},
 }
 WIDTH = {'strip': 900, 'signin': 900, 'game': 2400}  # strip tiles are small; headers get up to 1600px (sharp at 2x on a ~700px band)
 

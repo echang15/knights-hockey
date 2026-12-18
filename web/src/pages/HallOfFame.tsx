@@ -30,7 +30,7 @@ export default function HallOfFame() {
   const inductees = data!.players.filter((p) => p.hof);
   return (
     <>
-      <h1 className="page hof-page has-photo" style={sitePhoto('hall-of-fame', '50% 52%')}>Hall of Fame</h1>
+      <h1 className="page hof-page has-photo" style={sitePhoto('hall-of-fame', '88% 22%', '150%')}>Hall of Fame</h1>
       <HistoryNav />
       <HofIntro />
       {inductees.length === 0 ? (
