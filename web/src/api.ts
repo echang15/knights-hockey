@@ -40,6 +40,15 @@ export const deleteSeason = (season: string): Promise<{ removed: number }> => re
 export async function uploadPhoto(playerId: string, /* or a team id */ base64Jpeg: string): Promise<string> {
   return (await req(`/photos/${playerId}`, { method: 'PUT', body: JSON.stringify({ image: base64Jpeg }) })).url;
 }
+const AUDIO_EXT: Record<string, string> = { mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav' };
+/** Upload a recap voiceover: ask the API for a signed link, PUT the file straight to storage, return its site URL. */
+export async function uploadAudio(gameId: string, file: File): Promise<string> {
+  const type = file.type || AUDIO_EXT[file.name.split('.').pop()?.toLowerCase() ?? ''] || '';
+  const { uploadUrl, url } = await req(`/audio/${gameId}`, { method: 'POST', body: JSON.stringify({ type, size: file.size }) });
+  const r = await fetch(uploadUrl, { method: 'PUT', headers: { 'content-type': type }, body: file });
+  if (!r.ok) throw new Error(`upload failed (${r.status})`);
+  return url;
+}
 export const newId = (prefix = '') => prefix + Math.random().toString(36).slice(2, 10);
 
 // --- gallery (anyone can view; writes are admin-only)

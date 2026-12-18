@@ -23,7 +23,7 @@ export function validate(c: Collection, b: any): string | null {
   if (c === 'games' && (typeof b.opponent !== 'string' || !b.opponent || typeof b.date !== 'string')) return 'game needs opponent and date';
   if (c === 'games' && b.opponentId !== undefined && (typeof b.opponentId !== 'string' || !ID.test(b.opponentId))) return 'bad opponentId';
   if (c === 'games') { const e = validatePlays(b); if (e) return e; }
-  if (c === 'games' && b.recapAudio !== undefined && (typeof b.recapAudio !== 'string' || !/^\/audio\/[A-Za-z0-9_-]+\.(m4a|mp3)$/.test(b.recapAudio))) return 'recapAudio must be a site audio file (/audio/…)';
+  if (c === 'games' && b.recapAudio !== undefined && (typeof b.recapAudio !== 'string' || !/^\/(audio\/[A-Za-z0-9_-]+|photos\/audio-[A-Za-z0-9_-]+)\.(m4a|mp3|wav)$/.test(b.recapAudio))) return 'recapAudio must be a site audio file';
   if (c === 'seasons') {
     if (typeof b.name !== 'string' || !b.name.trim() || b.name.trim().length > 60) return 'season needs a name (≤60 chars)';
     if (typeof b.start !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.start)) return 'season start must be a date (YYYY-MM-DD)';
@@ -170,6 +170,24 @@ async function checkin(gameId: string, body: any, ctx: Ctx): Promise<Res> {
 }
 
 const MAX_PHOTO_BYTES = 1_000_000;
+
+const AUDIO_TYPES: Record<string, string> = { 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'm4a', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav' };
+const MAX_AUDIO_BYTES = 25_000_000;
+/** Where an uploaded recap voiceover goes in the photo bucket (served at /photos/<key>), or why it's refused. */
+export function audioUploadKey(gameId: string, type: string, size: number, now = Date.now()): { key: string; type: string } | string {
+  if (!ID.test(gameId)) return 'bad game id';
+  const ext = AUDIO_TYPES[type];
+  if (!ext) return 'audio must be MP3, M4A or WAV';
+  if (!Number.isInteger(size) || size < 1 || size > MAX_AUDIO_BYTES) return 'audio must be under 25 MB';
+  return { key: `audio-${gameId}-${now.toString(36)}.${ext}`, type };
+}
+
+/** POST /api/audio/{gameId} {type, size} -> {uploadUrl, url}: a short-lived link to PUT the file straight to storage. */
+async function audioUpload(gameId: string, body: any, photos: PhotoStore): Promise<Res> {
+  const k = audioUploadKey(gameId, String(body?.type ?? ''), Number(body?.size));
+  if (typeof k === 'string') return { status: 400, body: { error: k } };
+  return { status: 200, body: { uploadUrl: await photos.uploadUrl(k.key, k.type, Number(body.size)), url: `/photos/${k.key}` } };
+}
 
 /** PUT /api/photos/{playerId or teamId} {image: base64 JPEG} -> {url}. Admin only (API Gateway authorizer). */
 async function uploadPhoto(id: string, body: any, photos: PhotoStore): Promise<Res> {
@@ -362,6 +380,7 @@ export async function route(method: string, rawPath: string, body: unknown, ctx:
   }
   if (api === 'api' && coll === 'import' && method === 'POST') return deny(ctx, 'admin') ?? importData(id, body, ctx);
   if (api === 'api' && coll === 'photos' && method === 'PUT') return deny(ctx, 'admin') ?? uploadPhoto(id, body, ctx.photos);
+  if (api === 'api' && coll === 'audio' && method === 'POST') return deny(ctx, 'admin') ?? audioUpload(id, body, ctx.photos);
   if (api !== 'api' || !COLLECTIONS.includes(coll as Collection)) return { status: 404, body: { error: 'not found' } };
   const c = coll as Collection;
   const store = ctx.store;

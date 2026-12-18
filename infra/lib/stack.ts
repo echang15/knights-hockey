@@ -53,7 +53,11 @@ export class KnightsStack extends Stack {
     const client = new UserPoolClient(this, 'WebClient', { userPool: pool, generateSecret: false, authFlows: { userSrp: true } });
 
     // Player photos: separate from the site bucket so site deploys never prune them.
-    const photoBucket = new Bucket(this, 'Photos', { blockPublicAccess: BlockPublicAccess.BLOCK_ALL, removalPolicy: RemovalPolicy.RETAIN });
+    const photoBucket = new Bucket(this, 'Photos', {
+      blockPublicAccess: BlockPublicAccess.BLOCK_ALL, removalPolicy: RemovalPolicy.RETAIN,
+      // admins upload recap voiceovers straight from the site with a signed PUT link (POST /api/audio/{gameId})
+      cors: [{ allowedMethods: [HttpMethods.PUT], allowedOrigins: props?.domain ? [`https://${props.domain.name}`, `https://www.${props.domain.name}`] : ['*'], allowedHeaders: ['content-type'], maxAge: 3600 }],
+    });
 
     // Gallery images: the bucket itself stays private (no public access, no CloudFront). Anyone viewing the
     // public gallery gets signed, 15-minute links minted by the API, so a copied link stops working soon after.

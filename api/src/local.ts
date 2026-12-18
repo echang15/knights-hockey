@@ -22,11 +22,20 @@ if ((await store.list('players')).length === 0 && !(await fs.stat(file).catch(()
 http.createServer(async (req, res) => {
   const chunks: Buffer[] = [];
   for await (const ch of req) chunks.push(ch as Buffer);
-  const raw = Buffer.concat(chunks).toString();
-  const photo = /^\/photos\/([A-Za-z0-9_-]+\.jpg)$/.exec(req.url ?? '');
+  const body = Buffer.concat(chunks);
+  const raw = body.toString();
+  // stand-in for the signed S3 upload link (FilePhotoStore.uploadUrl)
+  const up = /^\/api\/local-upload\/(audio-[A-Za-z0-9_-]+\.(?:mp3|m4a|wav))$/.exec(req.url ?? '');
+  if (up && req.method === 'PUT') {
+    await photos.put(up[1], body);
+    res.writeHead(200).end();
+    return;
+  }
+  const photo = /^\/photos\/([A-Za-z0-9_-]+\.(jpg|mp3|m4a|wav))$/.exec(req.url ?? '');
   if (photo) {
     const bytes = await fs.readFile(`${photos.dir}/${photo[1]}`).catch(() => null);
-    res.writeHead(bytes ? 200 : 404, { 'content-type': 'image/jpeg' }).end(bytes ?? undefined);
+    const type = { jpg: 'image/jpeg', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav' }[photo[2]]!;
+    res.writeHead(bytes ? 200 : 404, { 'content-type': type }).end(bytes ?? undefined);
     return;
   }
   const gfile = /^\/gallery-files\/([A-Za-z0-9_-]+\.jpg)$/.exec(req.url ?? '');

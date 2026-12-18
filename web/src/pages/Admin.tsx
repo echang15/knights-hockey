@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { Game, GoalieLine, Member, Player, Post, SkaterLine, Team } from '../../../shared/types';
 import { useData } from '../DataContext';
 import { signOut, useAuth } from '../auth';
-import { inviteMember, listMembers, newId, remove, removeMember, save, setMemberPlayer, uploadPhoto } from '../api';
+import { inviteMember, listMembers, newId, remove, removeMember, save, setMemberPlayer, uploadAudio, uploadPhoto } from '../api';
 import { Avatar } from '../components/Avatar';
 import { TaggedPhotoPicker } from '../components/TaggedPhotoPicker';
 import { SignIn } from '../components/SignIn';
@@ -135,6 +135,13 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
   const [decision, setDecision] = useState<NonNullable<Game['decision']>>(game.decision ?? 'REG');
   const { data } = useData();
   const [recapAudio, setRecapAudio] = useState((data?.games.find((g) => g.id === game.id) ?? game).recapAudio);
+  const [audioState, setAudioState] = useState('');
+  const pickAudio = async (file?: File) => {
+    if (!file) return;
+    setAudioState('Uploading…');
+    try { setRecapAudio(await uploadAudio(game.id, file)); setAudioState('Uploaded ✓ — remember to Save game'); }
+    catch (e) { setAudioState('Error: ' + (e as Error).message); }
+  };
   // active players (and anyone already in this box score), checked-in players first
   const rows = scoringRoster(players, game, data?.checkins ?? []);
   const stored = data?.games.find((g) => g.id === game.id);
@@ -207,6 +214,8 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
           </div>
           <label>Recap<textarea name="recap" rows={4} defaultValue={game.recap} /></label>
           {recapAudio && <div className="recap-attached"><span>🔊 Voice recap attached</span> <audio src={recapAudio} controls preload="none" /> <button type="button" className="btn ghost" onClick={() => confirm('Remove the voice recap from this game? (Save to apply.)') && setRecapAudio(undefined)}>Remove</button></div>}
+          <label className="recap-upload">{recapAudio ? 'Replace the voice recap' : 'Voice recap (optional)'}<input type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,.mp3,.m4a,.wav" disabled={audioState === 'Uploading…'} onChange={(e) => pickAudio(e.target.files?.[0])} />
+            <small className="muted">{audioState || 'MP3, M4A or WAV, up to 25 MB. Visitors get a “Listen to the recap” button.'}</small></label>
           <div className="goalie-fields"><h4>Goalies</h4>
             {netminders.length === 0 && <p className="muted">No goalies on the roster.</p>}
             {netminders.map((p) => { const l = goalieLine(p.id); const n = (k: keyof GoalieLine) => (typeof l?.[k] === 'number' ? (l[k] as number) : undefined); return (
