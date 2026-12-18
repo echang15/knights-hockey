@@ -1,17 +1,20 @@
 import { randomUUID } from 'node:crypto';
-import type { Album, AlbumDetail, AlbumSummary, Collection, Media, MediaView, Me, Member, Player, Role, SeasonStat, TaggedPhoto } from '../../shared/types';
+import type { Album, AlbumDetail, AlbumSummary, Collection, Game, Media, MediaView, Me, Member, Player, Role, SeasonStat, TaggedPhoto, Team } from '../../shared/types';
+import { calendarFeed } from '../../shared/ics';
+import { opponentOf } from '../../shared/teams';
 import type { Store } from './store';
 import type { PhotoStore } from './photos';
 import type { GalleryStore } from './gallery';
 import { MemberExistsError, type MemberStore } from './members';
 import { allLinks, linkFor, linkId } from './links';
 
-export interface Res { status: number; body: unknown }
+/** A response: JSON `body`, or raw text when `type` is set (e.g. the calendar feed). */
+export interface Res { status: number; body: unknown; type?: string }
 /** Everything a request handler needs. `caller` is derived from verified Cognito groups, never from the request body. */
 export interface Ctx { store: Store; photos: PhotoStore; gallery: GalleryStore; members: MemberStore; caller: Role; email?: string }
 
 /** Collections served by the generic public-read / admin-write routes. Gallery data is deliberately NOT here. */
-const COLLECTIONS: Collection[] = ['players', 'teams', 'seasons', 'games', 'posts', 'checkins', 'seasonstats', 'honors', 'history'];
+const COLLECTIONS: Collection[] = ['players', 'teams', 'seasons', 'content', 'games', 'posts', 'checkins', 'seasonstats', 'honors', 'history'];
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 
 export function validate(c: Collection, b: any): string | null {
@@ -23,7 +26,9 @@ export function validate(c: Collection, b: any): string | null {
   if (c === 'games' && (typeof b.opponent !== 'string' || !b.opponent || typeof b.date !== 'string')) return 'game needs opponent and date';
   if (c === 'games' && b.opponentId !== undefined && (typeof b.opponentId !== 'string' || !ID.test(b.opponentId))) return 'bad opponentId';
   if (c === 'games') { const e = validatePlays(b); if (e) return e; }
+  if (c === 'games' && b.awards !== undefined && (typeof b.awards !== 'object' || b.awards === null || Object.keys(b.awards).some((k) => !['macho', 'wrench'].includes(k)) || Object.values(b.awards).some((v) => v !== undefined && (typeof v !== 'string' || !ID.test(v))))) return 'awards must be macho/wrench player ids';
   if (c === 'games' && b.recapAudio !== undefined && (typeof b.recapAudio !== 'string' || !/^\/(audio\/[A-Za-z0-9_-]+|photos\/audio-[A-Za-z0-9_-]+)\.(m4a|mp3|wav)$/.test(b.recapAudio))) return 'recapAudio must be a site audio file';
+  if (c === 'content' && (typeof b.title !== 'string' || b.title.length > 160 || typeof b.body !== 'string' || !b.body.trim() || b.body.length > 8000)) return 'page text needs a title (≤160 chars) and body (≤8000 chars)';
   if (c === 'seasons') {
     if (typeof b.name !== 'string' || !b.name.trim() || b.name.trim().length > 60) return 'season needs a name (≤60 chars)';
     if (typeof b.start !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.start)) return 'season start must be a date (YYYY-MM-DD)';
@@ -380,6 +385,12 @@ export async function route(method: string, rawPath: string, body: unknown, ctx:
   }
   if (api === 'api' && coll === 'import' && method === 'POST') return deny(ctx, 'admin') ?? importData(id, body, ctx);
   if (api === 'api' && coll === 'photos' && method === 'PUT') return deny(ctx, 'admin') ?? uploadPhoto(id, body, ctx.photos);
+  if (api === 'api' && coll === 'calendar.ics' && method === 'GET') {
+    // public subscribable schedule (Schedule page → "Subscribe"): calendar apps re-fetch it every few hours
+    const [games, teams] = await Promise.all([ctx.store.list('games'), ctx.store.list('teams')]);
+    const gs = (games as unknown as Game[]).sort((a, b) => a.date.localeCompare(b.date));
+    return { status: 200, type: 'text/calendar; charset=utf-8', body: calendarFeed(gs, (g) => opponentOf(g, teams as unknown as Team[]).name) };
+  }
   if (api === 'api' && coll === 'audio' && method === 'POST') return deny(ctx, 'admin') ?? audioUpload(id, body, ctx.photos);
   if (api !== 'api' || !COLLECTIONS.includes(coll as Collection)) return { status: 404, body: { error: 'not found' } };
   const c = coll as Collection;

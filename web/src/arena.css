@@ -300,3 +300,37 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .who-we-are p{margin:0 0 12px;font-size:17px;line-height:1.65;color:var(--text)}
 .who-we-are .lead{font-size:20px;color:var(--ink)}
 @media (max-width:640px){.who-we-are{padding:20px 18px 16px 20px}.who-we-are h2{font-size:30px}.who-we-are .lead{font-size:18px}}
+
+/* schedule: subscribe to the calendar feed */
+.schedule-tools{display:flex;justify-content:flex-end;margin:12px 0 4px}
+.subscribe{position:relative}
+.subscribe-btn{padding:9px 14px;font-size:14px}
+.subscribe-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:10;width:min(92vw,380px);display:flex;flex-direction:column;gap:8px;padding:16px;background:#fff;border:1px solid var(--line-2);box-shadow:0 14px 30px rgba(0,0,0,.18)}
+.subscribe-menu p{margin:0 0 4px;font-size:14px}
+.subscribe-menu .btn{text-align:center}
+.subscribe-menu code{font-size:11px;word-break:break-all;color:var(--muted)}
+
+/* per-game awards */
+.award-pick select{min-height:40px}
+.game-awards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:16px 0 4px}
+.game-award{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:200px;padding:10px 22px;background:var(--brand-dk);color:#fff;text-decoration:none;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);border-bottom:3px solid var(--gold)}
+.game-award small{font:800 12px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.game-award b{font:800 20px var(--cond);text-transform:uppercase}
+.game-award.wrench{background:#3b4a42}
+.award-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}
+.award-board{padding:16px 18px}
+.award-board h3{margin:0;font:900 24px var(--cond);text-transform:uppercase;color:var(--brand)}
+.award-board ol{margin:10px 0 0;padding-left:20px}
+.award-board li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.award-board li b{font:800 18px var(--cond)}
+
+/* milestone watch */
+.milestones .milestone{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text)}
+.milestones .milestone:last-child{border-bottom:0}
+.milestones .milestone:hover{background:#f5f8f6}
+.milestones .milestone > b{font:800 18px var(--cond);text-transform:uppercase;color:var(--ink)}
+.milestones .milestone span b{color:var(--brand)}
+.milestone-note{display:inline-block;margin:10px 0;padding:8px 16px;background:var(--gold);color:var(--brand-xdk);font-weight:600}
+.season-wrap-sub{margin:12px 0 0}
+.season-wrap-link{margin-left:14px}
+.share-card-btn{padding:9px 16px;font-size:14px}

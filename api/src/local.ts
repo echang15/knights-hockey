@@ -52,5 +52,6 @@ http.createServer(async (req, res) => {
   const h = String(req.headers['x-dev-role'] ?? 'admin');
   const caller: Role = h === 'player' || h === 'guest' ? h : 'admin';
   const r = await route(req.method ?? 'GET', (req.url ?? '/').split('?')[0], raw ? JSON.parse(raw) : undefined, { store, photos, gallery, members, caller, email: caller === 'admin' ? 'coach@example.com' : caller === 'player' ? 'parent@example.com' : undefined });
+  if (r.type) { res.writeHead(r.status, { 'content-type': r.type }).end(String(r.body)); return; }
   res.writeHead(r.status, { 'content-type': 'application/json' }).end(JSON.stringify(r.body));
 }).listen(8787, () => console.log('local api on http://localhost:8787  (site: http://localhost:5173)'));

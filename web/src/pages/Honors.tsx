@@ -8,6 +8,7 @@ import { Crest } from '../components/Crest';
 import { linkify } from '../components/linkify';
 import { sitePhoto } from '../photos';
 import { clubNumber } from '../../../shared/honors';
+import { AWARDS, awardTally } from '../../../shared/awards';
 
 const anchor = (s: HonorSection) => `h-${s.id}`;
 
@@ -109,6 +110,19 @@ function YearList({ s, players }: { s: HonorSection; players: Player[] }) {
   );
 }
 
+/** Running tallies of the per-game titles (picked on each game in Admin → games). */
+function GameAwards() {
+  const { games, players } = useData().data!;
+  const boards = AWARDS.map((a) => ({ ...a, rows: awardTally(games, a.key).slice(0, 5) })).filter((b) => b.rows.length);
+  if (!boards.length) return null;
+  return (
+    <section className="award-boards">{boards.map((b) => (
+      <div key={b.key} className={`card award-board ${b.key}`}><h3>{b.label}</h3><small className="muted">games won the title</small>
+        <ol>{b.rows.map((r) => { const p = players.find((x) => x.id === r.playerId); return p && <li key={r.playerId}><Link to={`/player/${p.id}`} className="inline">#{p.number} {p.name}</Link><b>{r.count}</b></li>; })}</ol></div>))}
+    </section>
+  );
+}
+
 export default function Honors() {
   const { data } = useData();
   const { isAdmin } = useAuth();
@@ -127,6 +141,7 @@ export default function Honors() {
         <>
           {banners.length > 0 && <div className="tiles honor-tiles">{banners.map((s) => <a key={s.id} href={`#${anchor(s)}`} className="tile"><small>{s.title}</small><b>{s.entries.length}</b></a>)}
             {honors.filter((s) => /runner/i.test(s.title)).map((s) => <a key={s.id} href={`#${anchor(s)}`} className="tile"><small>{s.title}</small><b>{s.entries.length}</b></a>)}</div>}
+          <GameAwards />
           <nav className="jump">{honors.map((s) => <a key={s.id} href={`#${anchor(s)}`}>{s.title}</a>)}</nav>
           {/* Admin order throughout; short lists sit side by side, everything else spans the page. */}
           <div className="honor-cols">

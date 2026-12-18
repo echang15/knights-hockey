@@ -3,6 +3,7 @@ import type { HistorySeason } from '../../../shared/types';
 import { OLD_SITE_HISTORY, gamesText, parseGames, recordOf } from '../../../shared/history';
 import { honorId } from '../../../shared/honors';
 import { useData } from '../DataContext';
+import { pageText } from '../../../shared/content';
 import { remove, save, uploadPhoto } from '../api';
 
 /** Shrink a team photo to at most 1000px wide (keeping its shape) and return base64 JPEG. */
@@ -13,6 +14,27 @@ async function toTeamJpeg(file: File, maxW = 1000): Promise<string> {
   c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
   c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+
+/** The "Who we are" text at the top of the About page. */
+function WhoWeAreEditor() {
+  const { data, reload } = useData();
+  const t = pageText('who-we-are', data!.content);
+  const [msg, setMsg] = useState('');
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    try { await save('content', { id: 'who-we-are', title: String(f.get('title')).trim(), body: String(f.get('body')).trim() }); await reload(); setMsg('Saved ✓'); }
+    catch (err) { setMsg('Error: ' + (err as Error).message); }
+  };
+  return (
+    <form onSubmit={submit} className="card form">
+      <b>“Who we are” (top of the About page)</b>
+      <label>Headline<input name="title" defaultValue={t.title} maxLength={160} /></label>
+      <label>Text (blank line = new paragraph; the first paragraph is shown larger)<textarea name="body" rows={9} defaultValue={t.body} required /></label>
+      <div><button className="btn">Save text</button> <span className="muted">{msg}</span></div>
+    </form>
+  );
 }
 
 /** Admin → About: the championship seasons shown on the About the Knights page. */
@@ -58,6 +80,7 @@ export default function HistoryAdmin() {
 
   return (
     <>
+      <WhoWeAreEditor />
       {history.length === 0 && (
         <div className="card form hof-fields">
           <b>Bring over the old team site’s About page</b>

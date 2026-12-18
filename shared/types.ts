@@ -102,6 +102,9 @@ export interface Team {
   logoUrl?: string;
 }
 
+/** An editable block of page text (e.g. id 'who-we-are' on the About page); body paragraphs split on blank lines. */
+export interface PageText { id: string; title: string; body: string }
+
 /** A named league season (e.g. "Fall '26 / Winter '27"). It runs from `start` (YYYY-MM-DD) until the next season starts. */
 export interface Season { id: string; name: string; start: string }
 
@@ -135,6 +138,8 @@ export interface Game {
   recap?: string;
   /** Optional voiceover of the recap: a site audio file, e.g. /audio/g-2026-12-17-recap.m4a. */
   recapAudio?: string;
+  /** Per-game titles (shared/awards.ts): player ids. */
+  awards?: { macho?: string; wrench?: string };
   /** Derived from plays + played + goalies on every save (shared/plays.ts linesFromPlays); stats read this. */
   lines?: StatLine[];
   /** Knights goals and penalties, in the order they were logged. */
@@ -164,7 +169,7 @@ export interface Checkin {
   at: string;
 }
 
-export type Collection = 'players' | 'teams' | 'seasons' | 'games' | 'posts' | 'checkins' | 'seasonstats' | 'honors' | 'history' | 'albums' | 'media' | 'links';
+export type Collection = 'players' | 'teams' | 'seasons' | 'content' | 'games' | 'posts' | 'checkins' | 'seasonstats' | 'honors' | 'history' | 'albums' | 'media' | 'links';
 
 /** Who is calling. Derived server-side from Cognito groups; guests have no/unknown group. */
 export type Role = 'admin' | 'player' | 'guest';

@@ -16,6 +16,7 @@ import SeasonsAdmin from './SeasonsAdmin';
 import HistoryAdmin from './HistoryAdmin';
 import { scoringRoster } from '../../../shared/scoring';
 import { linesFromPlays } from '../../../shared/plays';
+import { AWARDS } from '../../../shared/awards';
 import { PlayPanel, defaultPlayed } from '../components/PlayPanel';
 import { linkByName, opponentOf, teamsFromSchedule } from '../../../shared/teams';
 import { OppBadge } from '../components/OppBadge';
@@ -171,6 +172,8 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
       location: String(f.get('location')), status, recap: String(f.get('recap') ?? '') || undefined,
       ...(recapAudio && { recapAudio }), // the voiceover is kept unless removed below
     };
+    const awards = Object.fromEntries(AWARDS.map(({ key }) => [key, String(f.get(`award.${key}`) ?? '')]).filter(([, v]) => v));
+    if (Object.keys(awards).length) out.awards = awards;
     if (status === 'final') {
       out.ourScore = num(f.get('our')) ?? 0; out.theirScore = num(f.get('their')) ?? 0;
       out.decision = decision;
@@ -212,6 +215,8 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
             <label>Opponent score<input name="their" type="number" min="0" defaultValue={game.theirScore} required /></label>
             <label>Decided in<select value={decision} onChange={(e) => setDecision(e.target.value as NonNullable<Game['decision']>)}><option value="REG">Regulation</option><option value="OT">OT</option><option value="SO">Shootout</option></select></label>
           </div>
+          <div className="row award-pick">{AWARDS.map(({ key, label }) => (
+            <label key={key}>{label}<select name={`award.${key}`} defaultValue={src.awards?.[key] ?? ''}><option value="">– none –</option>{rows.map(({ player: p }) => <option key={p.id} value={p.id}>#{p.number} {p.name}</option>)}</select></label>))}</div>
           <label>Recap<textarea name="recap" rows={4} defaultValue={game.recap} /></label>
           {recapAudio && <div className="recap-attached"><span>🔊 Voice recap attached</span> <audio src={recapAudio} controls preload="none" /> <button type="button" className="btn ghost" onClick={() => confirm('Remove the voice recap from this game? (Save to apply.)') && setRecapAudio(undefined)}>Remove</button></div>}
           <label className="recap-upload">{recapAudio ? 'Replace the voice recap' : 'Voice recap (optional)'}<input type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,.mp3,.m4a,.wav" disabled={audioState === 'Uploading…'} onChange={(e) => pickAudio(e.target.files?.[0])} />

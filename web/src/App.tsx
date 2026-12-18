@@ -12,6 +12,7 @@ import HallOfFame from './pages/HallOfFame';
 import Alumni from './pages/Alumni';
 import Honors from './pages/Honors';
 import GreatMoments from './pages/GreatMoments';
+import SeasonWrap from './pages/SeasonWrap';
 import About from './pages/About';
 import { HISTORY_PAGES } from './components/HistoryNav';
 import PlayerPage from './pages/PlayerPage';
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="/about" element={<About />} />
             <Route path="/player/:id" element={<PlayerPage />} />
             <Route path="/stats" element={<Stats />} />
+            <Route path="/seasons/:id" element={<SeasonWrap />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:id" element={<PostPage />} />
             <Route path="/admin" element={<Admin />} />

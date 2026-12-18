@@ -48,8 +48,9 @@ export default function Stats() {
         <label className="season-pick">Season <select value={season} onChange={(e) => setSeason(e.target.value)}>
           {seasons.map((s) => <option key={s} value={s}>{s}{s === current ? ' (current)' : ''}</option>)}
           <option value={ALL}>All-time</option>
-        </select></label>
+        </select>{(() => { const named = data!.seasons.find((x) => x.name === season); return named && <Link to={`/seasons/${named.id}`} className="more season-wrap-link">Season wrap →</Link>; })()}</label>
       )}
+      {seasons.length <= 1 && (() => { const named = data!.seasons.find((x) => x.name === current); return named && <p><Link to={`/seasons/${named.id}`} className="more">{named.name} season wrap →</Link></p>; })()}
       {rec.gp > 0 && <div className="tiles">
         {[['GP', rec.gp], ['W-L-OTL', `${rec.w}-${rec.l}-${rec.otl}`], ['PTS', rec.pts], ['GF', rec.gf], ['GA', rec.ga]].map(([k, v]) => <div key={k} className="tile"><small>{k}</small><b>{v}</b></div>)}
       </div>}

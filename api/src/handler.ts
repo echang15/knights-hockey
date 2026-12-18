@@ -28,5 +28,6 @@ export const handler = async (e: APIGatewayProxyEventV2WithJWTAuthorizer): Promi
   catch { return { statusCode: 400, body: '{"error":"invalid json"}' }; }
   const ctx: Ctx = { ...base, ...callerOf(e.requestContext.authorizer?.jwt?.claims) };
   const r = await route(e.requestContext.http.method, e.rawPath, body, ctx);
+  if (r.type) return { statusCode: r.status, headers: { 'content-type': r.type, 'cache-control': 'public, max-age=600' }, body: String(r.body) };
   return { statusCode: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store' }, body: JSON.stringify(r.body) };
 };

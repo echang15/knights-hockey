@@ -25,21 +25,34 @@ export function zonedToUtc(local: string, tz = RINK_TZ): Date {
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
 
-/** One VEVENT for the game, against the opponent's current name. */
-export function gameIcs(g: Game, opponent: string, now = new Date()): string {
+/** The VEVENT lines for one game. Once final, the title carries the score. */
+function eventLines(g: Game, opponent: string, now: Date): string[] {
   const start = zonedToUtc(g.date), end = new Date(start.getTime() + GAME_MINUTES * 60_000);
+  const title = g.status === 'final' && g.ourScore != null && g.theirScore != null
+    ? `Knights ${g.ourScore}-${g.theirScore} ${opponent} (Final)` : `Knights vs ${opponent}`;
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Delaware Knights Hockey//Schedule//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${g.id}@deknightshockey.com`,
     `DTSTAMP:${stamp(now)}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,
-    `SUMMARY:${esc(`Knights vs ${opponent}`)}`,
+    `SUMMARY:${esc(title)}`,
     ...(g.location ? [`LOCATION:${esc(g.location)}`] : []),
     `URL:${SITE}/game/${g.id}`,
-    'END:VEVENT', 'END:VCALENDAR', '',
-  ].join('\r\n');
+    'END:VEVENT',
+  ];
+}
+const HEAD = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Delaware Knights Hockey//Schedule//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+
+/** One game as its own calendar file (the per-game "Add to calendar" download). */
+export function gameIcs(g: Game, opponent: string, now = new Date()): string {
+  return [...HEAD, ...eventLines({ ...g, status: 'scheduled' }, opponent, now), 'END:VCALENDAR', ''].join('\r\n');
+}
+
+/** The subscribable feed: every game that isn't cancelled. Calendar apps re-fetch it, so changes show up on their own. */
+export function calendarFeed(games: Game[], opponentOf: (g: Game) => string, now = new Date()): string {
+  const events = games.filter((g) => g.status !== 'cancelled').flatMap((g) => eventLines(g, opponentOf(g), now));
+  return [...HEAD, 'X-WR-CALNAME:Knights Hockey', 'X-WR-TIMEZONE:America/New_York', 'REFRESH-INTERVAL;VALUE=DURATION:PT6H', 'X-PUBLISHED-TTL:PT6H', ...events, 'END:VCALENDAR', ''].join('\r\n');
 }
 
 export const icsFileName = (g: Game, opponent: string) =>

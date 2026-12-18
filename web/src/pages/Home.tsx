@@ -10,6 +10,7 @@ import { Crest } from '../components/Crest';
 import { OppBadge, useOpponent } from '../components/OppBadge';
 import type { Game } from '../../../shared/types';
 import { STRIP } from '../photos';
+import { milestoneWatch } from '../milestones';
 import { HypeBackdrop, HypeModal } from '../components/HypeVideo';
 
 function Opp({ g }: { g: Game }) {
@@ -22,6 +23,7 @@ export default function Home() {
   const { isMember } = useAuth();
   const [playing, setPlaying] = useState(false);
   const { games, players, posts, seasons } = data!;
+  const watch = milestoneWatch(players, games, data!.seasonStats, data!.honors);
   const seasonLabel = currentSeason(games, seasons);
   const season = gamesIn(games, seasonLabel, seasons); // record and leaders are for this season only
   const rec = record(season);
@@ -80,6 +82,13 @@ export default function Home() {
           <LeaderCard title="Points" rows={pts.map((r) => ({ player: r.player, value: String(r.pts), rank: r.rank, tied: r.tied }))} />
           <Link className="more" to="/stats">All stats →</Link>
         </section>
+        {watch.length > 0 && (
+          <section>
+            <h3 className="sect">Milestone watch</h3>
+            <div className="card flush milestones">{watch.slice(0, 5).map((m) => (
+              <Link key={m.player.id} to={`/player/${m.player.id}`} className="milestone"><b>#{m.player.number} {m.player.name}</b><span><b>{m.toGo}</b> point{m.toGo === 1 ? '' : 's'} from the <b>{m.club} Club</b></span></Link>))}</div>
+          </section>
+        )}
       </div>
 
       {posts.length > 0 && (

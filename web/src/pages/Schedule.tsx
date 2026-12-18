@@ -5,6 +5,7 @@ import { GameRow } from '../components/GameRow';
 import { currentSeason, fmtDate, seasonOf } from '../stats';
 import { seasonOrder } from '../../../shared/seasons';
 import { sitePhoto } from '../photos';
+import { Subscribe } from '../components/Subscribe';
 
 export default function Schedule() {
   const { data } = useData();
@@ -22,6 +23,7 @@ export default function Schedule() {
   return (
     <>
       <h1 className="page has-photo" style={sitePhoto('schedule', '45% 72%')}>Schedule &amp; Results</h1>
+      <div className="schedule-tools"><Subscribe /></div>
       {options.length > 1 && (
         <label className="season-pick">Season <select value={season} onChange={(e) => setSeason(e.target.value)}>
           {options.map((s) => <option key={s} value={s}>{s}{s === current ? ' (current)' : ''}</option>)}

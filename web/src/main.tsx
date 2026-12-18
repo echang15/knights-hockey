@@ -14,3 +14,8 @@ loadConfig().then(() => {
     <StrictMode><BrowserRouter><DataProvider><App /></DataProvider></BrowserRouter></StrictMode>,
   );
 });
+
+// Installable as a home-screen app (public/sw.js caches nothing). Not in local dev, where it would only get in the way.
+if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { /* still works as a website */ }));
+}

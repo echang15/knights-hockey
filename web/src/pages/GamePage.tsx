@@ -6,8 +6,10 @@ import { Rsvp } from '../components/Rsvp';
 import { Crest } from '../components/Crest';
 import { OppBadge } from '../components/OppBadge';
 import { GameActions } from '../components/GameActions';
+import { ShareCardButton } from '../components/ShareCard';
 import { opponentOf } from '../../../shared/teams';
 import { PERIODS, goalTags, periodLabel, playerLabel } from '../../../shared/plays';
+import { AWARDS } from '../../../shared/awards';
 import type { Play, Player } from '../../../shared/types';
 
 /** One play, worded like describePlay() in shared/plays.ts, with each player linked to their page. */
@@ -45,6 +47,11 @@ export default function GamePage() {
         <div className="mid"><small>{r ? `FINAL${r.suffix}` : g.status === 'cancelled' ? 'POSTPONED' : 'UPCOMING'}</small><span>{fmtDate(g.date, { weekday: 'long', month: 'long', day: 'numeric' })}</span><span>{fmtTime(g.date)} · {g.location}</span></div>
         <div className="side"><OppBadge name={opp.name} logoUrl={opp.logoUrl} size={64} /><small>{opp.name.toUpperCase()}</small><b>{g.status === 'final' ? g.theirScore : '–'}</b></div>
       </div>
+      {g.awards && (g.awards.macho || g.awards.wrench) && (
+        <div className="game-awards">{AWARDS.map(({ key, label }) => { const p = data!.players.find((x) => x.id === g.awards?.[key]); return p && (
+          <Link key={key} to={`/player/${p.id}`} className={`game-award ${key}`}><small>{label}</small><b>#{p.number} {p.name}</b></Link>); })}</div>
+      )}
+      {g.status === 'final' && <div className="game-page-actions"><ShareCardButton g={g} opp={opp} players={data!.players} /></div>}
       {g.status === 'scheduled' && <div className="game-page-actions"><GameActions g={g} opponent={opp.name} labels /></div>}
       {g.status === 'scheduled' && <Rsvp game={g} />}
       {(g.plays?.length ?? 0) > 0 && (

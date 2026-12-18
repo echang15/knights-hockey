@@ -55,6 +55,8 @@ export class KnightsStack extends Stack {
     // Player photos: separate from the site bucket so site deploys never prune them.
     const photoBucket = new Bucket(this, 'Photos', {
       blockPublicAccess: BlockPublicAccess.BLOCK_ALL, removalPolicy: RemovalPolicy.RETAIN,
+      // replaced or deleted photos stay recoverable for 30 days
+      versioned: true, lifecycleRules: [{ noncurrentVersionExpiration: Duration.days(30) }],
       // admins upload recap voiceovers straight from the site with a signed PUT link (POST /api/audio/{gameId})
       cors: [{ allowedMethods: [HttpMethods.PUT], allowedOrigins: props?.domain ? [`https://${props.domain.name}`, `https://www.${props.domain.name}`] : ['*'], allowedHeaders: ['content-type'], maxAge: 3600 }],
     });
@@ -63,6 +65,7 @@ export class KnightsStack extends Stack {
     // public gallery gets signed, 15-minute links minted by the API, so a copied link stops working soon after.
     const galleryBucket = new Bucket(this, 'Gallery', {
       blockPublicAccess: BlockPublicAccess.BLOCK_ALL, encryption: BucketEncryption.S3_MANAGED, enforceSSL: true, removalPolicy: RemovalPolicy.RETAIN,
+      versioned: true, lifecycleRules: [{ noncurrentVersionExpiration: Duration.days(30) }], // deleted gallery photos recoverable for 30 days
       // Lets the site's own pages read a photo they already hold a signed link for (admin: crop a tagged photo into
       // a profile photo). Access still needs the signed link; this only allows reading the response from script.
       cors: [{ allowedMethods: [HttpMethods.GET], allowedOrigins: props?.domain ? [`https://${props.domain.name}`, `https://www.${props.domain.name}`] : ['*'], maxAge: 3600 }],
@@ -91,9 +94,10 @@ export class KnightsStack extends Stack {
     const integration = new HttpLambdaIntegration('Lambda', fn);
     const jwt = new HttpJwtAuthorizer('Jwt', `https://cognito-idp.${this.region}.amazonaws.com/${pool.userPoolId}`, { jwtAudience: [client.userPoolClientId] });
     // Public reads: an explicit list, so a new private route can never be exposed by a catch-all GET.
-    for (const c of ['players', 'teams', 'seasons', 'games', 'posts', 'seasonstats', 'honors', 'history']) api.addRoutes({ path: `/api/${c}`, methods: [HttpMethod.GET], integration });
+    for (const c of ['players', 'teams', 'seasons', 'content', 'games', 'posts', 'seasonstats', 'honors', 'history']) api.addRoutes({ path: `/api/${c}`, methods: [HttpMethod.GET], integration });
     // The gallery is public to view; adding, tagging and deleting photos needs a token (admins, checked in the Lambda).
     api.addRoutes({ path: '/api/gallery/{proxy+}', methods: [HttpMethod.GET], integration });
+    api.addRoutes({ path: '/api/calendar.ics', methods: [HttpMethod.GET], integration }); // public schedule feed
     // Player availability (check-in) is internal: reading and writing both need a token; the Lambda checks the group.
     api.addRoutes({ path: '/api/games/{id}/checkin', methods: [HttpMethod.POST], integration, authorizer: jwt });
     api.addRoutes({ path: '/api/checkins', methods: [HttpMethod.GET], integration, authorizer: jwt });

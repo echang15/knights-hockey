@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { opponentOf } from '../../../shared/teams';
+import { AWARDS, playerAwards } from '../../../shared/awards';
+import { milestoneWatch } from '../milestones';
 import { Link, useParams } from 'react-router-dom';
 import type { Player, TaggedPhoto } from '../../../shared/types';
 import { useData } from '../DataContext';
@@ -23,6 +25,7 @@ export default function PlayerPage() {
   const tiles: [string, string | number][] = isG && g
     ? [['GP', g.gp], ...(g.w + g.l + g.otl ? [['W-L-OTL', `${g.w}-${g.l}-${g.otl}`] as [string, string]] : []), ['SA', g.sa], ['GA', g.ga], ['SV%', pct(g.svPct)], ['GAA', g.gaa.toFixed(2)], ...(g.so ? [['SO', g.so] as [string, number]] : [])]
     : s ? [['GP', s.gp], ['G', s.g], ['A', s.a], ['PTS', s.pts], ...(s.sog ? [['SOG', s.sog] as [string, number]] : []), ['PIM', s.pim], ...(s.ppg ? [['PPG', s.ppg] as [string, number]] : []), ...(s.gwg ? [['GWG', s.gwg] as [string, number]] : []), ['TEAM RANK', rank ? `#${rank}` : '–']] : [];
+  for (const { key, label } of AWARDS) { const n = playerAwards(p.id, data!.games)[key]; if (n) tiles.push([label.toUpperCase(), n]); }
   const log = gameLog(p.id, data!.games);
   const info: [string, string | undefined][] = [
     ['Position', p.altPosition && p.altPosition !== p.position ? `${POS_NAME[p.position]} / ${POS_NAME[p.altPosition]}` : POS_NAME[p.position]],
@@ -44,6 +47,7 @@ export default function PlayerPage() {
       </div>
       {p.hof && p.hofCitation && <blockquote className="hof-quote">“{p.hofCitation}”<cite>Hall of Fame{p.hofYear ? `, class of ${p.hofYear}` : ''}</cite></blockquote>}
       {p.bio && <section><h3 className="sect">Bio</h3>{p.bio.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)}</section>}
+      {(() => { const m = milestoneWatch([p], data!.games, data!.seasonStats, data!.honors)[0]; return m && <p className="milestone-note"><b>{m.toGo}</b> career point{m.toGo === 1 ? '' : 's'} from the <b>{m.club} Club</b>.</p>; })()}
       {tiles.length > 0 && (isG ? g?.gp : s?.gp) ? <section><h3 className="sect">Career stats</h3><div className="tiles">{tiles.map(([k, v]) => <div key={k} className="tile"><small>{k}</small><b>{v}</b></div>)}</div></section> : null}
       {bySeason.length > 1 || (bySeason.length === 1 && data!.seasonStats.some((l) => l.playerId === p.id)) ? (
         <section><h3 className="sect">Season by season</h3>

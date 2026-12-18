@@ -7,6 +7,7 @@ import { useAuth } from '../auth';
 import { HistoryNav } from '../components/HistoryNav';
 import { linkify } from '../components/linkify';
 import { sitePhoto } from '../photos';
+import { pageText, paragraphs } from '../../../shared/content';
 import { MotionStrip } from '../components/MotionStrip';
 
 const anchor = (s: HistorySeason) => `s-${s.id}`;
@@ -56,15 +57,16 @@ function Season({ s, players, flip }: { s: HistorySeason; players: Player[]; fli
   );
 }
 
-/** The team in its own words (copy approved by the team, Dec 2026). */
+/** The team in its own words; editable in Admin → about (shared/content.ts holds the default). */
 function WhoWeAre() {
+  const t = pageText('who-we-are', useData().data!.content);
+  const [lead, ...rest] = paragraphs(t.body);
   return (
     <section className="who-we-are">
       <p className="eyebrow">Who we are</p>
-      <h2>Friends first. Then hockey. Then beers.</h2>
-      <p className="lead">The Knights are a bunch of friends who happen to play hockey together, and then go have a beer together. We rose from the ashes of another team well over a decade ago, and the core of that group never left.</p>
-      <p>Somewhere along the way it stopped being a beer league team and became something closer to family. We’ve stood up at each other’s weddings, celebrated the big moments off the ice, and shown up for each other when it counted.</p>
-      <p>We’ll battle for every puck, and we’ve hung a few banners along the way. But most nights, the score is the least important thing that happens at the rink. We care more about the people than the scoreboard, and the post-game is non-negotiable.</p>
+      {t.title && <h2>{t.title}</h2>}
+      {lead && <p className="lead">{lead}</p>}
+      {rest.map((p, i) => <p key={i}>{p}</p>)}
     </section>
   );
 }
