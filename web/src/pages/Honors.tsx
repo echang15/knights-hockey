@@ -1,28 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { HonorSection, Player } from '../../../shared/types';
 import { useData } from '../DataContext';
+import { HistoryNav } from '../components/HistoryNav';
 import { useAuth } from '../auth';
 import { Crest } from '../components/Crest';
+import { linkify } from '../components/linkify';
 
 const anchor = (s: HonorSection) => `h-${s.id}`;
-
-/** Turn exact roster-name matches inside honor text into links to that player's page. */
-function linkify(text: string, players: Player[]): ReactNode[] {
-  const names = players.map((p) => p.name).filter((n) => n.length >= 5).sort((a, b) => b.length - a.length);
-  if (!names.length) return [text];
-  const esc = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const re = new RegExp(`\\b(${esc.join('|')})\\b`, 'g');
-  const out: ReactNode[] = [];
-  let last = 0;
-  for (const m of text.matchAll(re)) {
-    const p = players.find((x) => x.name === m[1])!;
-    out.push(text.slice(last, m.index), <Link key={m.index} to={`/player/${p.id}`} className="inline">{m[1]}</Link>);
-    last = m.index! + m[1].length;
-  }
-  out.push(text.slice(last));
-  return out;
-}
 
 /** "Tim Lagundo - Spring 2024 - Fall '24" -> ["Tim Lagundo", "Spring 2024 - Fall '24"] */
 const splitFirst = (t: string) => { const i = t.indexOf(' - '); return i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i + 3)]; };
@@ -113,6 +98,7 @@ export default function Honors() {
   return (
     <>
       <h1 className="page">Honors &amp; Awards</h1>
+      <HistoryNav />
       {honors.length === 0 ? (
         <p className="muted">No honors yet.{isAdmin && <> Add them in <Link to="/admin" className="inline">Admin → honors</Link>.</>}</p>
       ) : (

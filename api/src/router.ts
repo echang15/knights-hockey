@@ -11,7 +11,7 @@ export interface Res { status: number; body: unknown }
 export interface Ctx { store: Store; photos: PhotoStore; gallery: GalleryStore; members: MemberStore; caller: Role; email?: string }
 
 /** Collections served by the generic public-read / admin-write routes. Gallery data is deliberately NOT here. */
-const COLLECTIONS: Collection[] = ['players', 'games', 'posts', 'checkins', 'seasonstats', 'honors'];
+const COLLECTIONS: Collection[] = ['players', 'games', 'posts', 'checkins', 'seasonstats', 'honors', 'history'];
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 
 function validate(c: Collection, b: any): string | null {
@@ -25,6 +25,14 @@ function validate(c: Collection, b: any): string | null {
     if (!Array.isArray(b.entries) || b.entries.length > 500) return 'entries must be a list (≤500)';
     if (b.entries.some((e: any) => !e || typeof e.year !== 'string' || e.year.length > 12 || typeof e.text !== 'string' || e.text.length > 2000)) return 'each entry needs a year (≤12 chars) and text (≤2000 chars)';
     if (b.note !== undefined && (typeof b.note !== 'string' || b.note.length > 1000)) return 'note must be ≤1000 chars';
+    if (typeof b.order !== 'number') return 'order must be a number';
+  }
+  if (c === 'history') {
+    if (typeof b.title !== 'string' || !b.title.trim() || b.title.length > 160) return 'season needs a title (≤160 chars)';
+    for (const k of ['subtitle', 'caption'] as const) if (b[k] !== undefined && (typeof b[k] !== 'string' || b[k].length > 2000)) return `${k} must be text ≤2000 chars`;
+    if (b.photoUrl !== undefined && (typeof b.photoUrl !== 'string' || !/^\/(history|photos)\/[A-Za-z0-9_.-]+\.jpg$/.test(b.photoUrl))) return 'photoUrl must be a site photo';
+    if (!Array.isArray(b.games) || b.games.length > 200) return 'games must be a list (≤200)';
+    if (b.games.some((g: any) => !g || ['date', 'time', 'opponent', 'result'].some((k) => typeof g[k] !== 'string' || g[k].length > 120))) return 'each game needs date, time, opponent and result text';
     if (typeof b.order !== 'number') return 'order must be a number';
   }
   if (c === 'seasonstats' && !cleanStat(b)) return 'season stat needs season, playerId and gp';

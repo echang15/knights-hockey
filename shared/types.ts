@@ -67,6 +67,19 @@ export interface HonorSection {
   entries: { year: string; text: string }[];
 }
 
+/** A championship season on the About page: team photo, who's in it, and the results that got them there. */
+export interface HistorySeason {
+  id: string;
+  title: string;
+  subtitle?: string;
+  /** Site-relative image URL: /history/*.jpg (bundled) or /photos/*.jpg (uploaded). */
+  photoUrl?: string;
+  caption?: string;
+  order: number;
+  /** As the old site wrote them; result like "W 1 - 7" or "L 4 - 4 (2 - 3)" (home/away order). */
+  games: { date: string; time: string; opponent: string; result: string }[];
+}
+
 /** Body of POST /api/import (admins only): players to create, then season totals that reference them. */
 export interface ImportBatch { players: Player[]; seasonStats: SeasonStat[] }
 
@@ -103,7 +116,7 @@ export interface Checkin {
   at: string;
 }
 
-export type Collection = 'players' | 'games' | 'posts' | 'checkins' | 'seasonstats' | 'honors' | 'albums' | 'media' | 'links';
+export type Collection = 'players' | 'games' | 'posts' | 'checkins' | 'seasonstats' | 'honors' | 'history' | 'albums' | 'media' | 'links';
 
 /** Who is calling. Derived server-side from Cognito groups; guests have no/unknown group. */
 export type Role = 'admin' | 'player' | 'guest';

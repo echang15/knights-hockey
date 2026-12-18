@@ -58,6 +58,14 @@ The Roster page links to both.
 - ▲/▼ reorder sections; **+ New section** adds one (e.g. next season's Mantooth winner goes at the top of that section's list).
 - **Paste a whole page** adds several sections at once from text laid out the same way (a heading line, then `YEAR - …` lines).
 
+## About the Knights (championship seasons)
+
+`/about` shows every championship season from the old team site: team photo, who's in it (names that match a player link to their page), the final, the record, and every game result. The main menu has one **History** link; About, Honors & Awards, Hall of Fame and Alumni share a tab strip.
+
+- After deploying, open **Admin → about** and click **Load old-site About page** once to bring over the 8 seasons (2009 Summer to UDAHL 2024-25). Their photos ship with the site in `web/public/history/`.
+- Edit any season there: title, final, caption, a new team photo (any image, shrunk automatically), and games as `Date | Time | Opponent | Result` lines. ▲▼ reorder.
+- Scores are shown Knights-first (the old site listed them home/away); hover a result to see it as originally recorded. A trailing pair like `(1-2)` or a shootout score is kept.
+
 ## Game check-in (player availability, members only)
 
 Purely internal, so coaches know who is coming and can set lines and defensive pairings — it has nothing to do with fans. On an upcoming game's page, signed-in members (players, families, admins) pick a **roster player** from a dropdown and mark them **In** or **Out**. The page shows **In / Out / No response** columns grouped by forwards, defense and goalies, with a tally per position (e.g. `9/12 Forwards`, `5/6 Defense`, `1/2 Goalies`).

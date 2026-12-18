@@ -1,4 +1,4 @@
-import type { Checkin, Collection, Game, HonorSection, ImportBatch, Player, Post, SeasonStat } from '../../shared/types';
+import type { Checkin, Collection, Game, HistorySeason, HonorSection, ImportBatch, Player, Post, SeasonStat } from '../../shared/types';
 import { config } from './config';
 import { authHeader, signOut } from './auth';
 import type { AlbumDetail, AlbumSummary, Album, MediaView, Me, Member } from '../../shared/types';
@@ -15,20 +15,22 @@ export const list = <T,>(c: Collection): Promise<T[]> => req('/' + c);
 export const save = <T extends { id: string }>(c: Collection, item: T) => req(`/${c}/${item.id}`, { method: 'PUT', body: JSON.stringify(item) });
 export const remove = (c: Collection, id: string) => req(`/${c}/${id}`, { method: 'DELETE' });
 
-export interface Data { players: Player[]; games: Game[]; posts: Post[]; checkins: Checkin[]; seasonStats: SeasonStat[]; honors: HonorSection[]; me: Me | null }
+export interface Data { players: Player[]; games: Game[]; posts: Post[]; checkins: Checkin[]; seasonStats: SeasonStat[]; honors: HonorSection[]; history: HistorySeason[]; me: Me | null }
 export const checkin = (gameId: string, playerId: string, status: 'in' | 'out') =>
   req(`/games/${gameId}/checkin`, { method: 'POST', body: JSON.stringify({ playerId, status }) });
 /** Check-ins are members-only, so guests never request them. */
 export async function loadAll(isMember: boolean): Promise<Data> {
-  const [players, games, posts, seasonStats, honors, checkins, me] = await Promise.all([list<Player>('players'), list<Game>('games'), list<Post>('posts'),
+  const [players, games, posts, seasonStats, honors, history, checkins, me] = await Promise.all([list<Player>('players'), list<Game>('games'), list<Post>('posts'),
     list<SeasonStat>('seasonstats').catch(() => [] as SeasonStat[]), // tolerate an older API that predates imports
     list<HonorSection>('honors').catch(() => [] as HonorSection[]),
+    list<HistorySeason>('history').catch(() => [] as HistorySeason[]),
     isMember ? list<Checkin>('checkins') : Promise.resolve([]), isMember ? (req('/me') as Promise<Me>) : Promise.resolve(null)]);
   games.sort((a, b) => a.date.localeCompare(b.date));
   posts.sort((a, b) => b.date.localeCompare(a.date));
   players.sort((a, b) => a.number - b.number);
   honors.sort((a, b) => a.order - b.order);
-  return { players, games, posts, checkins, seasonStats, honors, me };
+  history.sort((a, b) => a.order - b.order);
+  return { players, games, posts, checkins, seasonStats, honors, history, me };
 }
 // --- legacy import (admins)
 export const importBatch = (b: ImportBatch): Promise<{ players: number; seasonStats: number }> => req('/import', { method: 'POST', body: JSON.stringify(b) });

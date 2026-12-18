@@ -8,8 +8,9 @@ import { SignIn } from '../components/SignIn';
 import { fmtDate } from '../stats';
 import ImportHistory from './ImportHistory';
 import HonorsAdmin from './HonorsAdmin';
+import HistoryAdmin from './HistoryAdmin';
 
-type Tab = 'games' | 'players' | 'posts' | 'members' | 'history' | 'honors';
+type Tab = 'games' | 'players' | 'posts' | 'members' | 'history' | 'honors' | 'about';
 
 export default function Admin() {
   const auth = useAuth();
@@ -20,8 +21,8 @@ export default function Admin() {
     <>
       <h1 className="page">Admin</h1>
       <p className="muted">Signed in as {auth.email} <button className="btn ghost" onClick={signOut}>Sign out</button></p>
-      <div className="tabs">{(['games', 'players', 'posts', 'honors', 'members', 'history'] as Tab[]).map((t) => <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
-      {tab === 'games' && <Games />}{tab === 'players' && <Players />}{tab === 'posts' && <Posts />}{tab === 'members' && <Members />}{tab === 'history' && <ImportHistory />}{tab === 'honors' && <HonorsAdmin />}
+      <div className="tabs">{(['games', 'players', 'posts', 'about', 'honors', 'members', 'history'] as Tab[]).map((t) => <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
+      {tab === 'games' && <Games />}{tab === 'players' && <Players />}{tab === 'posts' && <Posts />}{tab === 'members' && <Members />}{tab === 'history' && <ImportHistory />}{tab === 'honors' && <HonorsAdmin />}{tab === 'about' && <HistoryAdmin />}
     </>
   );
 }

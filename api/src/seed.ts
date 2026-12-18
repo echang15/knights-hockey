@@ -2,6 +2,7 @@
 import type { Player, Game, Post, StatLine } from '../../shared/types';
 import { linkId } from './links';
 import { OLD_SITE_HONORS, honorId, parseHonors } from '../../shared/honors';
+import { OLD_SITE_HISTORY } from '../../shared/history';
 
 const names: [number, string, Player['position']][] = [
   [91, 'Sample Forward A', 'F'], [17, 'Sample Forward B', 'F'], [9, 'Sample Forward C', 'F'], [22, 'Sample Forward D', 'F'],
@@ -47,4 +48,6 @@ const links = [{ id: linkId('parent@example.com'), email: 'parent@example.com', 
 const taken = new Set<string>();
 const honors = parseHonors(OLD_SITE_HONORS).map((h) => ({ ...h, id: honorId(h.title, taken) }));
 
-export const SEED = { players, games, posts, links, honors };
+const history = OLD_SITE_HISTORY.map((h, i) => ({ ...h, id: honorId(h.title, taken), order: i }));
+
+export const SEED = { players, games, posts, links, honors, history };
