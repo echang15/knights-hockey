@@ -14,12 +14,18 @@ import {
   OriginRequestPolicy, ViewerProtocolPolicy,
 } from 'aws-cdk-lib/aws-cloudfront';
 import { HttpOrigin, S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
+import { Certificate, CertificateValidation } from 'aws-cdk-lib/aws-certificatemanager';
+import { ARecord, AaaaRecord, RecordTarget, type IHostedZone } from 'aws-cdk-lib/aws-route53';
+import { CloudFrontTarget } from 'aws-cdk-lib/aws-route53-targets';
 import { fileURLToPath } from 'node:url';
 
 const root = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 
+/** The custom domain: added once its DNS (DnsStack) is live, since the certificate is validated through it. */
+export interface SiteDomain { name: string; zone: IHostedZone }
+
 export class KnightsStack extends Stack {
-  constructor(scope: import('constructs').Construct, id: string, props?: StackProps) {
+  constructor(scope: import('constructs').Construct, id: string, props?: StackProps & { domain?: SiteDomain }) {
     super(scope, id, props);
 
     // --- Data ---
@@ -97,7 +103,13 @@ export class KnightsStack extends Stack {
     const spaRewrite = new CfFunction(this, 'SpaRewrite', {
       code: FunctionCode.fromInline(`function handler(e){var r=e.request;if(r.uri.indexOf('.')===-1){r.uri='/index.html';}return r;}`),
     });
+    const domain = props?.domain;
+    const certificate = domain && new Certificate(this, 'Cert', {
+      domainName: domain.name, subjectAlternativeNames: [`www.${domain.name}`],
+      validation: CertificateValidation.fromDns(domain.zone),
+    });
     const dist = new Distribution(this, 'Cdn', {
+      ...(domain && { domainNames: [domain.name, `www.${domain.name}`], certificate }),
       defaultRootObject: 'index.html',
       defaultBehavior: {
         origin: S3BucketOrigin.withOriginAccessControl(bucket),
@@ -130,6 +142,15 @@ export class KnightsStack extends Stack {
       ],
     });
 
+    if (domain) {
+      const target = RecordTarget.fromAlias(new CloudFrontTarget(dist));
+      for (const recordName of [undefined, 'www']) {
+        const n = recordName ? 'Www' : 'Apex';
+        new ARecord(this, `${n}A`, { zone: domain.zone, recordName, target });
+        new AaaaRecord(this, `${n}Aaaa`, { zone: domain.zone, recordName, target });
+      }
+      new CfnOutput(this, 'DomainUrl', { value: `https://${domain.name}` });
+    }
     new CfnOutput(this, 'SiteUrl', { value: `https://${dist.distributionDomainName}` });
     new CfnOutput(this, 'UserPoolId', { value: pool.userPoolId });
   }

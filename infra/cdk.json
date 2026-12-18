@@ -1,1 +1,1 @@
-{ "app": "npx tsx bin/app.ts" }
+{ "app": "npx tsx bin/app.ts", "context": { "domainLive": false } }
