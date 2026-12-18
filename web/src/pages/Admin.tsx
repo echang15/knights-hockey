@@ -344,12 +344,9 @@ function Players() {
     const p: Player = { ...editing!, altPosition: (String(f.get('altPos')) || undefined) as Player['altPosition'], captain: (String(f.get('captain')) || undefined) as Player['captain'], id: editing!.id, name: String(f.get('name')), number: Number(f.get('number')), position: String(f.get('pos')) as Player['position'], grade: String(f.get('grade')) || undefined, shoots: (String(f.get('shoots')) || undefined) as Player['shoots'], photoUrl: String(f.get('photoUrl')) || undefined, bio: String(f.get('bio')) || undefined, hometown: String(f.get('hometown')) || undefined, height: String(f.get('height')) || undefined, weight: String(f.get('weight')) || undefined, retired: f.get('retired') === 'on' || undefined, retiredYear: f.get('retired') === 'on' ? String(f.get('retiredYear')) || undefined : undefined, hof: f.get('hof') === 'on' || undefined, hofYear: f.get('hof') === 'on' ? String(f.get('hofYear')).trim() || undefined : undefined, hofCitation: f.get('hof') === 'on' ? String(f.get('hofCitation')).trim() || undefined : undefined };
     s.run(async () => { await save('players', p); setEditing(null); });
   };
-  return (
-    <>
-      <LoadRoster />
-      <LoadAlumni />
-      <button className="btn" onClick={() => setEditing({ id: newId('p'), name: '', number: 0, position: 'F' })}>+ New player</button> <span className="muted">{s.msg}</span>
-      {editing && (
+  // a new player's form sits at the top; an existing player's opens in place, under their row
+  const isNew = !!editing && !data!.players.some((x) => x.id === editing.id);
+  const form = editing && (
         <form key={editing.id} onSubmit={submit} className="card form"><div className="row">
           <label>#<input name="number" type="number" min="0" defaultValue={editing.number} required /></label>
           <label>Name<input name="name" defaultValue={editing.name} required /></label>
@@ -375,10 +372,21 @@ function Players() {
         <PhotoField player={editing} />
         <label>Bio (blank line = new paragraph)<textarea name="bio" rows={5} defaultValue={editing.bio} /></label>
         <div><button className="btn">Save</button> <button type="button" className="btn ghost" onClick={() => setEditing(null)}>Cancel</button></div></form>
-      )}
+  );
+  return (
+    <>
+      <LoadRoster />
+      <LoadAlumni />
+      <button className="btn" onClick={() => setEditing({ id: newId('p'), name: '', number: 0, position: 'F' })}>+ New player</button> <span className="muted">{s.msg}</span>
+      {editing && isNew && form}
       <div className="card flush">{activeFirst(data!.players).map((p) => (
-        <div key={p.id} className="admin-row"><span>#{p.number} {p.name} ({p.position}{p.altPosition ? `/${p.altPosition}` : ''}){p.captain && <span className="tag">{p.captain}</span>}{p.retired && <span className="tag">RETIRED{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}{p.hof && <span className="tag">★ HOF{p.hofYear ? ` ${p.hofYear}` : ''}</span>}</span>
-          <span><button className="btn ghost" onClick={() => setEditing(p)}>Edit</button> <button className="btn danger" onClick={() => confirm('Delete player?') && s.run(() => remove('players', p.id))}>Delete</button></span></div>))}</div>
+        <div key={p.id}>
+        <div className={`admin-row${editing?.id === p.id ? ' editing' : ''}`}><span>#{p.number} {p.name} ({p.position}{p.altPosition ? `/${p.altPosition}` : ''}){p.captain && <span className="tag">{p.captain}</span>}{p.retired && <span className="tag">RETIRED{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}{p.hof && <span className="tag">★ HOF{p.hofYear ? ` ${p.hofYear}` : ''}</span>}</span>
+          <span>{editing?.id === p.id
+            ? <button className="btn ghost" onClick={() => setEditing(null)}>Close</button>
+            : <button className="btn ghost" onClick={() => setEditing(p)}>Edit</button>} <button className="btn danger" onClick={() => confirm('Delete player?') && s.run(() => remove('players', p.id))}>Delete</button></span></div>
+          {editing?.id === p.id && <div className="inline-edit">{form}</div>}
+        </div>))}</div>
     </>
   );
 }
