@@ -60,12 +60,12 @@ export interface SeasonStat {
 
 /**
  * One block on the Honors page, e.g. "The St. Dorothy Mantooth Memorial Award", with its entries newest-first as entered.
- * style: banners = championship banners; featured = gold showcase list; moments = story cards; list = plain year list.
+ * style: banners = championship banners; clubs = milestone-club banners (one per member); featured = gold showcase list; moments = story cards; list = plain year list.
  */
 export interface HonorSection {
   id: string;
   title: string;
-  style: 'banners' | 'featured' | 'moments' | 'list';
+  style: 'banners' | 'clubs' | 'featured' | 'moments' | 'list';
   order: number;
   note?: string;
   /** playerId ties a line to a player (Mantooth winners), so their page can show it whatever the text says. */

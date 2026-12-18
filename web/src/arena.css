@@ -139,3 +139,9 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 /* ---------- sign-in: the captain above the form ---------- */
 .signin{max-width:440px;padding-top:0;overflow:hidden}
 .signin::before{content:"";display:block;height:230px;margin:0 -20px;background:linear-gradient(0deg,rgba(3,32,15,.55),transparent 55%),url(/site-photos/signin.jpg) center 18%/cover no-repeat;clip-path:polygon(0 0,100% 0,100% 86%,0 100%)}
+
+/* goal-club banners: same rafter banner, member name in place of the division */
+.club-banner .banner-sub{margin-top:2px}
+.club-banner .banner-title{font-size:16px;margin-top:6px}
+.club-banner .banner-title a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
+.club-banner .banner-title a:hover{color:var(--gold);border-color:var(--gold)}

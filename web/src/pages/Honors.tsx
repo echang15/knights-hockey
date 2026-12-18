@@ -7,6 +7,7 @@ import { useAuth } from '../auth';
 import { Crest } from '../components/Crest';
 import { linkify } from '../components/linkify';
 import { sitePhoto } from '../photos';
+import { clubNumber } from '../../../shared/honors';
 
 const anchor = (s: HonorSection) => `h-${s.id}`;
 
@@ -25,6 +26,25 @@ function Banners({ s }: { s: HonorSection }) {
           <span className="banner-title">{s.title.replace(/\s*champions?$/i, '')}</span>
           <span className="banner-sub">Champions</span>
           {season && <small>{season.replace(/\s*season$/i, '')}</small>}
+        </div>
+      );
+    })}</div>
+  );
+}
+
+/** Milestone-club banners: one per member, same rafter look as the championships. */
+function ClubBanners({ s, players }: { s: HonorSection; players: Player[] }) {
+  const num = clubNumber(s.title);
+  return (
+    <div className="rafters">{s.entries.map((e, i) => {
+      const [who, season] = splitFirst(e.text);
+      return (
+        <div key={i} className="banner club-banner">
+          <Crest size={54} />
+          {num && <b className="banner-year">{num}</b>}
+          <span className="banner-sub">{num ? 'Goal Club' : s.title}</span>
+          <span className="banner-title">{linkify(who, players)}</span>
+          <small>{[e.year, season.replace(/\s*season$/i, '')].filter(Boolean).join(' · ')}</small>
         </div>
       );
     })}</div>
@@ -94,7 +114,7 @@ export default function Honors() {
   const { isAdmin } = useAuth();
   const { honors, players } = data!;
   const banners = honors.filter((s) => s.style === 'banners');
-  const render = (s: HonorSection) => s.style === 'banners' ? <Banners s={s} /> : s.style === 'featured' ? <Featured s={s} players={players} /> : s.style === 'moments' ? <Moments s={s} players={players} /> : <YearList s={s} players={players} />;
+  const render = (s: HonorSection) => s.style === 'banners' ? <Banners s={s} /> : s.style === 'clubs' ? <ClubBanners s={s} players={players} /> : s.style === 'featured' ? <Featured s={s} players={players} /> : s.style === 'moments' ? <Moments s={s} players={players} /> : <YearList s={s} players={players} />;
 
   return (
     <>

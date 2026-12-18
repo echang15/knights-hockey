@@ -5,8 +5,14 @@ import type { HonorSection } from './types';
 export function styleFor(title: string): HonorSection['style'] {
   if (/memorial|mantooth/i.test(title)) return 'featured';
   if (/moment/i.test(title)) return 'moments';
+  if (clubNumber(title)) return 'clubs';
   if (/champion/i.test(title) && !/scoring|belt|wrench/i.test(title)) return 'banners';
   return 'list';
+}
+
+/** The milestone in a club's title: "Knight's 300 Club" -> "300". */
+export function clubNumber(title: string): string | undefined {
+  return /(\d[\d,]*)\s*(?:goal\s+|point\s+)?club\b/i.exec(title)?.[1];
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'section';

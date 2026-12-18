@@ -23,7 +23,7 @@ function validate(c: Collection, b: any): string | null {
   if (c === 'games' && (typeof b.opponent !== 'string' || !b.opponent || typeof b.date !== 'string')) return 'game needs opponent and date';
   if (c === 'honors') {
     if (typeof b.title !== 'string' || !b.title.trim() || b.title.length > 120) return 'section needs a title (≤120 chars)';
-    if (!['banners', 'featured', 'moments', 'list'].includes(b.style)) return 'style must be banners, featured, moments or list';
+    if (!['banners', 'clubs', 'featured', 'moments', 'list'].includes(b.style)) return 'style must be banners, clubs, featured, moments or list';
     if (!Array.isArray(b.entries) || b.entries.length > 500) return 'entries must be a list (≤500)';
     if (b.entries.some((e: any) => !e || typeof e.year !== 'string' || e.year.length > 12 || typeof e.text !== 'string' || e.text.length > 2000)) return 'each entry needs a year (≤12 chars) and text (≤2000 chars)';
     if (b.note !== undefined && (typeof b.note !== 'string' || b.note.length > 1000)) return 'note must be ≤1000 chars';

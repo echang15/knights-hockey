@@ -7,6 +7,7 @@ import { remove, save } from '../api';
 const STYLES: [HonorSection['style'], string][] = [
   ['list', 'List: year + text'],
   ['banners', 'Championship banners'],
+  ['clubs', 'Club banners (one per member, e.g. 300 Club)'],
   ['featured', 'Featured award (gold showcase)'],
   ['moments', 'Story cards ("Great moments")'],
 ];
