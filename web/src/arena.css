@@ -259,6 +259,7 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .tag.goal-tag{background:var(--gold);color:var(--brand-xdk);border-color:var(--gold);margin-left:6px}
 .played{display:block}
 .played-table{width:100%;border-collapse:collapse}
+.played-bulk{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
 .played-table th{font:800 12px var(--cond);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:4px 6px;text-align:center}
 .played-table th.l,.played-table td.l{text-align:left}
 .played-table td{padding:4px 6px;border-top:1px solid var(--line);text-align:center}

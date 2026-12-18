@@ -25,6 +25,11 @@ import { awardMantooth, isMantooth, mantoothWins, removeMantooth } from '../../.
 
 type Tab = 'games' | 'seasons' | 'teams' | 'players' | 'posts' | 'members' | 'history' | 'honors' | 'about';
 
+/** Bulk-sets the uncontrolled "played" checkboxes in the button's fieldset; `pick` returns true/false, or undefined to leave a box alone. */
+function tickPlayed(btn: HTMLElement, pick: (id: string) => boolean | undefined) {
+  btn.closest('fieldset')?.querySelectorAll<HTMLInputElement>('input[name="played"]').forEach((box) => { const v = pick(box.value); if (v !== undefined) box.checked = v; });
+}
+
 export default function Admin() {
   const auth = useAuth();
   const [tab, setTab] = useState<Tab>('games');
@@ -241,6 +246,10 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
       )}
       <PlayPanel game={game} />
       <fieldset className="played"><legend>Played</legend>
+        <div className="played-bulk">
+          <button type="button" className="btn ghost" disabled={!inIds.length} onClick={(e) => tickPlayed(e.currentTarget, (id) => inIds.includes(id) || undefined)}>✓ Select all checked-in ({inIds.length})</button>
+          <button type="button" className="btn ghost" onClick={(e) => tickPlayed(e.currentTarget, () => false)}>Clear all</button>
+        </div>
         <table className="played-table"><thead><tr><th>Played</th><th className="l">Player</th><th>SOG</th>{shootout && <><th>SO att</th><th>SO goals</th></>}</tr></thead>
           <tbody>{rows.map(({ player: p, status: rsvp }) => { const l = skaterLine(p.id); const G = p.position === 'G'; const cell = (k: 'sog' | 'soAtt' | 'soG') => <td>{G ? null : <input name={`${p.id}.${k}`} type="number" min="0" inputMode="numeric" defaultValue={l?.[k]} aria-label={`${p.name} ${k}`} />}</td>; return (
             <tr key={p.id}><td><input type="checkbox" name="played" value={p.id} defaultChecked={dressed.has(p.id)} aria-label={`${p.name} played`} /></td>
