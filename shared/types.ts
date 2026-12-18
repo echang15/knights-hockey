@@ -38,6 +38,12 @@ export interface StatLine {
   sog?: number;
   sa?: number;
   ga?: number;
+  /** goal types (from play flags) */
+  ppg?: number; shg?: number; gwg?: number; gtg?: number;
+  /** skater shootout attempts / goals */
+  soAtt?: number; soG?: number;
+  /** goalie shootout shots / goals against, and result (decision goalie only) */
+  soSA?: number; soGA?: number; w?: number; l?: number; otl?: number; so?: number;
 }
 
 /**
@@ -100,12 +106,16 @@ export interface Team {
 export interface Season { id: string; name: string; start: string }
 
 /** One Knights play, logged from the admin game form (no period or clock). Ids are player ids. */
+export type Period = '1' | '2' | '3' | 'OT';
 export type Play =
-  | { id: string; type: 'goal'; scorer: string; a1?: string; a2?: string }
-  | { id: string; type: 'penalty'; player: string; infraction: string; minutes: number; servedBy?: string };
+  | { id: string; type: 'goal'; scorer: string; a1?: string; a2?: string; period?: Period; gwg?: boolean; gtg?: boolean; ppg?: boolean; shg?: boolean }
+  | { id: string; type: 'penalty'; player: string; infraction: string; minutes: number; servedBy?: string; period?: Period };
 
-/** A goalie's hand-entered numbers for one game. */
-export interface GoalieLine { playerId: string; sa?: number; ga?: number }
+/** A goalie's hand-entered numbers for one game. `decision`: this goalie gets the W/L/OTL; `shutout: false` opts out of the automatic shutout. */
+export interface GoalieLine { playerId: string; sa?: number; ga?: number; soSA?: number; soGA?: number; decision?: boolean; shutout?: boolean }
+
+/** A skater's hand-entered numbers for one game (shots, and the shootout when there was one). */
+export interface SkaterLine { playerId: string; sog?: number; soAtt?: number; soG?: number }
 
 export interface Game {
   id: string;
@@ -130,6 +140,8 @@ export interface Game {
   /** Players who dressed (each gets a game played). */
   played?: string[];
   goalies?: GoalieLine[];
+  /** Shots and shootouts for players who dressed (the Played table). */
+  skaters?: SkaterLine[];
 }
 
 export interface Post {

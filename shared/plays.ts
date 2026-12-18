@@ -1,10 +1,22 @@
 // Play-by-play: turning logged Knights goals and penalties into per-player stat lines and readable sentences.
-import type { Checkin, Game, GoalieLine, Play, Player, StatLine } from './types';
+import type { Checkin, Game, GoalieLine, Period, Play, Player, SkaterLine, StatLine } from './types';
 
 export const INFRACTIONS = ['Boarding', 'Charging', 'Checking from behind', 'Cross-checking', 'Delay of game', 'Elbowing', 'Fighting',
   'High-sticking', 'Holding', 'Hooking', 'Interference', 'Misconduct', 'Roughing', 'Slashing', 'Too many men', 'Tripping',
   'Unsportsmanlike conduct', 'Other'];
 export const PENALTY_MINUTES = [2, 4, 5, 10];
+export const PERIODS: Period[] = ['1', '2', '3', 'OT'];
+export const periodLabel = (p?: string) => ({ '1': '1st', '2': '2nd', '3': '3rd', OT: 'OT' } as Record<string, string>)[p ?? ''] ?? 'Period not recorded';
+
+/** A goal's type tags, in display order. */
+export const goalTags = (p: Play): string[] => p.type !== 'goal' ? [] :
+  ([['PPG', p.ppg], ['SHG', p.shg], ['GWG', p.gwg], ['GTG', p.gtg]] as const).filter(([, on]) => on).map(([t]) => t);
+
+/** Only one game-winner: clear the flag on every goal but `keepId`. */
+export const withSingleGwg = (plays: Play[], keepId: string): Play[] =>
+  plays.map((p) => (p.type === 'goal' && p.gwg && p.id !== keepId ? { ...p, gwg: undefined } : p));
+
+export interface GameResult { our: number; their: number; decision?: 'REG' | 'OT' | 'SO' }
 
 /** Everyone a play involves (scorer and assists, or the penalized player and who served). */
 export const playersIn = (p: Play): string[] =>
@@ -15,20 +27,38 @@ export const playersIn = (p: Play): string[] =>
  * Goals, assists and PIM come from the plays (PIM goes to the penalized player, not whoever served); goalie SA/GA
  * are copied. Zero counts are left out, so a dressed player with no points is just `{ playerId }` (a game played).
  */
-export function linesFromPlays(plays: Play[], played: string[], goalies: GoalieLine[]): StatLine[] {
+export function linesFromPlays(plays: Play[], played: string[], goalies: GoalieLine[], skaters: SkaterLine[] = [], result?: GameResult): StatLine[] {
   const lines = new Map<string, StatLine>();
   const line = (id: string) => { if (!lines.has(id)) lines.set(id, { playerId: id }); return lines.get(id)!; };
-  const add = (id: string, k: 'g' | 'a' | 'pim', n: number) => { const l = line(id); l[k] = (l[k] ?? 0) + n; };
+  type Count = 'g' | 'a' | 'pim' | 'ppg' | 'shg' | 'gwg' | 'gtg';
+  const add = (id: string, k: Count, n = 1) => { const l = line(id); l[k] = (l[k] ?? 0) + n; };
+  const shootout = result?.decision === 'SO'; // shootout numbers only count when the game went to one
+  const set = (l: StatLine, k: keyof Omit<StatLine, 'playerId'>, v: number | undefined) => { if (v !== undefined) l[k] = v; };
   played.forEach(line);
   for (const p of plays) {
-    if (p.type === 'goal') { add(p.scorer, 'g', 1); if (p.a1) add(p.a1, 'a', 1); if (p.a2) add(p.a2, 'a', 1); }
-    else add(p.player, 'pim', p.minutes);
+    if (p.type === 'goal') {
+      add(p.scorer, 'g'); if (p.a1) add(p.a1, 'a'); if (p.a2) add(p.a2, 'a');
+      if (p.ppg) add(p.scorer, 'ppg'); if (p.shg) add(p.scorer, 'shg'); if (p.gwg) add(p.scorer, 'gwg'); if (p.gtg) add(p.scorer, 'gtg');
+    } else add(p.player, 'pim', p.minutes);
+  }
+  for (const s of skaters) {
+    const l = line(s.playerId);
+    set(l, 'sog', s.sog);
+    if (shootout) { set(l, 'soAtt', s.soAtt); set(l, 'soG', s.soG); }
   }
   for (const g of goalies) {
     const l = line(g.playerId);
-    if (g.sa !== undefined) l.sa = g.sa;
-    if (g.ga !== undefined) l.ga = g.ga;
+    set(l, 'sa', g.sa); set(l, 'ga', g.ga);
+    if (shootout) { set(l, 'soSA', g.soSA); set(l, 'soGA', g.soGA); }
+    if (result && g.decision) {
+      if (result.our > result.their) l.w = 1;
+      else if (result.decision === 'OT' || result.decision === 'SO') l.otl = 1;
+      else l.l = 1;
+      if (result.their === 0 && g.shutout !== false) l.so = 1;
+    }
   }
+  // drop zero counts so a dressed player with nothing is just { playerId }
+  for (const l of lines.values()) for (const k of Object.keys(l) as (keyof StatLine)[]) if (k !== 'playerId' && l[k] === 0) delete l[k];
   return [...lines.values()];
 }
 

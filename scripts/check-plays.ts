@@ -37,3 +37,34 @@ assert.deepEqual(grp.others.map((p) => p.id), ['rr', 'sm', 'gk']);
 const grp2 = playerGroups(P, { ...game, plays: [{ id: 'q', type: 'goal', scorer: 'old' }] }, []);
 assert.deepEqual(grp2.others.map((p) => p.id), ['old', 'dm', 'rr', 'sm', 'gk', 'ry']);
 console.log('ok');
+
+// ---- periods, goal types, skater shots/shootouts, goalie results
+import { goalTags, periodLabel, withSingleGwg } from '../shared/plays';
+{
+  const flagged: Play[] = [
+    { id: 'f1', type: 'goal', scorer: 'ry', period: '2', ppg: true, gwg: true },
+    { id: 'f2', type: 'goal', scorer: 'ry', period: '3', shg: true, gtg: true },
+  ];
+  const L = linesFromPlays(flagged, [], []);
+  assert.deepEqual(L, [{ playerId: 'ry', g: 2, ppg: 1, gwg: 1, shg: 1, gtg: 1 }]);
+  // one game-winner per game
+  const two: Play[] = [{ id: 'x', type: 'goal', scorer: 'ry', gwg: true }, { id: 'y', type: 'goal', scorer: 'dm', gwg: true }];
+  assert.deepEqual(withSingleGwg(two, 'y').map((p) => p.type === 'goal' && !!p.gwg), [false, true]);
+  // skater shots always count; shootout numbers only when decided in a shootout
+  const sk = [{ playerId: 'ry', sog: 4, soAtt: 1, soG: 1 }];
+  assert.deepEqual(linesFromPlays([], ['ry'], [], sk, { our: 3, their: 2, decision: 'SO' }), [{ playerId: 'ry', sog: 4, soAtt: 1, soG: 1 }]);
+  assert.deepEqual(linesFromPlays([], ['ry'], [], sk, { our: 3, their: 2, decision: 'REG' }), [{ playerId: 'ry', sog: 4 }]);
+  // goalies: only the decision goalie gets the result; both keep SA/GA; shutout by default at 0 against
+  const gl = [{ playerId: 'gk', sa: 20, ga: 2, decision: true, soSA: 3, soGA: 1 }, { playerId: 'g2', sa: 5, ga: 1 }];
+  const r = (our: number, their: number, decision?: 'REG' | 'OT' | 'SO') => linesFromPlays([], [], gl, [], { our, their, decision });
+  assert.deepEqual(r(3, 2, 'REG'), [{ playerId: 'gk', sa: 20, ga: 2, w: 1 }, { playerId: 'g2', sa: 5, ga: 1 }]);
+  assert.deepEqual(r(3, 4, 'OT')[0], { playerId: 'gk', sa: 20, ga: 2, otl: 1 });
+  assert.deepEqual(r(1, 3, 'REG')[0], { playerId: 'gk', sa: 20, ga: 2, l: 1 });
+  assert.deepEqual(r(3, 2, 'SO')[0], { playerId: 'gk', sa: 20, ga: 2, w: 1, soSA: 3, soGA: 1 });
+  assert.deepEqual(r(2, 0, 'REG')[0], { playerId: 'gk', sa: 20, ga: 2, w: 1, so: 1 });
+  assert.deepEqual(linesFromPlays([], [], [{ ...gl[0], shutout: false }], [], { our: 2, their: 0, decision: 'REG' })[0], { playerId: 'gk', sa: 20, ga: 2, w: 1 });
+  assert.deepEqual(linesFromPlays([], [], gl, [])[0], { playerId: 'gk', sa: 20, ga: 2 }); // not final yet: no result
+  assert.equal(periodLabel('2'), '2nd'); assert.equal(periodLabel('OT'), 'OT'); assert.equal(periodLabel(undefined), 'Period not recorded');
+  assert.deepEqual(goalTags({ id: 'z', type: 'goal', scorer: 'ry', gwg: true, ppg: true, gtg: false }), ['PPG', 'GWG']);
+  console.log('ok (extras)');
+}
