@@ -1,7 +1,8 @@
 """Grade the 2015-16 championship gallery photos into the site's green duotone for page headers.
 
 Usage (needs Pillow + numpy, e.g. the pillow-test venv):
-    python scripts/site_photos.py /path/to/photos   # folder holding knightschamps-N.jpg
+    python scripts/site_photos.py /path/to/photos            # folder holding knightschamps-N.jpg (600px)
+    python scripts/site_photos.py ~/Desktop --set desktop    # the full-resolution picks saved 2026-12-17
 
 Writes web/public/site-photos/<name>.jpg. Sources are only 600px wide, so pages show them at about
 native size on one side of a band, never stretched edge to edge.
@@ -14,12 +15,21 @@ from PIL import Image
 
 OUT = Path(__file__).resolve().parent.parent / 'web' / 'public' / 'site-photos'
 
-# page -> source photo number (knightschamps-N.jpg)
-PICKS = {
-    'schedule': 14, 'stats': 72, 'roster': 18, 'alumni': 94, 'hall-of-fame': 110,
-    'honors': 121, 'about': 130, 'gallery': 33, 'news': 5,
-    'strip-1': 4, 'strip-2': 20, 'strip-3': 32, 'strip-4': 53, 'strip-5': 88, 'strip-6': 90,
+# page -> source photo. 'champs': knightschamps-N.jpg from the 2015-16 gallery (600px);
+# 'desktop': full-resolution crops picked from the NAS game folders, written at up to `width` px.
+SETS = {
+    'champs': {name: f'knightschamps-{n}.jpg' for name, n in {
+        'hall-of-fame': 110, 'honors': 121, 'about': 130}.items()},
+    'desktop': {
+        'schedule': 'DSC_0058.png', 'stats': '180741FC-DC6D-4A31-BE2C-E2CCDCCF3C34.png',
+        'roster': '9E459079-895F-437E-B93B-BEC4834AD026.png', 'alumni': 'D5B8B6BC-3EA0-4CA5-8FC0-A4A26AA36C60.png',
+        'gallery': 'DSC_0174.png', 'news': '_EHC5546.png',
+        'strip-1': '98B29593-2510-4D1F-BF1C-AA71268DAED8.png', 'strip-2': 'ACFE31BD-F1D3-4219-9397-01A63602FB0D.png',
+        'strip-3': '866F5FEC-BD80-46FE-956C-1677E9D6469C.png', 'strip-4': 'A73F67C8-1B97-411D-99E1-5C75A1382072.png',
+        'strip-5': '715FCDAA-56E4-494E-822C-38C298CBAAC9.png', 'strip-6': '7CFC0E52-55D5-442D-85C5-CC1024B16490.png',
+    },
 }
+WIDTH = {'strip': 900}  # strip tiles are small; headers get up to 1600px (sharp at 2x on a ~700px band)
 
 # Site palette (web/src/styles.css): --brand-xdk, --brand, ice highlight
 SHADOW = np.array([0x03, 0x20, 0x0f], np.float32) / 255
@@ -40,13 +50,16 @@ def grade(img: Image.Image, seed: int) -> Image.Image:
     return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
 
 
-def main(src: str) -> None:
+def main(src: str, which: str = 'champs') -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, n in PICKS.items():
-        img = Image.open(Path(src) / f'knightschamps-{n}.jpg')
-        grade(img, n).save(OUT / f'{name}.jpg', quality=84, optimize=True, progressive=True)
+    for name, file in SETS[which].items():
+        img = Image.open(Path(src).expanduser() / file).convert('RGB')
+        w = WIDTH.get(name.split('-')[0], 1600)
+        if img.width > w:
+            img = img.resize((w, round(img.height * w / img.width)), Image.LANCZOS)
+        grade(img, sum(map(ord, name))).save(OUT / f'{name}.jpg', quality=82, optimize=True, progressive=True)
         print(name, img.size)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == '--set' else 'champs')

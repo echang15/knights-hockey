@@ -8,7 +8,7 @@ export default function Blog() {
   const { data } = useData();
   return (
     <>
-      <h1 className="page has-photo" style={sitePhoto('news', '60% 55%')}>News</h1>
+      <h1 className="page has-photo" style={sitePhoto('news', '55% 14%')}>News</h1>
       {data!.posts.length === 0 && <p className="muted">No posts yet.</p>}
       <div className="posts">{data!.posts.map((p) => (
         <Link key={p.id} to={`/blog/${p.id}`} className="card post">

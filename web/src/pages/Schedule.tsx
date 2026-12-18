@@ -13,7 +13,7 @@ export default function Schedule() {
   }
   return (
     <>
-      <h1 className="page has-photo" style={sitePhoto('schedule', '50% 62%')}>Schedule &amp; Results</h1>
+      <h1 className="page has-photo" style={sitePhoto('schedule', '45% 72%')}>Schedule &amp; Results</h1>
       {byMonth.size === 0 && <p className="muted">No games yet.</p>}
       {[...byMonth].map(([m, gs]) => (
         <section key={m}><h3 className="sect">{m}</h3><div className="card flush">{gs.map((g) => <GameRow key={g.id} g={g} />)}</div></section>
