@@ -20,6 +20,32 @@ export const DEFAULT_TEXT: Record<string, PageText> = {
       'They don’t really leave. Their names stay on the wall, their legends grow with every retelling, and a little of each of them is in every Knight who comes after.',
     ].join('\n\n'),
   },
+  'alumni-intro': {
+    id: 'alumni-intro',
+    title: 'Once a Knight',
+    body: [
+      'Nobody really retires from the Knights. Knees give out, kids show up, jobs move across the country, but nobody ever really leaves the team.',
+      'These are the players who wore the green and gold before us: the ones who started this thing, kept it going, and handed it down. Their stats are here, grouped by the year they hung up the skates, but the numbers are the smallest part of what they left behind.',
+      'If your name is on this page, there’s always a seat at the bar and a story waiting to be retold. You know where to find us.',
+    ].join('\n\n'),
+  },
+  'honors-intro': {
+    id: 'honors-intro',
+    title: 'Earned, not given',
+    body: [
+      'Beer league or not, some things you earn. This is where the Knights keep track of what’s worth remembering: the championship banners, the scoring titles, and the milestone clubs only a few have ever reached.',
+      'It’s also home to the awards only a Knight would understand. The St. Dorothy Mantooth Memorial Award is the most coveted honor on the team. The Belt and the Wrench have changed hands more times than anyone can count. Every one of them comes with a story, and most of those stories end at the bar.',
+      'Find your name. If it isn’t here yet, there’s always next season.',
+    ].join('\n\n'),
+  },
+  'moments-intro': {
+    id: 'moments-intro',
+    title: 'You had to be there',
+    body: [
+      'Not every great moment shows up in the box score. Some are late comebacks and shootout wins. Some are a forgotten bag of gear, an own goal for the ages, or a habanero that never should have been eaten.',
+      'These are the stories we tell in the locker room, at the bar, and every time someone new joins the team. Told the way we remember them, which may or may not be exactly how they happened.',
+    ].join('\n\n'),
+  },
 };
 
 /** The saved text for a page block, else its default. */

@@ -7,6 +7,7 @@ import { LeaderCard } from '../components/LeaderCard';
 import { LegacyCard } from '../components/PlayerCard';
 import { byClass, pct, playerStats, ranked } from '../stats';
 import { sitePhoto } from '../photos';
+import { PageIntro } from '../components/PageIntro';
 
 /** Every retired player: alumni career leaders, then classes by retirement year. */
 export default function Alumni() {
@@ -29,6 +30,7 @@ export default function Alumni() {
     <>
       <h1 className="page has-photo" style={sitePhoto('alumni', '45% 18%')}>Alumni</h1>
       <HistoryNav />
+      <PageIntro id="alumni-intro" eyebrow="Alumni" />
       {alumni.length === 0 ? <p className="muted">No retired players yet. Mark a player as retired in Admin → players, or import past seasons in Admin → history.</p> : (
         <>
           <p className="hof-intro">

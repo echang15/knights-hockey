@@ -4,6 +4,7 @@ import { useAuth } from '../auth';
 import { HistoryNav } from '../components/HistoryNav';
 import { sitePhoto } from '../photos';
 import { Moments } from './Honors';
+import { PageIntro } from '../components/PageIntro';
 
 /** The story-card honors sections ("Great Moments in Knight's History"), on their own history tab. */
 export default function GreatMoments() {
@@ -14,6 +15,7 @@ export default function GreatMoments() {
     <>
       <h1 className="page has-photo" style={sitePhoto('game', '50% 40%')}>Great Moments</h1>
       <HistoryNav />
+      <PageIntro id="moments-intro" eyebrow="Great moments" />
       {sections.length === 0 ? (
         <p className="muted">No great moments yet.{isAdmin && <> Add a section with the “Story cards” style in <Link to="/admin" className="inline">Admin → honors</Link>.</>}</p>
       ) : sections.map((s) => (

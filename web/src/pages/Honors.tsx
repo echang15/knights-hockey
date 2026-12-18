@@ -9,6 +9,7 @@ import { linkify } from '../components/linkify';
 import { sitePhoto } from '../photos';
 import { clubNumber } from '../../../shared/honors';
 import { AWARDS, awardTally } from '../../../shared/awards';
+import { PageIntro } from '../components/PageIntro';
 
 const anchor = (s: HonorSection) => `h-${s.id}`;
 
@@ -135,6 +136,7 @@ export default function Honors() {
     <>
       <h1 className="page has-photo" style={sitePhoto('honors', '50% 30%')}>Honors &amp; Awards</h1>
       <HistoryNav />
+      <PageIntro id="honors-intro" eyebrow="Honors & Awards" />
       {honors.length === 0 ? (
         <p className="muted">No honors yet.{isAdmin && <> Add them in <Link to="/admin" className="inline">Admin → honors</Link>.</>}</p>
       ) : (

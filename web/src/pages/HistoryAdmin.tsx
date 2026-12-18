@@ -82,6 +82,9 @@ export default function HistoryAdmin() {
     <>
       <PageTextEditor id="who-we-are" label="“Who we are” (top of the About page)" />
       <PageTextEditor id="hall-of-fame-intro" label="Hall of Fame introduction (top of the Hall of Fame page)" />
+      <PageTextEditor id="honors-intro" label="Honors & Awards introduction" />
+      <PageTextEditor id="moments-intro" label="Great Moments introduction" />
+      <PageTextEditor id="alumni-intro" label="Alumni introduction" />
       {history.length === 0 && (
         <div className="card form hof-fields">
           <b>Bring over the old team site’s About page</b>
