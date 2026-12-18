@@ -54,6 +54,19 @@ export interface SeasonStat {
   ga?: number;
 }
 
+/**
+ * One block on the Honors page, e.g. "The St. Dorothy Mantooth Memorial Award", with its entries newest-first as entered.
+ * style: banners = championship banners; featured = gold showcase list; moments = story cards; list = plain year list.
+ */
+export interface HonorSection {
+  id: string;
+  title: string;
+  style: 'banners' | 'featured' | 'moments' | 'list';
+  order: number;
+  note?: string;
+  entries: { year: string; text: string }[];
+}
+
 /** Body of POST /api/import (admins only): players to create, then season totals that reference them. */
 export interface ImportBatch { players: Player[]; seasonStats: SeasonStat[] }
 
@@ -90,7 +103,7 @@ export interface Checkin {
   at: string;
 }
 
-export type Collection = 'players' | 'games' | 'posts' | 'checkins' | 'seasonstats' | 'albums' | 'media' | 'links';
+export type Collection = 'players' | 'games' | 'posts' | 'checkins' | 'seasonstats' | 'honors' | 'albums' | 'media' | 'links';
 
 /** Who is calling. Derived server-side from Cognito groups; guests have no/unknown group. */
 export type Role = 'admin' | 'player' | 'guest';

@@ -1,6 +1,7 @@
 // SAMPLE DATA for local development only. Replace via the /admin page.
 import type { Player, Game, Post, StatLine } from '../../shared/types';
 import { linkId } from './links';
+import { OLD_SITE_HONORS, honorId, parseHonors } from '../../shared/honors';
 
 const names: [number, string, Player['position']][] = [
   [91, 'Sample Forward A', 'F'], [17, 'Sample Forward B', 'F'], [9, 'Sample Forward C', 'F'], [22, 'Sample Forward D', 'F'],
@@ -43,4 +44,7 @@ const posts: Post[] = [
 // parent@example.com is the dev "player" account (see MemoryMembers); linked to Sample Forward A.
 const links = [{ id: linkId('parent@example.com'), email: 'parent@example.com', playerId: 'p1' }];
 
-export const SEED = { players, games, posts, links };
+const taken = new Set<string>();
+const honors = parseHonors(OLD_SITE_HONORS).map((h) => ({ ...h, id: honorId(h.title, taken) }));
+
+export const SEED = { players, games, posts, links, honors };

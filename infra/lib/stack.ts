@@ -78,7 +78,7 @@ export class KnightsStack extends Stack {
     const integration = new HttpLambdaIntegration('Lambda', fn);
     const jwt = new HttpJwtAuthorizer('Jwt', `https://cognito-idp.${this.region}.amazonaws.com/${pool.userPoolId}`, { jwtAudience: [client.userPoolClientId] });
     // Public reads: an explicit list, so a new private route can never be exposed by a catch-all GET.
-    for (const c of ['players', 'games', 'posts', 'seasonstats']) api.addRoutes({ path: `/api/${c}`, methods: [HttpMethod.GET], integration });
+    for (const c of ['players', 'games', 'posts', 'seasonstats', 'honors']) api.addRoutes({ path: `/api/${c}`, methods: [HttpMethod.GET], integration });
     // Player availability (check-in) is internal: reading and writing both need a token; the Lambda checks the group.
     api.addRoutes({ path: '/api/games/{id}/checkin', methods: [HttpMethod.POST], integration, authorizer: jwt });
     api.addRoutes({ path: '/api/checkins', methods: [HttpMethod.GET], integration, authorizer: jwt });

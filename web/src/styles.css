@@ -38,13 +38,13 @@ code{background:#e6ebe8;padding:1px 5px;border-radius:3px;font-size:.9em}
 /* ---------- header / nav ---------- */
 .nav{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--brand),var(--brand-dk));border-bottom:4px solid var(--gold);box-shadow:0 2px 14px rgba(0,0,0,.25)}
 .nav::before{content:"";position:absolute;inset:0;background:var(--stripes);pointer-events:none}
-.nav-in{position:relative;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:28px;padding:8px 20px;flex-wrap:wrap}
+.nav-in{position:relative;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:8px 20px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;color:#fff}.brand span{display:flex;flex-direction:column;line-height:1}
 .brand b{font-size:32px;font-weight:900;letter-spacing:.04em}.brand small{color:#bfe0cd;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-top:3px}
 .brand img,.crest-img{object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .nav nav{display:flex;gap:2px;flex:1;flex-wrap:wrap}
-.nav nav a{position:relative;white-space:nowrap;color:#e6f3eb;font:700 18px var(--cond);text-transform:uppercase;letter-spacing:.07em;padding:20px 14px}
-.nav nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:-4px;height:4px;background:#fff;transform:scaleX(0);transition:transform .18s}
+.nav nav a{position:relative;white-space:nowrap;color:#e6f3eb;font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.06em;padding:20px 11px}
+.nav nav a::after{content:"";position:absolute;left:11px;right:11px;bottom:-4px;height:4px;background:#fff;transform:scaleX(0);transition:transform .18s}
 .nav nav a:hover{color:#fff}.nav nav a:hover::after{transform:scaleX(1);background:#ffffff88}
 .nav nav a.active{color:#fff}.nav nav a.active::after{transform:scaleX(1);background:#fff}
 .nav-cta a{display:inline-block;background:var(--gold);color:var(--brand-xdk);font:800 15px var(--cond);text-transform:uppercase;letter-spacing:.08em;padding:9px 18px;border-radius:var(--radius)}
@@ -319,3 +319,57 @@ a.inline{color:var(--brand);font-weight:700;text-decoration:underline;text-decor
 .hof-quote{margin:24px 0 0;padding:18px 22px;background:#fff;border-left:5px solid var(--gold);box-shadow:var(--shadow);font:600 20px/1.45 Barlow,sans-serif;font-style:italic;color:var(--ink)}
 .hof-quote cite{display:block;margin-top:8px;font:700 13px var(--cond);font-style:normal;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
 .hof-fields{padding:12px 14px;background:#fff8e3;border:1px solid #f3dc9c;border-radius:var(--radius);align-items:end}
+
+/* ---------- honors & awards ---------- */
+html{scroll-padding-top:110px}
+.honor-tiles{margin-bottom:6px}.honor-tiles .tile{display:block}.honor-tiles .tile:hover{background:#f5f8f6}.honor-tiles .tile b{color:var(--brand)}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+.jump a{font:700 13px var(--cond);text-transform:uppercase;letter-spacing:.08em;color:var(--brand);background:#fff;border:1px solid var(--line-2);border-radius:99px;padding:5px 12px}
+.jump a:hover{border-color:var(--brand);background:#eaf3ee}
+.honor-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;grid-auto-flow:row dense}
+.honor-sect.wide{grid-column:1/-1}
+/* rafter banners */
+.rafters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;padding:22px;background:linear-gradient(180deg,#0d1612,#1b2a22);border-radius:var(--radius);box-shadow:inset 0 10px 30px rgba(0,0,0,.5)}
+.banner{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:16px 10px 34px;background:linear-gradient(180deg,var(--brand),var(--brand-dk));color:#fff;border:3px solid var(--gold);border-top-width:8px;clip-path:polygon(0 0,100% 0,100% 88%,50% 100%,0 88%);box-shadow:0 10px 20px rgba(0,0,0,.4)}
+.banner .crest-img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));margin-bottom:4px}
+.banner-year{font:900 40px var(--cond);line-height:1;color:var(--gold)}
+.banner-title{font:800 15px var(--cond);text-transform:uppercase;letter-spacing:.06em;line-height:1.1;margin-top:4px}
+.banner-sub{font:900 18px var(--cond);text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}
+.banner small{color:#cfe5d8;font-size:12px;line-height:1.2;margin-top:4px}
+/* featured award */
+.award{margin:36px 0 8px;background:linear-gradient(135deg,#1a1405,#0b0802);color:#fff;border-radius:var(--radius);border-top:5px solid var(--gold);padding:28px;box-shadow:var(--shadow-up);position:relative;overflow:hidden}
+.award::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 220px at 85% 0,#feb81c26,transparent 70%);pointer-events:none}
+.award>*{position:relative}
+.award-head{display:flex;gap:18px;align-items:center;margin-bottom:22px}
+.award-star{flex:none;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--brand-xdk);background:radial-gradient(circle at 35% 30%,#ffe18a,var(--gold) 55%,#b07c00)}
+.award h2{font-size:clamp(28px,4vw,42px);font-weight:900;line-height:1;color:var(--gold)}
+.award-note{margin:8px 0 0;color:#e8dcbc}
+.award-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.award-card{display:flex;flex-direction:column;gap:2px;padding:14px 16px;background:#ffffff0d;border:1px solid #feb81c40;border-radius:var(--radius)}
+.award-card.latest{background:#feb81c1f;border-color:var(--gold)}
+.award-year{font:900 30px var(--cond);color:var(--gold);line-height:1}
+.award-name{font:800 21px var(--cond);text-transform:uppercase;letter-spacing:.02em;line-height:1.1}.award-name a.inline{color:#fff}
+.award-nick{font-style:italic;color:#f3d68a}
+.award-card small{color:#bfb08a;font-size:12px;margin-top:4px}
+/* moments */
+.moments{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.moment{position:relative;border-left:5px solid var(--gold);padding:20px 22px}
+.moment-year{position:absolute;top:14px;right:18px;font:900 34px var(--cond);color:#e3e9e6;line-height:1}
+.moment h4{font-size:26px;font-weight:900;line-height:1.05;color:var(--ink);margin:0 60px 10px 0}
+.moment p{margin:0;line-height:1.6}
+.moment-credit{display:block;margin-top:10px;color:var(--brand);font:700 14px var(--cond);text-transform:uppercase;letter-spacing:.08em}
+/* lists */
+.honor-row{display:grid;grid-template-columns:60px 1fr;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line);font-size:15px}
+.honor-row:nth-child(even){background:#fafbfa}
+.honor-year{font:900 19px var(--cond);color:var(--brand)}
+.honor-row b{color:var(--ink);font-weight:600}
+.honor-more{display:block;width:100%;padding:12px;border:0;background:#f4f6f5;color:var(--brand);font:800 15px var(--cond);text-transform:uppercase;letter-spacing:.1em;cursor:pointer}.honor-more:hover{background:#eaf3ee}
+@media(max-width:800px){.honor-cols{grid-template-columns:1fr}.moments{grid-template-columns:1fr}.award{padding:20px}.rafters{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));padding:14px;gap:12px}}
+@media(max-width:700px){
+  .jump{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.jump a{flex:none}
+  .honor-tiles{grid-template-columns:repeat(3,1fr)}.honor-tiles .tile{padding:10px 12px}.honor-tiles .tile small{font-size:10px;letter-spacing:.06em;display:block;line-height:1.2;min-height:2.4em}.honor-tiles .tile b{font-size:30px}
+  .rafters{grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+  .banner{padding:10px 4px 22px}.banner .crest-img{height:30px}.banner-year{font-size:24px}.banner-title{font-size:10px}.banner-sub{font-size:11px;letter-spacing:.08em}.banner small{font-size:9px}
+  .award-grid{grid-template-columns:1fr 1fr}.award-card{padding:10px 12px}.award-year{font-size:24px}.award-name{font-size:17px}
+  .honor-row{grid-template-columns:44px 1fr;padding:9px 12px;font-size:14px}
+}

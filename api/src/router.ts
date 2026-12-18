@@ -11,7 +11,7 @@ export interface Res { status: number; body: unknown }
 export interface Ctx { store: Store; photos: PhotoStore; gallery: GalleryStore; members: MemberStore; caller: Role; email?: string }
 
 /** Collections served by the generic public-read / admin-write routes. Gallery data is deliberately NOT here. */
-const COLLECTIONS: Collection[] = ['players', 'games', 'posts', 'checkins', 'seasonstats'];
+const COLLECTIONS: Collection[] = ['players', 'games', 'posts', 'checkins', 'seasonstats', 'honors'];
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 
 function validate(c: Collection, b: any): string | null {
@@ -19,6 +19,14 @@ function validate(c: Collection, b: any): string | null {
   if (c === 'players' && (typeof b.name !== 'string' || !b.name || !['F', 'D', 'G'].includes(b.position))) return 'player needs name and position F/D/G';
   if (c === 'players' && b.hofCitation !== undefined && (typeof b.hofCitation !== 'string' || b.hofCitation.length > 300)) return 'Hall of Fame citation must be 300 characters or less';
   if (c === 'games' && (typeof b.opponent !== 'string' || !b.opponent || typeof b.date !== 'string')) return 'game needs opponent and date';
+  if (c === 'honors') {
+    if (typeof b.title !== 'string' || !b.title.trim() || b.title.length > 120) return 'section needs a title (≤120 chars)';
+    if (!['banners', 'featured', 'moments', 'list'].includes(b.style)) return 'style must be banners, featured, moments or list';
+    if (!Array.isArray(b.entries) || b.entries.length > 500) return 'entries must be a list (≤500)';
+    if (b.entries.some((e: any) => !e || typeof e.year !== 'string' || e.year.length > 12 || typeof e.text !== 'string' || e.text.length > 2000)) return 'each entry needs a year (≤12 chars) and text (≤2000 chars)';
+    if (b.note !== undefined && (typeof b.note !== 'string' || b.note.length > 1000)) return 'note must be ≤1000 chars';
+    if (typeof b.order !== 'number') return 'order must be a number';
+  }
   if (c === 'seasonstats' && !cleanStat(b)) return 'season stat needs season, playerId and gp';
   if (c === 'posts' && (typeof b.title !== 'string' || !b.title || typeof b.body !== 'string')) return 'post needs title and body';
   return null;

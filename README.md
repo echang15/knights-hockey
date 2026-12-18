@@ -48,6 +48,16 @@ Two separate pages, both in the main menu:
 
 The Roster page links to both.
 
+## Honors & Awards
+
+`/honors` (in the main menu) is the team's trophy case: championship banners, the **St. Dorothy Mantooth Memorial Award** in a gold showcase, scoring champions, the Belt / Wrench, Keg Cup, All-Stars, Great Moments and the 300/400/500 Clubs. Names that exactly match a player on the site link to that player's page.
+
+**First time after deploying:** open **Admin → honors** and click **Load old-site honors**. That copies the old HTO Sports "Knights Awards & Honors" page (transcribed in `shared/honors.ts`) into the site. Everything is editable afterwards:
+
+- Each section has a title, an optional note, a display style (*list*, *championship banners*, *featured award*, *story cards*) and entries, one per line: `2024 - Tim Lagundo - Spring 2024 - Fall '24 / Winter '25`.
+- ▲/▼ reorder sections; **+ New section** adds one (e.g. next season's Mantooth winner goes at the top of that section's list).
+- **Paste a whole page** adds several sections at once from text laid out the same way (a heading line, then `YEAR - …` lines).
+
 ## Game check-in (player availability, members only)
 
 Purely internal, so coaches know who is coming and can set lines and defensive pairings — it has nothing to do with fans. On an upcoming game's page, signed-in members (players, families, admins) pick a **roster player** from a dropdown and mark them **In** or **Out**. The page shows **In / Out / No response** columns grouped by forwards, defense and goalies, with a tally per position (e.g. `9/12 Forwards`, `5/6 Defense`, `1/2 Goalies`).
