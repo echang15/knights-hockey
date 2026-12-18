@@ -37,6 +37,7 @@ function Albums({ isAdmin }: { isAdmin: boolean }) {
   return (
     <>
       <h1 className="page has-photo" style={sitePhoto('gallery', '0% 28%', '150%')}>Gallery</h1>
+      <div className="page-collage" aria-hidden />
       <InstagramLink label className="gallery-social" size={22} />
       {isAdmin && !creating && <button className="btn" onClick={() => setCreating(true)}>+ New album</button>}
       {creating && (
