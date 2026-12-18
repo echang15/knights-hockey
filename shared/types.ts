@@ -96,6 +96,14 @@ export interface Team {
   logoUrl?: string;
 }
 
+/** One Knights play, logged from the admin game form (no period or clock). Ids are player ids. */
+export type Play =
+  | { id: string; type: 'goal'; scorer: string; a1?: string; a2?: string }
+  | { id: string; type: 'penalty'; player: string; infraction: string; minutes: number; servedBy?: string };
+
+/** A goalie's hand-entered numbers for one game. */
+export interface GoalieLine { playerId: string; sa?: number; ga?: number }
+
 export interface Game {
   id: string;
   /** ISO local datetime, e.g. 2026-11-14T18:30 */
@@ -112,7 +120,13 @@ export interface Game {
   theirScore?: number;
   decision?: 'REG' | 'OT' | 'SO';
   recap?: string;
+  /** Derived from plays + played + goalies on every save (shared/plays.ts linesFromPlays); stats read this. */
   lines?: StatLine[];
+  /** Knights goals and penalties, in the order they were logged. */
+  plays?: Play[];
+  /** Players who dressed (each gets a game played). */
+  played?: string[];
+  goalies?: GoalieLine[];
 }
 
 export interface Post {
