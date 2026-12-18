@@ -154,3 +154,12 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .game-row .vs-txt{min-width:0}
 .team-row{display:inline-flex;align-items:center;gap:10px}
 .team-row .opp-badge{border-width:2px;font-size:13px!important}
+
+/* scheduled games: tickets (a joke) and add-to-calendar */
+.game-actions{display:inline-flex;gap:6px;align-items:center}
+.ga-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:#fff;color:var(--brand);border-radius:4px;padding:6px 8px;cursor:pointer;font:700 12px var(--cond);text-transform:uppercase;letter-spacing:.06em;transition:background .12s,color .12s,border-color .12s}
+.ga-btn:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+.ga-btn.tickets.sold{background:var(--gold);color:var(--brand-xdk);border-color:var(--gold)}
+.game-page-actions{display:flex;justify-content:center;margin:18px 0 6px}
+.game-page-actions .ga-btn{padding:9px 14px;font-size:14px}
+@media (max-width:640px){.game-row .res .muted{display:none}}

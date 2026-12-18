@@ -3,6 +3,7 @@ import type { Game } from '../../../shared/types';
 import { fmtDate, fmtTime, resultOf, rsvpFor } from '../stats';
 import { useData } from '../DataContext';
 import { OppBadge, useOpponent } from './OppBadge';
+import { GameActions } from './GameActions';
 
 export function GameRow({ g }: { g: Game }) {
   const r = resultOf(g);
@@ -15,7 +16,7 @@ export function GameRow({ g }: { g: Game }) {
       <div className="vs"><OppBadge name={opp.name} logoUrl={opp.logoUrl} size={34} /><span className="vs-txt"><b>{opp.name}</b><small>{g.location}</small></span></div>
       <div className="res">
         {r ? <><span className={`badge ${r.win ? 'w' : 'l'}`}>{r.label}</span><b>{g.ourScore}–{g.theirScore}{r.suffix}</b></>
-          : g.status === 'cancelled' ? <span className="badge x">PPD</span> : <span className="muted">{rsvp && rsvp.ins.length + rsvp.outs.length > 0 ? `✓ ${rsvp.ins.length} in · ${rsvp.outs.length} out` : 'Upcoming'}</span>}
+          : g.status === 'cancelled' ? <span className="badge x">PPD</span> : <><span className="muted">{rsvp && rsvp.ins.length + rsvp.outs.length > 0 ? `✓ ${rsvp.ins.length} in · ${rsvp.outs.length} out` : 'Upcoming'}</span><GameActions g={g} opponent={opp.name} /></>}
       </div>
     </Link>
   );

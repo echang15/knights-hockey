@@ -4,6 +4,7 @@ import { fmtDate, fmtTime, resultOf } from '../stats';
 import { Rsvp } from '../components/Rsvp';
 import { Crest } from '../components/Crest';
 import { OppBadge } from '../components/OppBadge';
+import { GameActions } from '../components/GameActions';
 import { opponentOf } from '../../../shared/teams';
 
 export default function GamePage() {
@@ -23,6 +24,7 @@ export default function GamePage() {
         <div className="mid"><small>{r ? `FINAL${r.suffix}` : g.status === 'cancelled' ? 'POSTPONED' : 'UPCOMING'}</small><span>{fmtDate(g.date, { weekday: 'long', month: 'long', day: 'numeric' })}</span><span>{fmtTime(g.date)} · {g.location}</span></div>
         <div className="side"><OppBadge name={opp.name} logoUrl={opp.logoUrl} size={64} /><small>{opp.name.toUpperCase()}</small><b>{g.status === 'final' ? g.theirScore : '–'}</b></div>
       </div>
+      {g.status === 'scheduled' && <div className="game-page-actions"><GameActions g={g} opponent={opp.name} labels /></div>}
       {g.status === 'scheduled' && <Rsvp game={g} />}
       {g.recap && <section><h3 className="sect">Recap</h3>{g.recap.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</section>}
       {sk.length > 0 && (
