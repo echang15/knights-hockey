@@ -96,6 +96,9 @@ export interface Team {
   logoUrl?: string;
 }
 
+/** A named league season (e.g. "Fall '26 / Winter '27"). It runs from `start` (YYYY-MM-DD) until the next season starts. */
+export interface Season { id: string; name: string; start: string }
+
 /** One Knights play, logged from the admin game form (no period or clock). Ids are player ids. */
 export type Play =
   | { id: string; type: 'goal'; scorer: string; a1?: string; a2?: string }
@@ -147,7 +150,7 @@ export interface Checkin {
   at: string;
 }
 
-export type Collection = 'players' | 'teams' | 'games' | 'posts' | 'checkins' | 'seasonstats' | 'honors' | 'history' | 'albums' | 'media' | 'links';
+export type Collection = 'players' | 'teams' | 'seasons' | 'games' | 'posts' | 'checkins' | 'seasonstats' | 'honors' | 'history' | 'albums' | 'media' | 'links';
 
 /** Who is calling. Derived server-side from Cognito groups; guests have no/unknown group. */
 export type Role = 'admin' | 'player' | 'guest';
