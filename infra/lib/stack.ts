@@ -7,6 +7,9 @@ import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations
 import { HttpJwtAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers';
 import { CfnUserPoolGroup, UserPool, UserPoolClient } from 'aws-cdk-lib/aws-cognito';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
+import { EmailIdentity, Identity } from 'aws-cdk-lib/aws-ses';
+import { Rule, Schedule } from 'aws-cdk-lib/aws-events';
+import { LambdaFunction } from 'aws-cdk-lib/aws-events-targets';
 import { BlockPublicAccess, Bucket, BucketEncryption, HttpMethods } from 'aws-cdk-lib/aws-s3';
 import { BucketDeployment, Source } from 'aws-cdk-lib/aws-s3-deployment';
 import {
@@ -71,15 +74,37 @@ export class KnightsStack extends Stack {
       cors: [{ allowedMethods: [HttpMethods.GET], allowedOrigins: props?.domain ? [`https://${props.domain.name}`, `https://www.${props.domain.name}`] : ['*'], maxAge: 3600 }],
     });
 
+    // --- email: the game-day note to the captain and alternates, sent from the site's own domain ---
+    const siteName = props?.domain?.name ?? 'deknightshockey.com';
+    const mailFrom = `Knights Hockey <knights@${siteName}>`;
+    // Easy DKIM records go into the site's hosted zone, so mail from @deknightshockey.com is signed and verified.
+    if (props?.domain) new EmailIdentity(this, 'MailDomain', { identity: Identity.publicHostedZone(props.domain.zone) });
+    const sendMail = new PolicyStatement({ actions: ['ses:SendEmail'], resources: ['*'] }); // sandbox: recipients are verified identities too
+
     // --- API ---
     const fn = new NodejsFunction(this, 'ApiFn', {
       entry: root('api/src/handler.ts'),
       runtime: Runtime.NODEJS_24_X,
       memorySize: 256,
       timeout: Duration.seconds(29), // HTTP API waits at most 30 s; large legacy imports need the headroom
-      environment: { TABLE_NAME: table.tableName, PHOTO_BUCKET: photoBucket.bucketName, GALLERY_BUCKET: galleryBucket.bucketName, USER_POOL_ID: pool.userPoolId },
+      environment: { TABLE_NAME: table.tableName, PHOTO_BUCKET: photoBucket.bucketName, GALLERY_BUCKET: galleryBucket.bucketName, USER_POOL_ID: pool.userPoolId, MAIL_FROM: mailFrom, SITE_URL: `https://${siteName}` },
       bundling: { minify: true, target: 'node24' },
     });
+    fn.addToRolePolicy(sendMail); // Admin → games → "send now"
+
+    // 9 AM New York on game days. EventBridge cron is UTC, so it fires at 13:00 and 14:00 UTC and the function
+    // only sends when it's 9 AM in New York (one of the two, whichever daylight saving makes it).
+    const digestFn = new NodejsFunction(this, 'DigestFn', {
+      entry: root('api/src/digest-handler.ts'),
+      runtime: Runtime.NODEJS_24_X,
+      memorySize: 256,
+      timeout: Duration.seconds(60),
+      environment: { TABLE_NAME: table.tableName, MAIL_FROM: mailFrom, SITE_URL: `https://${siteName}` },
+      bundling: { minify: true, target: 'node24' },
+    });
+    table.grantReadData(digestFn);
+    digestFn.addToRolePolicy(sendMail);
+    new Rule(this, 'GameDayDigest', { schedule: Schedule.cron({ minute: '0', hour: '13,14' }), targets: [new LambdaFunction(digestFn)] });
     table.grantReadWriteData(fn);
     photoBucket.grantPut(fn);
     galleryBucket.grantReadWrite(fn); // read is needed so the Lambda's signed GET links work; delete for album cleanup

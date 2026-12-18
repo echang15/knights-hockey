@@ -5,12 +5,14 @@ import { route, type Ctx } from './router';
 import { S3PhotoStore } from './photos';
 import { S3GalleryStore } from './gallery';
 import { CognitoMembers, GROUPS } from './members';
+import { SesMailer } from './digest';
 
 const base = {
   store: new DynamoStore(process.env.TABLE_NAME!),
   photos: new S3PhotoStore(process.env.PHOTO_BUCKET!),
   gallery: new S3GalleryStore(process.env.GALLERY_BUCKET!),
   members: new CognitoMembers(process.env.USER_POOL_ID!),
+  mailer: new SesMailer(process.env.MAIL_FROM ?? 'Knights Hockey <knights@deknightshockey.com>'),
 };
 
 /** API Gateway has already verified the JWT's signature/expiry/audience; we only read the group claim. */

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { Game, GoalieLine, Member, Player, Post, SkaterLine, Team } from '../../../shared/types';
 import { useData } from '../DataContext';
 import { signOut, useAuth } from '../auth';
-import { inviteMember, listMembers, newId, remove, removeMember, save, setMemberPlayer, uploadAudio, uploadPhoto } from '../api';
+import { inviteMember, listMembers, newId, remove, removeMember, save, sendCaptainDigest, setMemberPlayer, uploadAudio, uploadPhoto } from '../api';
 import { Avatar } from '../components/Avatar';
 import { toSquareJpeg } from '../image';
 import { TaggedPhotoPicker } from '../components/TaggedPhotoPicker';
@@ -114,6 +114,7 @@ function Games() {
   return (
     <>
       <button className="btn" onClick={() => setEditing(blank())}>+ New game</button> <span className="muted">{s.msg}</span>
+      <CaptainDigest />
       {/* a new game's form sits at the top; an existing game's opens in place, under its own row */}
       {editing && isNew && form(editing)}
       <div className="card flush">{[...data!.games].reverse().map((g) => (
@@ -249,6 +250,28 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
       </fieldset>
       <div><button className="btn">Save game</button> <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button></div>
     </form>
+  );
+}
+
+/** Game days at 9 AM the captain and alternates get an email: today's games and who's in, out, or hasn't answered. */
+function CaptainDigest() {
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    setBusy(true); setMsg('');
+    try {
+      const r = await sendCaptainDigest();
+      setMsg(r.skipped === 'no game today' ? 'No game today, so nothing was sent.'
+        : `Sent to ${r.sent} captain${r.sent === 1 ? '' : 's'}.` + (r.failed ? ` ${r.failed} couldn’t be delivered (address not verified yet?).` : '') + (r.unlinked.length ? ` Not linked to an account: ${r.unlinked.join(', ')}.` : ''));
+    } catch (e) { setMsg('Error: ' + (e as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <div className="captain-digest">
+      <span className="muted">Game days, 9 AM: the captain and alternates get today’s in / out / no-response list by email.</span>
+      <button type="button" className="btn ghost" disabled={busy} onClick={go}>{busy ? 'Sending…' : 'Send today’s captain email now'}</button>
+      {msg && <span className="muted">{msg}</span>}
+    </div>
   );
 }
 

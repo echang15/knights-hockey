@@ -7,11 +7,12 @@ import type { PhotoStore } from './photos';
 import type { GalleryStore } from './gallery';
 import { MemberExistsError, type MemberStore } from './members';
 import { allLinks, linkFor, linkId } from './links';
+import { sendGameDayDigest, type Mailer } from './digest';
 
 /** A response: JSON `body`, or raw text when `type` is set (e.g. the calendar feed). */
 export interface Res { status: number; body: unknown; type?: string }
 /** Everything a request handler needs. `caller` is derived from verified Cognito groups, never from the request body. */
-export interface Ctx { store: Store; photos: PhotoStore; gallery: GalleryStore; members: MemberStore; caller: Role; email?: string }
+export interface Ctx { store: Store; photos: PhotoStore; gallery: GalleryStore; members: MemberStore; caller: Role; email?: string; mailer?: Mailer }
 
 /** Collections served by the generic public-read / admin-write routes. Gallery data is deliberately NOT here. */
 const COLLECTIONS: Collection[] = ['players', 'teams', 'seasons', 'content', 'games', 'posts', 'checkins', 'seasonstats', 'honors', 'history'];
@@ -413,6 +414,14 @@ export async function route(method: string, rawPath: string, body: unknown, ctx:
     if (ctx.caller === 'admin') return uploadPhoto(id, body, ctx.photos);
     if (ctx.caller === 'player' && id && id === (await linkFor(ctx.store, ctx.email))) return uploadPhoto(id, body, ctx.photos);
     return { status: 403, body: { error: 'you can only change your own photo' } };
+  }
+  if (api === 'api' && coll === 'digest' && id === 'send' && method === 'POST') {
+    // ADMINS: send today's game-day email to the captain and alternates now (instead of waiting for 9 AM)
+    const d = deny(ctx, 'admin'); if (d) return d;
+    if (!ctx.mailer) return { status: 500, body: { error: 'email is not set up' } };
+    const r = await sendGameDayDigest({ store: ctx.store, mailer: ctx.mailer, now: new Date(), site: process.env.SITE_URL ?? 'https://deknightshockey.com', force: true });
+    // report names, not addresses
+    return { status: 200, body: { subject: r.subject, sent: r.sent.length, failed: r.failed.length, unlinked: r.unlinked, skipped: r.skipped } };
   }
   if (api === 'api' && coll === 'me' && id === 'profile' && method === 'PUT') return deny(ctx, 'member') ?? updateOwnProfile(body, ctx);
   if (api === 'api' && coll === 'calendar.ics' && method === 'GET') {

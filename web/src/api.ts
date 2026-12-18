@@ -51,6 +51,8 @@ export async function uploadAudio(gameId: string, file: File): Promise<string> {
 }
 /** A signed-in player updates their own photo and bio (the server only lets them touch those two). */
 export const updateMyProfile = (patch: { bio?: string; photoUrl?: string }): Promise<Player> => req('/me/profile', { method: 'PUT', body: JSON.stringify(patch) });
+/** ADMINS: send today's game-day email to the captain and alternates now. */
+export const sendCaptainDigest = (): Promise<{ subject?: string; sent: number; failed: number; unlinked: string[]; skipped?: string }> => req('/digest/send', { method: 'POST' });
 export const newId = (prefix = '') => prefix + Math.random().toString(36).slice(2, 10);
 
 // --- gallery (anyone can view; writes are admin-only)

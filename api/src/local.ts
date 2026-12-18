@@ -8,12 +8,14 @@ import { MemoryMembers } from './members';
 import type { Role } from '../../shared/types';
 import { route } from './router';
 import { SEED } from './seed';
+import { LogMailer } from './digest';
 
 const file = new URL('../data/db.json', import.meta.url).pathname;
 const store = new FileStore(file);
 const photos = new FilePhotoStore(new URL('../data/photos', import.meta.url).pathname);
 const gallery = new FileGalleryStore(new URL('../data/gallery', import.meta.url).pathname);
 const members = new MemoryMembers();
+const mailer = new LogMailer(); // local dev: emails print to this terminal
 if ((await store.list('players')).length === 0 && !(await fs.stat(file).catch(() => null))) {
   for (const [c, items] of Object.entries(SEED)) for (const i of items) await store.put(c as any, i as any);
   console.log('seeded sample data');
@@ -51,7 +53,7 @@ http.createServer(async (req, res) => {
   // DEV ONLY: pretend to be a role via header so all three access levels can be tried without Cognito.
   const h = String(req.headers['x-dev-role'] ?? 'admin');
   const caller: Role = h === 'player' || h === 'guest' ? h : 'admin';
-  const r = await route(req.method ?? 'GET', (req.url ?? '/').split('?')[0], raw ? JSON.parse(raw) : undefined, { store, photos, gallery, members, caller, email: caller === 'admin' ? 'coach@example.com' : caller === 'player' ? 'parent@example.com' : undefined });
+  const r = await route(req.method ?? 'GET', (req.url ?? '/').split('?')[0], raw ? JSON.parse(raw) : undefined, { store, photos, gallery, members, mailer, caller, email: caller === 'admin' ? 'coach@example.com' : caller === 'player' ? 'parent@example.com' : undefined });
   if (r.type) { res.writeHead(r.status, { 'content-type': r.type }).end(String(r.body)); return; }
   res.writeHead(r.status, { 'content-type': 'application/json' }).end(JSON.stringify(r.body));
 }).listen(8787, () => console.log('local api on http://localhost:8787  (site: http://localhost:5173)'));
