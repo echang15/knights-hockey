@@ -6,6 +6,7 @@ import { refreshAuth } from './auth';
 import { DataProvider } from './DataContext';
 import App from './App';
 import './styles.css';
+import './arena.css';
 
 loadConfig().then(() => {
   refreshAuth();

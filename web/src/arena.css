@@ -1,0 +1,126 @@
+/* ==========================================================================
+   "Arena bold": layered over styles.css. Angles, gold slashes, broadcast-dark chrome, bigger numbers.
+   ========================================================================== */
+:root{
+  --radius:0px;
+  --slant:28px;                     /* depth of the angled bottom edge on bands */
+  --gold-slash:linear-gradient(105deg,transparent 0 70%,#feb81c 70% 71.4%,transparent 71.4% 73.2%,#feb81caa 73.2% 73.9%,transparent 73.9%);
+}
+body{background:#eceff0}
+
+/* ---------- scores strip: dark broadcast ticker ---------- */
+.ticker{background:#08120d;border-bottom:0;scrollbar-width:none}
+.ticker::-webkit-scrollbar{display:none}
+.tick-label{background:var(--gold);color:#08120d;padding:0 26px 0 18px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);letter-spacing:.18em}
+.tick{border-right:1px solid #ffffff12;color:#dfe9e3;padding:8px 18px}
+.tick:hover{background:#ffffff0a}
+.tick small{color:var(--gold)}
+.tt.won{color:#fff}.tt.lost{color:#6f8a7c}
+.tt b{font-size:18px}
+
+/* ---------- nav ---------- */
+.nav{background:#0a3d24;border-bottom:0;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.nav::before{background:var(--gold-slash),var(--stripes)}
+.nav::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px;background:linear-gradient(90deg,var(--gold) 0 70%,transparent 70% 71%,var(--gold) 71%)}
+.brand b{font-size:34px;letter-spacing:.06em}
+.nav nav a{letter-spacing:.09em;padding:22px 13px}
+.nav nav a::after{bottom:-5px;height:5px;background:var(--gold)!important;transform:scaleX(0) skewX(-20deg)}
+.nav nav a.active::after{transform:scaleX(1) skewX(-20deg)}
+.nav nav a:hover::after{transform:scaleX(.6) skewX(-20deg)}
+.nav-cta a{clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);padding:10px 24px;border-radius:0}
+
+/* ---------- angled bands: page titles, hero, player bio, scoreboard ---------- */
+.page,.hero,.bio-hero,.scoreboard{clip-path:polygon(-100vmax 0,calc(100% + 100vmax) 0,calc(100% + 100vmax) calc(100% - var(--slant)),-100vmax 100%)}
+.page{padding:40px 0 calc(34px + var(--slant));margin-bottom:18px;letter-spacing:.01em}
+.page::after{left:0;bottom:calc(var(--slant) + 8px);width:120px;height:7px;transform:skewX(-24deg);transform-origin:left}
+.page.has-photo::before{background:linear-gradient(90deg,var(--brand-dk) 0%,rgba(6,51,29,.6) 28%,rgba(6,51,29,.05) 70%),var(--photo) var(--photo-pos,center)/var(--photo-size,cover) no-repeat;width:min(62vw,820px)}
+.page.has-photo{min-height:170px}
+
+/* ---------- home hero ---------- */
+.hero{padding:56px 0 calc(64px + var(--slant))}
+.hero.has-video{min-height:500px}
+.hero-video::after{background:var(--gold-slash),linear-gradient(90deg,rgba(3,32,15,.88),rgba(3,32,15,.4) 55%,rgba(3,32,15,.55)),linear-gradient(0deg,rgba(3,32,15,.7),transparent 45%)!important}
+.hero h1{font-size:clamp(96px,16vw,190px);line-height:.82;letter-spacing:-.01em}
+.hero .eyebrow{display:inline-block;background:var(--gold);color:#08120d;padding:4px 16px 4px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.hero-stats span{border-left:0;padding:0 26px 0 0;margin-right:22px;position:relative}
+.hero-stats span::after{content:"";position:absolute;right:0;top:4px;bottom:4px;width:3px;background:#ffffff40;transform:skewX(-18deg)}
+.hero-stats span:last-child::after{display:none}
+.hero-stats b{font-size:42px}
+.watch{border-radius:0;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);padding:12px 30px 12px 20px}
+.watch-icon{border-radius:0;clip-path:polygon(25% 0,100% 50%,25% 100%);background:var(--brand-xdk);width:22px;height:22px;padding:0}
+
+/* next-game card: broadcast lower-third with a cut corner */
+.matchup{border-top:0;padding:0;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%);box-shadow:none;filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
+.matchup .eyebrow.dark{margin:0;padding:12px 22px;background:var(--brand-xdk);color:var(--gold);border-bottom:4px solid var(--gold)}
+.matchup .mu-teams{padding:8px 22px 0}
+.matchup .mu-foot{margin:0 22px;padding:12px 0 20px}
+.mu-vs{color:var(--brand-xdk)}
+.mu-vs:not(.score){background:var(--gold);padding:6px 16px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);font-size:26px}
+.mu-vs small{color:var(--brand-xdk)}
+.mu-team b{font-size:24px}
+
+/* ---------- section heads: gold slash marker ---------- */
+.sect{font-size:28px;margin:40px 0 16px}
+.sect::before{content:"";width:10px;height:28px;background:var(--gold);transform:skewX(-20deg);flex:none}
+.sect::after{height:3px;background:linear-gradient(90deg,var(--line-2),transparent)}
+.more{border-bottom:3px solid var(--gold);padding-bottom:2px}
+
+/* ---------- cards ---------- */
+.card{border-radius:0;border:0;box-shadow:0 1px 3px rgba(16,26,21,.08),0 8px 24px rgba(16,26,21,.06)}
+a.card:hover{transform:translateY(-4px)}
+.post{border-top:0;border-bottom:5px solid var(--brand);position:relative}
+.post::before{content:"";position:absolute;left:0;top:0;width:60px;height:5px;background:var(--gold);transform:skewX(-24deg);transform-origin:left}
+.post:hover{border-bottom-color:var(--gold)}
+
+/* ---------- schedule rows: date tiles ---------- */
+.game-row{grid-template-columns:132px 1fr auto;padding:12px 20px 12px 0}
+.game-row .when{align-self:stretch;display:flex;flex-direction:column;justify-content:center;background:var(--brand-dk);color:#fff;padding:8px 26px 8px 18px;margin:-12px 0;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.game-row .when b{color:#fff;font-size:24px}
+.game-row .when small{color:var(--gold)}
+.game-row:hover .when{background:var(--brand)}
+.badge{clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);border-radius:0;padding:4px 12px}
+.game-row .res{font-size:26px}
+
+/* ---------- tables ---------- */
+th{background:var(--brand-dk);color:#d6eadf;border-bottom:3px solid var(--gold)}
+th.on{background:var(--brand-xdk);color:var(--gold);box-shadow:none}
+table:not(.entry) th:nth-child(n+4):hover{color:#fff}
+table{border:0}
+
+/* ---------- roster cards ---------- */
+.player{border-bottom:5px solid var(--brand);padding-bottom:18px;transition:transform .15s}
+.player:hover{transform:translateY(-4px)}
+.roster-photo{clip-path:polygon(0 0,100% 0,100% 88%,0 100%);margin-bottom:6px}
+.player .num{font-size:64px;color:var(--gold);text-shadow:0 3px 14px rgba(0,0,0,.6);top:6px}
+.player b{font-size:23px}
+
+/* ---------- player bio ---------- */
+.bio-hero{padding:44px 0 calc(40px + var(--slant))}
+.bio-photo{border:0;box-shadow:12px 12px 0 var(--gold),0 20px 50px rgba(0,0,0,.45)}
+.bio-num{display:inline-block;background:var(--gold);color:var(--brand-xdk);padding:0 16px 0 10px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+
+/* ---------- leaders ---------- */
+.featured::before{background:var(--gold-slash),var(--stripes)}
+.leader-card h4{border-bottom:3px solid var(--gold);color:var(--ink)}
+
+/* ---------- buttons, tabs ---------- */
+.btn{border-radius:0;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding:9px 22px}
+.tabs .on::after{background:var(--gold);height:5px;transform:skewX(-20deg)}
+.tabs .on{color:var(--ink)}
+
+/* ---------- footer ---------- */
+footer{border-top:0;position:relative;clip-path:polygon(0 var(--slant),100% 0,100% 100%,0 100%);padding-top:var(--slant);margin-top:-4px;background:linear-gradient(180deg,var(--brand-xdk),#020f07)}
+footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash),var(--stripes);pointer-events:none;opacity:.6}
+.foot-in,.copy{position:relative}
+
+/* ---------- home photo strip ---------- */
+.photo-strip{border-top:0;gap:6px;background:none}
+.photo-strip img{clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}
+.strip-cta{clip-path:polygon(10px 0,100% 0,100% 100%,0 100%)}
+
+@media(max-width:700px){
+  :root{--slant:18px}
+  .hero h1{font-size:96px}
+  .game-row{grid-template-columns:86px 1fr auto;padding:10px 12px 10px 0}
+  .game-row .when{padding:6px 18px 6px 12px}.game-row .when b{font-size:19px}
+}
