@@ -198,3 +198,34 @@ Knight's 300 Club
 2020 - Phillip Dakin - Fall '19 / Winter '20 Season
 2020 - Jon Krepol - Summer Season
 `;
+
+// ---- St. Dorothy Mantooth Memorial Award ------------------------------------------------------
+
+export const MANTOOTH_TITLE = 'The St. Dorothy Mantooth Memorial Award';
+export const isMantooth = (s: Pick<HonorSection, 'title'>) => /mantooth/i.test(s.title);
+
+/** The player a line names: text before the first " - ", quoted nickname removed; else a unique last name. */
+export function winnerPlayer(text: string, players: { id: string; name: string }[]): string | undefined {
+  const who = text.split(/\s+[-–—]\s+/)[0].replace(/"[^"]*"/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!who) return undefined;
+  const exact = players.find((p) => p.name.trim().toLowerCase() === who);
+  if (exact) return exact.id;
+  const last = who.split(' ').pop()!;
+  const byLast = players.filter((p) => p.name.trim().toLowerCase().split(/\s+/).pop() === last);
+  return byLast.length === 1 ? byLast[0].id : undefined;
+}
+
+/** A player's Mantooth wins, newest first. An entry's playerId wins over the name in its text. */
+export function mantoothWins(playerId: string, honors: HonorSection[], players: { id: string; name: string }[]) {
+  return honors.filter(isMantooth).flatMap((s) => s.entries)
+    .filter((e) => (e.playerId ? e.playerId === playerId : winnerPlayer(e.text, players) === playerId))
+    .sort((a, b) => b.year.localeCompare(a.year));
+}
+
+/** After a section is re-entered as text: keep each line's playerId when its year and text are unchanged. */
+export function keepLinks(old: HonorSection['entries'], next: HonorSection['entries']): HonorSection['entries'] {
+  return next.map((e) => {
+    const was = old.find((o) => o.playerId && o.year === e.year && o.text === e.text);
+    return was ? { ...e, playerId: was.playerId } : e;
+  });
+}

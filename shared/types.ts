@@ -68,7 +68,8 @@ export interface HonorSection {
   style: 'banners' | 'featured' | 'moments' | 'list';
   order: number;
   note?: string;
-  entries: { year: string; text: string }[];
+  /** playerId ties a line to a player (Mantooth winners), so their page can show it whatever the text says. */
+  entries: { year: string; text: string; playerId?: string }[];
 }
 
 /** A championship season on the About page: team photo, who's in it, and the results that got them there. */
