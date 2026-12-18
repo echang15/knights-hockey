@@ -61,7 +61,7 @@ export default function Roster() {
         <section className="leaders-row" aria-label="Team captains">
           {caps.map((p) => (
             <Link key={p.id} to={`/player/${p.id}`} className={`leader-card-cap ${p.captain === 'C' ? 'is-c' : 'is-a'}`}>
-              <span className="cap-photo">{p.photoUrl ? <img src={p.photoUrl} alt="" loading="lazy" /> : <span className="cap-num-ph">{p.number}</span>}<span className="cap-badge">{p.captain}</span></span>
+              <span className="cap-photo">{p.photoUrl ? <img src={p.photoUrl} alt="" loading="lazy" /> : <span className="cap-num-ph">{p.number}</span>}<span className="cap-photo-badge">{p.captain}</span></span>
               <span className="cap-body">
                 <small className="cap-role">{p.captain === 'C' ? 'Captain' : 'Alternate captain'}</small>
                 <b className="cap-name">{p.name}</b>
