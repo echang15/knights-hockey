@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Album, AlbumDetail, AlbumSummary, Collection, Media, MediaView, Me, Member, Player, Role, SeasonStat } from '../../shared/types';
+import type { Album, AlbumDetail, AlbumSummary, Collection, Media, MediaView, Me, Member, Player, Role, SeasonStat, TaggedPhoto } from '../../shared/types';
 import type { Store } from './store';
 import type { PhotoStore } from './photos';
 import type { GalleryStore } from './gallery';
@@ -17,6 +17,8 @@ const ID = /^[A-Za-z0-9_-]{1,80}$/;
 function validate(c: Collection, b: any): string | null {
   if (!b || typeof b !== 'object') return 'body must be an object';
   if (c === 'players' && (typeof b.name !== 'string' || !b.name || !['F', 'D', 'G'].includes(b.position))) return 'player needs name and position F/D/G';
+  if (c === 'players' && b.altPosition !== undefined && !['F', 'D', 'G'].includes(b.altPosition)) return 'second position must be F/D/G';
+  if (c === 'players' && b.captain !== undefined && !['C', 'A'].includes(b.captain)) return 'captain must be C or A';
   if (c === 'players' && b.hofCitation !== undefined && (typeof b.hofCitation !== 'string' || b.hofCitation.length > 300)) return 'Hall of Fame citation must be 300 characters or less';
   if (c === 'games' && (typeof b.opponent !== 'string' || !b.opponent || typeof b.date !== 'string')) return 'game needs opponent and date';
   if (c === 'honors') {
@@ -152,7 +154,7 @@ const deny = (ctx: Ctx, need: 'member' | 'admin'): Res | null => {
 };
 
 // ---------------------------------------------------------------- gallery (members read, admins write)
-const MAX_FULL = 1_500_000, MAX_THUMB = 250_000, MAX_ALBUMS = 100, MAX_PER_ALBUM = 300;
+const MAX_FULL = 1_500_000, MAX_THUMB = 250_000, MAX_ALBUMS = 100, MAX_PER_ALBUM = 300, MAX_TAGS = 40;
 const keysOf = (m: { albumId: string; id: string }) => ({ full: `${m.albumId}-${m.id}.jpg`, thumb: `${m.albumId}-${m.id}-t.jpg` });
 const jpeg = (b64: unknown, max: number) => {
   const bytes = Buffer.from(typeof b64 === 'string' ? b64 : '', 'base64');
@@ -190,6 +192,16 @@ async function gallery(method: string, parts: string[], body: any, ctx: Ctx): Pr
     const detail: AlbumDetail = { album: a, media: await Promise.all(mine.map((m) => view(m, g))) };
     return { status: 200, body: detail };
   }
+  // GET /api/gallery/tagged/{playerId}: every photo that player is tagged in, newest album first.
+  if (kind === 'tagged' && id && method === 'GET') {
+    if (!ID.test(id)) return { status: 400, body: { error: 'bad id' } };
+    const [as, ms] = await Promise.all([albums(), media()]);
+    const title = new Map(as.map((a) => [a.id, a]));
+    const mine = ms.filter((m) => m.tags?.includes(id) && title.has(m.albumId))
+      .sort((a, b) => title.get(b.albumId)!.date.localeCompare(title.get(a.albumId)!.date) || byAt(a, b));
+    const out: TaggedPhoto[] = await Promise.all(mine.map(async (m) => ({ ...(await view(m, g)), albumTitle: title.get(m.albumId)!.title })));
+    return { status: 200, body: out };
+  }
 
   const w = deny(ctx, 'admin');
   if (w) return w;
@@ -226,8 +238,16 @@ async function gallery(method: string, parts: string[], body: any, ctx: Ctx): Pr
     const m = (await media()).find((x) => x.id === id);
     if (!m) return { status: 404, body: { error: 'photo not found' } };
     if (method === 'PUT') {
-      const caption = typeof body?.caption === 'string' && body.caption.trim() ? body.caption.trim().slice(0, 200) : undefined;
-      await store.put('media', { ...m, caption } as unknown as { id: string });
+      // Only the fields sent change: tagging a photo keeps its caption and vice versa.
+      const next: Media = { ...m };
+      if (body?.caption !== undefined) next.caption = typeof body.caption === 'string' && body.caption.trim() ? body.caption.trim().slice(0, 200) : undefined;
+      if (body?.tags !== undefined) {
+        if (!Array.isArray(body.tags) || body.tags.length > MAX_TAGS || body.tags.some((t: unknown) => typeof t !== 'string' || !ID.test(t))) return { status: 400, body: { error: `tags must be up to ${MAX_TAGS} player ids` } };
+        const known = new Set((await store.list('players')).map((p) => p.id));
+        const tags = [...new Set(body.tags as string[])].filter((t) => known.has(t));
+        next.tags = tags.length ? tags : undefined;
+      }
+      await store.put('media', next as unknown as { id: string });
       return { status: 200, body: { ok: true } };
     }
     await g.remove(Object.values(keysOf(m)));

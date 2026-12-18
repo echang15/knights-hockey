@@ -5,6 +5,10 @@ export interface Player {
   number: number;
   name: string;
   position: Position;
+  /** Also plays this position, e.g. a D who can play F (shown "D/F"). */
+  altPosition?: Position;
+  /** Team captain or alternate. */
+  captain?: 'C' | 'A';
   grade?: string;
   shoots?: 'L' | 'R';
   /** Alumni: off the active roster, but their game stats still count in history. */
@@ -123,10 +127,12 @@ export type Role = 'admin' | 'player' | 'guest';
 
 // --- Members-only gallery (never exposed through the public collection routes) ---
 export interface Album { id: string; title: string; description?: string; date: string; coverId?: string }
-export interface Media { id: string; albumId: string; caption?: string; at: string }
+export interface Media { id: string; albumId: string; caption?: string; at: string; /** ids of players in the photo */ tags?: string[] }
 export interface AlbumSummary extends Album { count: number; coverUrl?: string }
 /** `thumbUrl`/`url` are short-lived signed links; re-fetch the album to refresh them. */
 export interface MediaView extends Media { thumbUrl: string; url: string }
+/** A tagged photo with the album it came from (player pages). */
+export interface TaggedPhoto extends MediaView { albumTitle: string }
 export interface AlbumDetail { album: Album; media: MediaView[] }
 export interface Member { email: string; role: 'admin' | 'player'; status: string; created?: string; /** roster player this account is linked to */ playerId?: string }
 /** The signed-in caller, as the API sees them. */

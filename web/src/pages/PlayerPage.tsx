@@ -1,6 +1,11 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import type { Player, TaggedPhoto } from '../../../shared/types';
 import { useData } from '../DataContext';
-import { Avatar } from '../components/Avatar';
+import { useAuth } from '../auth';
+import { saveTags, taggedPhotos } from '../api';
+import { Lightbox } from '../components/Lightbox';
+import { CaptainBadge, POS_NAME, posLabel } from '../components/playerBits';
 import { fmtDate, gameLog, pct, playerStats, ranked, resultOf, seasonBySeason } from '../stats';
 
 export default function PlayerPage() {
@@ -17,22 +22,26 @@ export default function PlayerPage() {
     ? [['GP', g.gp], ['SA', g.sa], ['GA', g.ga], ['SV', g.sv], ['SV%', pct(g.svPct)], ['GAA', g.gaa.toFixed(2)]]
     : s ? [['GP', s.gp], ['G', s.g], ['A', s.a], ['PTS', s.pts], ['SOG', s.sog], ['PIM', s.pim], ['TEAM RANK', rank ? `#${rank}` : '–']] : [];
   const log = gameLog(p.id, data!.games);
-  const facts = [p.position === 'F' ? 'Forward' : p.position === 'D' ? 'Defense' : 'Goalie', p.shoots && `Shoots ${p.shoots}`, p.grade, p.hometown, p.height, p.weight].filter(Boolean) as string[];
+  const info: [string, string | undefined][] = [
+    ['Position', p.altPosition && p.altPosition !== p.position ? `${POS_NAME[p.position]} / ${POS_NAME[p.altPosition]}` : POS_NAME[p.position]],
+    ['Shoots', p.shoots], ['Height', p.height], ['Weight', p.weight], ['Hometown', p.hometown], ['Grade', p.grade],
+  ];
+  const shown = info.filter((x): x is [string, string] => !!x[1]);
   return (
     <>
       <Link to={p.hof ? '/hall-of-fame' : p.retired ? '/alumni' : '/roster'} className="more">← {p.hof ? 'Hall of Fame' : p.retired ? 'Alumni' : 'Roster'}</Link>
       <div className="bio-hero" data-num={p.number}>
         {p.photoUrl ? <img className="bio-photo" src={p.photoUrl} alt={p.name} /> : <div className="bio-photo ph"><img src="/logo.png" alt="" onError={(e) => (e.currentTarget.style.display = 'none')} /></div>}
-        <div>
-          <span className="bio-num">#{p.number}</span>
+        <div className="bio-main">
+          <p className="bio-line"><span className="bio-num">#{p.number}</span><span>{posLabel(p)}</span>{p.captain && <span className="bio-cap"><CaptainBadge p={p} /> {p.captain === 'C' ? 'Captain' : 'Alternate captain'}</span>}</p>
           {p.hof && <Link to="/hall-of-fame" className="hof-badge">★ Hall of Fame{p.hofYear ? ` · ${p.hofYear}` : ''}</Link>}
           <h1>{p.name}{p.retired && <span className="tag">ALUM{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}</h1>
-          <p className="chips">{facts.map((f) => <span key={f}>{f}</span>)}</p>
+          {shown.length > 0 && <dl className="bio-info">{shown.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
         </div>
       </div>
       {p.hof && p.hofCitation && <blockquote className="hof-quote">“{p.hofCitation}”<cite>Hall of Fame{p.hofYear ? `, class of ${p.hofYear}` : ''}</cite></blockquote>}
       {p.bio && <section><h3 className="sect">Bio</h3>{p.bio.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)}</section>}
-      {tiles.length > 0 && <section><h3 className="sect">Career stats</h3><div className="tiles">{tiles.map(([k, v]) => <div key={k} className="tile"><small>{k}</small><b>{v}</b></div>)}</div></section>}
+      {tiles.length > 0 && (isG ? g?.gp : s?.gp) ? <section><h3 className="sect">Career stats</h3><div className="tiles">{tiles.map(([k, v]) => <div key={k} className="tile"><small>{k}</small><b>{v}</b></div>)}</div></section> : null}
       {bySeason.length > 1 || (bySeason.length === 1 && data!.seasonStats.some((l) => l.playerId === p.id)) ? (
         <section><h3 className="sect">Season by season</h3>
           <div className="scroll"><table>
@@ -44,6 +53,7 @@ export default function PlayerPage() {
                 : s && <tr className="total"><td>Career</td><td>{s.gp}</td><td>{s.g}</td><td>{s.a}</td><td>{s.pts}</td><td>{s.pim}</td></tr>}
             </tbody></table></div></section>
       ) : null}
+      <Photos p={p} players={data!.players} />
       {log.length > 0 && (
         <section><h3 className="sect">Game log</h3>
           <div className="scroll"><table>
@@ -56,5 +66,40 @@ export default function PlayerPage() {
             })}</tbody></table></div></section>
       )}
     </>
+  );
+}
+
+/** Gallery photos this player is tagged in. The gallery is members-only, so guests get a sign-in nudge. */
+function Photos({ p, players }: { p: Player; players: Player[] }) {
+  const { isMember, isAdmin } = useAuth();
+  const [photos, setPhotos] = useState<TaggedPhoto[] | null>(null);
+  const [err, setErr] = useState('');
+  const [open, setOpen] = useState<number | null>(null);
+  const [all, setAll] = useState(false);
+  const load = () => taggedPhotos(p.id).then(setPhotos, (e) => setErr((e as Error).message));
+  useEffect(() => { setPhotos(null); setAll(false); if (isMember) load(); }, [p.id, isMember]); // eslint-disable-line react-hooks/exhaustive-deps
+  const first = p.name.split(' ')[0];
+  if (!isMember) return (
+    <section><h3 className="sect">Photos</h3>
+      <p className="card pad muted">Photos of {first} from the team gallery are for members. <Link to="/gallery" className="inline">Sign in</Link> to see them.</p></section>
+  );
+  if (err) return <section><h3 className="sect">Photos</h3><p className="error">{err}</p></section>;
+  if (!photos) return <section><h3 className="sect">Photos</h3><p className="muted">Loading…</p></section>;
+  if (!photos.length) return (
+    <section><h3 className="sect">Photos</h3>
+      <p className="muted">No tagged photos of {first} yet.{isAdmin ? ' Open a photo in the gallery and use “Tag players”.' : ''}</p></section>
+  );
+  const LIMIT = 12;
+  const shown = all ? photos : photos.slice(0, LIMIT);
+  return (
+    <section><h3 className="sect">Photos <small className="muted sect-count">{photos.length}</small></h3>
+      <div className="photo-grid">{shown.map((m, i) => (
+        <button key={m.id} className="photo" onClick={() => setOpen(i)} title={m.caption ? `${m.caption} — ${m.albumTitle}` : m.albumTitle}>
+          <img src={m.thumbUrl} alt={m.caption ?? ''} loading="lazy" /><span className="photo-album">{m.albumTitle}</span>
+        </button>))}</div>
+      {photos.length > LIMIT && <button className="honor-more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${photos.length} photos`}</button>}
+      {open !== null && <Lightbox items={shown} index={open} onIndex={setOpen} onClose={() => setOpen(null)} players={players}
+        onTags={isAdmin ? async (m, tags) => { await saveTags(m.id, tags); await load(); } : undefined} />}
+    </section>
   );
 }

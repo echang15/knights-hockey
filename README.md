@@ -58,6 +58,14 @@ The Roster page links to both.
 - ▲/▼ reorder sections; **+ New section** adds one (e.g. next season's Mantooth winner goes at the top of that section's list).
 - **Paste a whole page** adds several sections at once from text laid out the same way (a heading line, then `YEAR - …` lines).
 
+## Roster, player pages and photo tags
+
+- `/roster` lists the active roster league-style: Forwards, Defensemen and Goalies tables with headshot, number, position, shoots, height, weight and hometown, plus C/A captain badges. A **List / Cards** switch shows the photo cards instead. Click any row for the player's page.
+- **Load the current roster:** Admin → players → **Load roster** brings in the Winter 2026/2027 roster (`shared/roster.ts`) with photos from `web/public/roster/`. Players already on the site are matched by name and updated (bios, stats, uploaded photos and Hall of Fame are kept). Tick the box to move every other active player to Alumni. The box disappears once the roster is loaded.
+- Player pages show the photo, number, position, captaincy, height, weight, hometown, stats and **Photos**: every gallery photo the player is tagged in.
+- **Tagging:** open a photo in a gallery album and click **Tag players** (admins). Tagged names show under the photo and link to the player. Gallery photos are members-only, so guests see a sign-in note instead.
+- Players can have a second position ("Also plays", shown as D/F) and a captain mark (C or A), both in the player form.
+
 ## About the Knights (championship seasons)
 
 `/about` shows every championship season from the old team site: team photo, who's in it (names that match a player link to their page), the final, the record, and every game result. The main menu has one **History** link; About, Honors & Awards, Hall of Fame and Alumni share a tab strip.

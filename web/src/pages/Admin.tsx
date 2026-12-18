@@ -6,6 +6,7 @@ import { inviteMember, listMembers, newId, remove, removeMember, save, setMember
 import { Avatar } from '../components/Avatar';
 import { SignIn } from '../components/SignIn';
 import { fmtDate } from '../stats';
+import { CURRENT_ROSTER, ROSTER_LABEL, nameKey } from '../../../shared/roster';
 import ImportHistory from './ImportHistory';
 import HonorsAdmin from './HonorsAdmin';
 import HistoryAdmin from './HistoryAdmin';
@@ -79,10 +80,13 @@ function Members() {
 function useSaver() {
   const { reload } = useData();
   const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
   return {
-    msg,
+    msg, busy,
     run: async (fn: () => Promise<unknown>) => {
+      setBusy(true);
       try { await fn(); await reload(); setMsg('Saved ✓'); } catch (e) { setMsg('Error: ' + (e as Error).message); }
+      setBusy(false);
     },
   };
 }
@@ -160,6 +164,39 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
   );
 }
 
+/** One-click import of the current roster (shared/roster.ts): updates players matched by name, adds the rest. */
+function LoadRoster() {
+  const { data } = useData();
+  const s = useSaver();
+  const [retireOthers, setRetireOthers] = useState(true);
+  const byName = new Map(data!.players.map((p) => [nameKey(p.name), p]));
+  const rows = CURRENT_ROSTER.map((r) => ({ r, match: byName.get(nameKey(r.name)) }));
+  const keys = new Set(CURRENT_ROSTER.map((r) => nameKey(r.name)));
+  const others = data!.players.filter((p) => !p.retired && !keys.has(nameKey(p.name)));
+  const done = rows.every(({ r, match }) => match && !match.retired && match.number === r.number && (!r.photoUrl || match.photoUrl));
+  if (done) return null;
+  const year = String(new Date().getFullYear());
+  const load = () => s.run(async () => {
+    for (const { r, match } of rows) {
+      // Keep what an admin already added (bio, a better photo, Hall of Fame); fill in and refresh the rest.
+      const p: Player = match
+        ? { ...match, ...Object.fromEntries(Object.entries(r).filter(([k, v]) => v !== undefined && !(k === 'photoUrl' && match.photoUrl && !match.photoUrl.startsWith('/roster/')))), retired: undefined, retiredYear: undefined } as Player
+        : { id: newId('p'), ...r };
+      await save('players', p);
+    }
+    if (retireOthers) for (const p of others) await save('players', { ...p, retired: true, retiredYear: p.retiredYear ?? year });
+  });
+  const updates = rows.filter((x) => x.match).length;
+  return (
+    <div className="card form hof-fields">
+      <b>Load the {ROSTER_LABEL} roster</b>
+      <span className="muted">{CURRENT_ROSTER.length} players with numbers, positions, height, weight, hometowns, captains and photos. {updates} already on the site will be updated (their bios and stats are kept); {CURRENT_ROSTER.length - updates} will be added.</span>
+      {others.length > 0 && <label className="check"><span><input type="checkbox" checked={retireOthers} onChange={(e) => setRetireOthers(e.target.checked)} /> Move the {others.length} other active player{others.length === 1 ? '' : 's'} to Alumni: {others.map((p) => p.name).join(', ')}</span></label>}
+      <div><button className="btn" disabled={s.busy} onClick={load}>Load roster</button> <span className="muted">{s.msg}</span></div>
+    </div>
+  );
+}
+
 function Players() {
   const { data } = useData();
   const [editing, setEditing] = useState<Player | null>(null);
@@ -167,17 +204,20 @@ function Players() {
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const p: Player = { id: editing!.id, name: String(f.get('name')), number: Number(f.get('number')), position: String(f.get('pos')) as Player['position'], grade: String(f.get('grade')) || undefined, shoots: (String(f.get('shoots')) || undefined) as Player['shoots'], photoUrl: String(f.get('photoUrl')) || undefined, bio: String(f.get('bio')) || undefined, hometown: String(f.get('hometown')) || undefined, height: String(f.get('height')) || undefined, weight: String(f.get('weight')) || undefined, retired: f.get('retired') === 'on' || undefined, retiredYear: f.get('retired') === 'on' ? String(f.get('retiredYear')) || undefined : undefined, hof: f.get('hof') === 'on' || undefined, hofYear: f.get('hof') === 'on' ? String(f.get('hofYear')).trim() || undefined : undefined, hofCitation: f.get('hof') === 'on' ? String(f.get('hofCitation')).trim() || undefined : undefined };
+    const p: Player = { ...editing!, altPosition: (String(f.get('altPos')) || undefined) as Player['altPosition'], captain: (String(f.get('captain')) || undefined) as Player['captain'], id: editing!.id, name: String(f.get('name')), number: Number(f.get('number')), position: String(f.get('pos')) as Player['position'], grade: String(f.get('grade')) || undefined, shoots: (String(f.get('shoots')) || undefined) as Player['shoots'], photoUrl: String(f.get('photoUrl')) || undefined, bio: String(f.get('bio')) || undefined, hometown: String(f.get('hometown')) || undefined, height: String(f.get('height')) || undefined, weight: String(f.get('weight')) || undefined, retired: f.get('retired') === 'on' || undefined, retiredYear: f.get('retired') === 'on' ? String(f.get('retiredYear')) || undefined : undefined, hof: f.get('hof') === 'on' || undefined, hofYear: f.get('hof') === 'on' ? String(f.get('hofYear')).trim() || undefined : undefined, hofCitation: f.get('hof') === 'on' ? String(f.get('hofCitation')).trim() || undefined : undefined };
     s.run(async () => { await save('players', p); setEditing(null); });
   };
   return (
     <>
+      <LoadRoster />
       <button className="btn" onClick={() => setEditing({ id: newId('p'), name: '', number: 0, position: 'F' })}>+ New player</button> <span className="muted">{s.msg}</span>
       {editing && (
         <form key={editing.id} onSubmit={submit} className="card form"><div className="row">
           <label>#<input name="number" type="number" min="0" defaultValue={editing.number} required /></label>
           <label>Name<input name="name" defaultValue={editing.name} required /></label>
           <label>Position<select name="pos" defaultValue={editing.position}><option value="F">Forward</option><option value="D">Defense</option><option value="G">Goalie</option></select></label>
+          <label>Also plays<select name="altPos" defaultValue={editing.altPosition ?? ''}><option value="">–</option><option value="F">Forward</option><option value="D">Defense</option><option value="G">Goalie</option></select></label>
+          <label>Captain<select name="captain" defaultValue={editing.captain ?? ''}><option value="">–</option><option value="C">C (captain)</option><option value="A">A (alternate)</option></select></label>
           <label>Shoots<select name="shoots" defaultValue={editing.shoots ?? ''}><option value="">–</option><option>L</option><option>R</option></select></label>
           <label>Grade<input name="grade" defaultValue={editing.grade} /></label>
           <label className="check"><span><input name="retired" type="checkbox" defaultChecked={editing.retired} /> Retired / alumni</span></label>
@@ -198,7 +238,7 @@ function Players() {
         <div><button className="btn">Save</button> <button type="button" className="btn ghost" onClick={() => setEditing(null)}>Cancel</button></div></form>
       )}
       <div className="card flush">{data!.players.map((p) => (
-        <div key={p.id} className="admin-row"><span>#{p.number} {p.name} ({p.position}){p.retired && <span className="tag">RETIRED{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}{p.hof && <span className="tag">★ HOF{p.hofYear ? ` ${p.hofYear}` : ''}</span>}</span>
+        <div key={p.id} className="admin-row"><span>#{p.number} {p.name} ({p.position}{p.altPosition ? `/${p.altPosition}` : ''}){p.captain && <span className="tag">{p.captain}</span>}{p.retired && <span className="tag">RETIRED{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}{p.hof && <span className="tag">★ HOF{p.hofYear ? ` ${p.hofYear}` : ''}</span>}</span>
           <span><button className="btn ghost" onClick={() => setEditing(p)}>Edit</button> <button className="btn danger" onClick={() => confirm('Delete player?') && s.run(() => remove('players', p.id))}>Delete</button></span></div>))}</div>
     </>
   );

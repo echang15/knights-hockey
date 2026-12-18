@@ -1,7 +1,7 @@
 import type { Checkin, Collection, Game, HistorySeason, HonorSection, ImportBatch, Player, Post, SeasonStat } from '../../shared/types';
 import { config } from './config';
 import { authHeader, signOut } from './auth';
-import type { AlbumDetail, AlbumSummary, Album, MediaView, Me, Member } from '../../shared/types';
+import type { AlbumDetail, AlbumSummary, Album, MediaView, Me, Member, TaggedPhoto } from '../../shared/types';
 
 async function req(path: string, init?: RequestInit) {
   const r = await fetch(config.apiUrl + path, { ...init, headers: { 'content-type': 'application/json', ...authHeader(), ...init?.headers } });
@@ -49,6 +49,8 @@ export const uploadMedia = (albumId: string, image: string, thumb: string, capti
   req(`/gallery/albums/${albumId}/photos`, { method: 'POST', body: JSON.stringify({ image, thumb, caption }) });
 export const deleteMedia = (id: string) => req(`/gallery/media/${id}`, { method: 'DELETE' });
 export const saveCaption = (id: string, caption: string) => req(`/gallery/media/${id}`, { method: 'PUT', body: JSON.stringify({ caption }) });
+export const saveTags = (id: string, tags: string[]) => req(`/gallery/media/${id}`, { method: 'PUT', body: JSON.stringify({ tags }) });
+export const taggedPhotos = (playerId: string): Promise<TaggedPhoto[]> => req(`/gallery/tagged/${playerId}`);
 
 // --- member accounts (admins)
 export const listMembers = (): Promise<Member[]> => req('/members');

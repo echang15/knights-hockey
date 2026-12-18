@@ -1,31 +1,59 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import type { Player } from '../../../shared/types';
 import { useData } from '../DataContext';
-import { Avatar } from '../components/Avatar';
+import { CaptainBadge, Headshot, posLabel, weightNum } from '../components/playerBits';
 
-/** Large headshot at the top of a roster card; players without one get a same-size placeholder so cards line up. */
-function Photo({ p }: { p: Parameters<typeof Avatar>[0]['player'] }) {
+/** Large photo at the top of a roster card; players without one get a same-size placeholder so cards line up. */
+function Photo({ p }: { p: Player }) {
   return p.photoUrl
     ? <img className="roster-photo" src={p.photoUrl} alt={p.name} loading="lazy" />
     : <div className="roster-photo ph" aria-hidden><img src="/logo.png" alt="" onError={(e) => (e.currentTarget.style.display = 'none')} /></div>;
 }
 
-const groups = [['F', 'Forwards'], ['D', 'Defense'], ['G', 'Goalies']] as const;
+function RosterTable({ ps }: { ps: Player[] }) {
+  const nav = useNavigate();
+  return (
+    <div className="scroll roster-scroll"><table className="roster-table">
+      <thead><tr><th className="l player-col">Player</th><th>#</th><th>Pos</th><th>Sh</th><th>Ht</th><th>Wt</th><th className="l">Hometown</th></tr></thead>
+      <tbody>{ps.map((p) => (
+        <tr key={p.id} onClick={() => nav(`/player/${p.id}`)}>
+          <td className="l player-col"><Link to={`/player/${p.id}`} className="roster-name"><Headshot p={p} /><span>{p.name}</span><CaptainBadge p={p} /></Link></td>
+          <td className="num-col">{p.number}</td><td>{posLabel(p)}</td><td>{p.shoots ?? '–'}</td><td className="nowrap">{p.height ?? '–'}</td><td>{weightNum(p.weight) || '–'}</td><td className="l">{p.hometown ?? '–'}</td>
+        </tr>
+      ))}</tbody>
+    </table></div>
+  );
+}
+
+const groups = [['F', 'Forwards'], ['D', 'Defensemen'], ['G', 'Goalies']] as const;
 export default function Roster() {
   const { data } = useData();
-  const active = data!.players.filter((p) => !p.retired);
+  const [view, setView] = useState<'list' | 'cards'>(() => (localStorage.getItem('rosterView') as 'cards') ?? 'list');
+  const pick = (v: typeof view) => { setView(v); localStorage.setItem('rosterView', v); };
+  const active = data!.players.filter((p) => !p.retired).sort((a, b) => a.number - b.number);
   const retired = data!.players.filter((p) => p.retired);
   const hof = data!.players.filter((p) => p.hof).length;
+  const caps = active.filter((p) => p.captain).sort((a, b) => (a.captain === 'C' ? -1 : b.captain === 'C' ? 1 : a.number - b.number));
   return (
     <>
       <h1 className="page">Roster</h1>
-      {active.length === 0 && <p className="muted">No players yet — add them in Admin.</p>}
+      {active.length === 0 ? <p className="muted">No players yet — add them in Admin.</p> : (
+        <div className="roster-bar">
+          <span className="muted"><b>{active.length}</b> players{caps.length > 0 && <> · {caps.map((p, i) => <span key={p.id}>{i ? ', ' : ''}<Link to={`/player/${p.id}`} className="inline">{p.name}</Link> ({p.captain})</span>)}</>}</span>
+          <span className="seg">{(['list', 'cards'] as const).map((v) => <button key={v} className={view === v ? 'on' : ''} onClick={() => pick(v)}>{v === 'list' ? 'List' : 'Cards'}</button>)}</span>
+        </div>
+      )}
       {groups.map(([pos, label]) => {
         const ps = active.filter((p) => p.position === pos);
         return ps.length ? (
           <section key={pos}><h3 className="sect">{label}</h3>
-            <div className="cards">{ps.map((p) => (
-              <Link key={p.id} to={`/player/${p.id}`} className="card player"><Photo p={p} /><span className="num">{p.number}</span><b>{p.name}</b><small>{p.position}{p.shoots ? ` · Shoots ${p.shoots}` : ''}{p.grade ? ` · ${p.grade}` : ''}</small></Link>
-            ))}</div></section>
+            {view === 'list' ? <RosterTable ps={ps} /> : (
+              <div className="cards">{ps.map((p) => (
+                <Link key={p.id} to={`/player/${p.id}`} className="card player"><Photo p={p} /><span className="num">{p.number}</span><b>{p.name} <CaptainBadge p={p} /></b><small>{posLabel(p)}{p.shoots ? ` · Shoots ${p.shoots}` : ''}{p.height ? ` · ${p.height}` : ''}</small></Link>
+              ))}</div>
+            )}
+          </section>
         ) : null;
       })}
       {(retired.length > 0 || hof > 0) && (

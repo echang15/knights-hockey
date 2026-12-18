@@ -400,3 +400,57 @@ html{scroll-padding-top:110px}
   .results-table{font-size:13px}.results-table .time{display:none}.results-table td,.results-table th{padding:6px 7px}
 }
 .nowrap{white-space:nowrap}
+
+/* ---------- Roster (league-style list) ---------- */
+.roster-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:-4px 0 4px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:var(--radius);overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:8px 16px;font:800 14px var(--cond);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--brand);color:#fff}
+.roster-scroll{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.roster-table{width:100%;border-collapse:collapse;font-size:15px}
+.roster-table th{font-size:13px;padding:10px 12px}
+.roster-table td{padding:8px 12px;border-top:1px solid var(--line);text-align:center;white-space:nowrap}
+.roster-table tbody tr{cursor:pointer}.roster-table tbody tr:hover td{background:#f3f8f5}
+.roster-table .player-col{position:sticky;left:0;background:var(--card);z-index:1;min-width:230px}
+.roster-table th.player-col{background:#f4f6f5}
+.roster-table .num-col{font:800 18px var(--cond);color:var(--ink)}
+.roster-name{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--ink)}
+.roster-name:hover span{color:var(--brand);text-decoration:underline}
+.headshot{flex:none;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#dfe5e2;border:2px solid var(--line)}
+.headshot.ph{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1a6b42,var(--brand-xdk));color:#fff;font-family:var(--cond);font-weight:800;border-color:transparent}
+.cap-badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font:900 13px var(--cond);flex:none;vertical-align:2px}
+.cap-badge.c{background:var(--gold);color:var(--brand-xdk)}
+.card.player .cap-badge{width:20px;height:20px;font-size:12px}
+.roster-photo{object-position:50% 15%}
+
+/* ---------- Player page (hero + photos) ---------- */
+.bio-hero{align-items:center}
+.bio-photo{width:250px;height:312px;object-position:50% 15%}
+.bio-line{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:0 0 6px;font:800 22px var(--cond);text-transform:uppercase;letter-spacing:.06em;color:#d6eadf}
+.bio-line .bio-num{font-size:34px}
+.bio-cap{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:#fff}
+.bio-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,max-content));gap:0;margin:20px 0 0;border-top:1px solid #ffffff30;padding-top:14px}
+.bio-info div{padding:0 28px 0 0;margin-right:28px;border-right:1px solid #ffffff30}.bio-info div:last-child{border:0}
+.bio-info dt{font:700 12px var(--cond);text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}
+.bio-info dd{margin:2px 0 0;font:700 20px var(--cond);color:#fff}
+.sect-count{font-size:16px;margin-left:6px}
+.card.pad{padding:16px 20px;margin:0}
+.photo-album{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,#000b);color:#fff;font-size:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag-count{position:absolute;left:6px;bottom:6px;background:#000a;color:#fff;font-size:12px;padding:2px 7px;border-radius:99px}
+.lb-tags{margin:0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.lb-tags a{color:var(--gold);font-weight:600}.lb-tags a:hover{text-decoration:underline}
+.tag-picker{background:#111;border:1px solid #333;border-radius:var(--radius);padding:12px;display:grid;gap:10px}
+.tag-picker input:not([type]){width:100%;padding:8px 10px;border-radius:var(--radius)}
+.tag-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px;max-height:220px;overflow:auto}
+.tag-list label{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:3px;cursor:pointer;font-size:14px}
+.tag-list label:hover{background:#ffffff14}.tag-list label.on{background:#1a6b4288}
+@media(max-width:700px){
+  .bio-hero{justify-items:start}.bio-photo{width:180px;height:225px}
+  .bio-info{grid-template-columns:1fr 1fr;gap:12px 0}.bio-info div{border:0;margin:0;padding:0 10px 0 0}
+  .roster-table{font-size:14px}.roster-table td,.roster-table th{padding:7px 8px}
+  .roster-table .player-col{min-width:0;max-width:52vw;white-space:normal}.roster-name{gap:8px;font-size:14px}
+  .tag-list{max-height:160px}
+}
+.roster-table td.l{text-align:left}
+.roster-table tbody tr:nth-child(even) td.player-col{background:#fafbfa}
+.roster-table tbody tr:hover td.player-col{background:#f3f8f5}

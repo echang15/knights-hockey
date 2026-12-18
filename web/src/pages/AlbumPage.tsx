@@ -2,7 +2,8 @@ import { useState, type ChangeEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { AlbumDetail, MediaView } from '../../../shared/types';
 import { useAuth } from '../auth';
-import { deleteAlbum, deleteMedia, getAlbum, saveAlbum, saveCaption, uploadMedia } from '../api';
+import { deleteAlbum, deleteMedia, getAlbum, saveAlbum, saveCaption, saveTags, uploadMedia } from '../api';
+import { useData } from '../DataContext';
 import { toJpeg } from '../image';
 import { Lightbox } from '../components/Lightbox';
 import { SignIn } from '../components/SignIn';
@@ -21,6 +22,7 @@ function Album({ isAdmin }: { isAdmin: boolean }) {
   const { data, error, reload } = useRefreshing<AlbumDetail>(() => getAlbum(id!), [id]);
   const [open, setOpen] = useState<number | null>(null);
   const [status, setStatus] = useState('');
+  const players = useData().data?.players ?? [];
   if (error && !data) return <><p className="error">{error}</p><Link to="/gallery" className="more">← Gallery</Link></>;
   if (!data) return <p className="muted">Loading…</p>;
   const { album, media } = data;
@@ -73,8 +75,10 @@ function Album({ isAdmin }: { isAdmin: boolean }) {
           <img src={m.thumbUrl} alt={m.caption ?? ''} loading="lazy" />
           {isAdmin && album.coverId !== m.id && <span className="cover-btn" role="button" title="Use as album cover" onClick={async (e) => { e.stopPropagation(); await saveAlbum({ ...album, coverId: m.id }); await reload(); }}>★</span>}
           {album.coverId === m.id && <span className="cover-btn on" title="Album cover">★</span>}
+          {(m.tags?.length ?? 0) > 0 && <span className="tag-count" title={`${m.tags!.length} tagged`}>👤 {m.tags!.length}</span>}
         </button>))}</div>
-      {open !== null && <Lightbox items={media} index={open} onIndex={setOpen} onClose={() => setOpen(null)} onDelete={isAdmin ? del : undefined} onCaption={isAdmin ? caption : undefined} />}
+      {open !== null && <Lightbox items={media} index={open} onIndex={setOpen} onClose={() => setOpen(null)} onDelete={isAdmin ? del : undefined} onCaption={isAdmin ? caption : undefined}
+        players={players} onTags={isAdmin ? async (m, tags) => { await saveTags(m.id, tags); await reload(); } : undefined} />}
     </>
   );
 }
