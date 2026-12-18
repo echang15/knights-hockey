@@ -23,6 +23,7 @@ export function validate(c: Collection, b: any): string | null {
   if (c === 'games' && (typeof b.opponent !== 'string' || !b.opponent || typeof b.date !== 'string')) return 'game needs opponent and date';
   if (c === 'games' && b.opponentId !== undefined && (typeof b.opponentId !== 'string' || !ID.test(b.opponentId))) return 'bad opponentId';
   if (c === 'games') { const e = validatePlays(b); if (e) return e; }
+  if (c === 'games' && b.recapAudio !== undefined && (typeof b.recapAudio !== 'string' || !/^\/audio\/[A-Za-z0-9_-]+\.(m4a|mp3)$/.test(b.recapAudio))) return 'recapAudio must be a site audio file (/audio/…)';
   if (c === 'seasons') {
     if (typeof b.name !== 'string' || !b.name.trim() || b.name.trim().length > 60) return 'season needs a name (≤60 chars)';
     if (typeof b.start !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.start)) return 'season start must be a date (YYYY-MM-DD)';

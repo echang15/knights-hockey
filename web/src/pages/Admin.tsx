@@ -134,6 +134,7 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
   const [status, setStatus] = useState(game.status);
   const [decision, setDecision] = useState<NonNullable<Game['decision']>>(game.decision ?? 'REG');
   const { data } = useData();
+  const [recapAudio, setRecapAudio] = useState((data?.games.find((g) => g.id === game.id) ?? game).recapAudio);
   // active players (and anyone already in this box score), checked-in players first
   const rows = scoringRoster(players, game, data?.checkins ?? []);
   const stored = data?.games.find((g) => g.id === game.id);
@@ -161,6 +162,7 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
     const out: Game = {
       id: game.id, date: String(f.get('date')), ...pickOpponent(String(f.get('opponentId'))),
       location: String(f.get('location')), status, recap: String(f.get('recap') ?? '') || undefined,
+      ...(recapAudio && { recapAudio }), // the voiceover is kept unless removed below
     };
     if (status === 'final') {
       out.ourScore = num(f.get('our')) ?? 0; out.theirScore = num(f.get('their')) ?? 0;
@@ -204,6 +206,7 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
             <label>Decided in<select value={decision} onChange={(e) => setDecision(e.target.value as NonNullable<Game['decision']>)}><option value="REG">Regulation</option><option value="OT">OT</option><option value="SO">Shootout</option></select></label>
           </div>
           <label>Recap<textarea name="recap" rows={4} defaultValue={game.recap} /></label>
+          {recapAudio && <div className="recap-attached"><span>🔊 Voice recap attached</span> <audio src={recapAudio} controls preload="none" /> <button type="button" className="btn ghost" onClick={() => confirm('Remove the voice recap from this game? (Save to apply.)') && setRecapAudio(undefined)}>Remove</button></div>}
           <div className="goalie-fields"><h4>Goalies</h4>
             {netminders.length === 0 && <p className="muted">No goalies on the roster.</p>}
             {netminders.map((p) => { const l = goalieLine(p.id); const n = (k: keyof GoalieLine) => (typeof l?.[k] === 'number' ? (l[k] as number) : undefined); return (

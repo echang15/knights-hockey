@@ -133,6 +133,8 @@ export interface Game {
   theirScore?: number;
   decision?: 'REG' | 'OT' | 'SO';
   recap?: string;
+  /** Optional voiceover of the recap: a site audio file, e.g. /audio/g-2026-12-17-recap.m4a. */
+  recapAudio?: string;
   /** Derived from plays + played + goalies on every save (shared/plays.ts linesFromPlays); stats read this. */
   lines?: StatLine[];
   /** Knights goals and penalties, in the order they were logged. */

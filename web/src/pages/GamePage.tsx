@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useData } from '../DataContext';
 import { fmtDate, fmtTime, resultOf } from '../stats';
@@ -17,6 +18,13 @@ function PlayLine({ p, players }: { p: Play; players: Player[] }) {
     return <>Goal by {who(p.scorer)} ({helpers.length ? <>assisted by {who(helpers[0])}{helpers[1] && <> and {who(helpers[1])}</>}</> : 'unassisted'})</>;
   }
   return <>{who(p.player)}, {p.minutes} minutes for {p.infraction.toLowerCase()} (served by {who(p.servedBy ?? p.player)})</>;
+}
+
+/** The recap's optional voiceover: nothing downloads until the button is clicked, then it plays with controls. */
+function RecapAudio({ src }: { src: string }) {
+  const [open, setOpen] = useState(false);
+  if (!open) return <button type="button" className="recap-listen" onClick={() => setOpen(true)}><span className="recap-listen-icon" aria-hidden>▶</span> Listen to the recap</button>;
+  return <audio className="recap-audio" src={src} controls autoPlay preload="auto" />;
 }
 
 export default function GamePage() {
@@ -52,7 +60,9 @@ export default function GamePage() {
           })}
         </section>
       )}
-      {g.recap && <section><h3 className="sect">Recap</h3>{g.recap.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</section>}
+      {(g.recap || g.recapAudio) && <section><h3 className="sect">Recap</h3>
+        {g.recapAudio && <RecapAudio src={g.recapAudio} />}
+        {g.recap?.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</section>}
       {sk.length > 0 && (
         <section><h3 className="sect">Skaters</h3>
           <table><thead><tr><th>#</th><th className="l">Player</th><th>G</th><th>A</th><th>PTS</th>{showSog && <th>SOG</th>}<th>PIM</th></tr></thead>
