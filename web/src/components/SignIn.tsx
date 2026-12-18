@@ -12,7 +12,7 @@ export function SignIn({ title = 'Member sign-in', note }: { title?: string; not
     const f = new FormData(e.currentTarget);
     setErr(''); setBusy(true);
     try {
-      if (step === 'login') { if ((await signIn(String(f.get('u')).trim().toLowerCase(), String(f.get('p')))) === 'new-password') setStep('new-password'); }
+      if (step === 'login') { if ((await signIn(String(f.get('u')).trim().toLowerCase(), String(f.get('p')).trim())) === 'new-password') setStep('new-password'); }
       else {
         const a = String(f.get('n1')), b = String(f.get('n2'));
         if (a !== b) throw new Error('Passwords do not match');

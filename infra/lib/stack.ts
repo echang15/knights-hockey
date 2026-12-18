@@ -38,7 +38,7 @@ export class KnightsStack extends Stack {
       removalPolicy: RemovalPolicy.RETAIN,
       userInvitation: {
         emailSubject: 'You have been invited to the Knights team site',
-        emailBody: 'Hi! You have been invited to the team site. Sign in with your email address ({username}) and this temporary password: {####}. You will be asked to choose a new password.',
+        emailBody: 'Hi! You have been invited to the team site.<br><br>Email: {username}<br>Temporary password: <b>{####}</b><br><br>Sign in with these and you will be asked to choose a new password. The temporary password works for 7 days.',
       },
     });
     // Role = group. Admins manage everything; players can check players in/out for games. No group = guest.

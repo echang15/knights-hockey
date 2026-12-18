@@ -34,6 +34,8 @@ function compute(): AuthState {
 let snap = compute();
 const subs = new Set<() => void>();
 const emit = () => { snap = compute(); subs.forEach((f) => f()); };
+/** Recompute after /config.json loads: until then isLocalDev() can't tell a deployed site from local dev. */
+export const refreshAuth = () => emit();
 export const useAuth = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => snap);
 
 export const authHeader = (): Record<string, string> =>

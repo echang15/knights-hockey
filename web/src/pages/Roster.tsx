@@ -30,7 +30,7 @@ export function RosterTable({ ps, alumni }: { ps: Player[]; alumni?: boolean }) 
 const groups = [['F', 'Forwards'], ['D', 'Defensemen'], ['G', 'Goalies']] as const;
 export default function Roster() {
   const { data } = useData();
-  const [view, setView] = useState<'list' | 'cards'>(() => (localStorage.getItem('rosterView') as 'cards') ?? 'list');
+  const [view, setView] = useState<'list' | 'cards'>(() => (localStorage.getItem('rosterView') as 'cards') ?? 'cards');
   const pick = (v: typeof view) => { setView(v); localStorage.setItem('rosterView', v); };
   const active = data!.players.filter((p) => !p.retired).sort((a, b) => a.number - b.number);
   const retired = data!.players.filter((p) => p.retired);
