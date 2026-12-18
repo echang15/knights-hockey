@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Player } from '../../../shared/types';
 import { useData } from '../DataContext';
-import { CaptainBadge, Headshot, posLabel, weightNum } from '../components/playerBits';
+import { CaptainBadge, Headshot, MantoothStar, posLabel, weightNum } from '../components/playerBits';
 import { sitePhoto } from '../photos';
 
 /** Large photo at the top of a roster card; players without one get a same-size placeholder so cards line up. */
@@ -20,7 +20,7 @@ export function RosterTable({ ps, alumni }: { ps: Player[]; alumni?: boolean }) 
       <thead><tr><th className="l player-col">Player</th><th>#</th><th>Pos</th><th>Sh</th><th>Ht</th><th>Wt</th><th className="l">Hometown</th>{alumni && <th>Retired</th>}</tr></thead>
       <tbody>{ps.map((p) => (
         <tr key={p.id} onClick={() => nav(`/player/${p.id}`)}>
-          <td className="l player-col"><Link to={`/player/${p.id}`} className="roster-name"><Headshot p={p} /><span>{p.name}</span><CaptainBadge p={p} /></Link></td>
+          <td className="l player-col"><Link to={`/player/${p.id}`} className="roster-name"><Headshot p={p} /><span>{p.name}</span><CaptainBadge p={p} /><MantoothStar p={p} /></Link></td>
           <td className="num-col">{p.number || '–'}</td><td>{posLabel(p)}</td><td>{p.shoots ?? '–'}</td><td className="nowrap">{p.height ?? '–'}</td><td>{weightNum(p.weight) || '–'}</td><td className="l">{p.hometown ?? '–'}</td>{alumni && <td>{p.retiredYear ?? '–'}</td>}
         </tr>
       ))}</tbody>
@@ -52,7 +52,7 @@ export default function Roster() {
           <section key={pos}><h3 className="sect">{label}</h3>
             {view === 'list' ? <RosterTable ps={ps} /> : (
               <div className="cards">{ps.map((p) => (
-                <Link key={p.id} to={`/player/${p.id}`} className="card player"><Photo p={p} /><span className="num">{p.number}</span><b>{p.name} <CaptainBadge p={p} /></b><small>{posLabel(p)}{p.shoots ? ` · Shoots ${p.shoots}` : ''}{p.height ? ` · ${p.height}` : ''}</small></Link>
+                <Link key={p.id} to={`/player/${p.id}`} className="card player"><Photo p={p} /><span className="num">{p.number}</span><b>{p.name} <CaptainBadge p={p} /><MantoothStar p={p} /></b><small>{posLabel(p)}{p.shoots ? ` · Shoots ${p.shoots}` : ''}{p.height ? ` · ${p.height}` : ''}</small></Link>
               ))}</div>
             )}
           </section>

@@ -5,13 +5,14 @@ import { useData } from '../DataContext';
 import { useAuth } from '../auth';
 import { saveTags, taggedPhotos } from '../api';
 import { Lightbox } from '../components/Lightbox';
-import { CaptainBadge, POS_NAME, posLabel } from '../components/playerBits';
+import { CaptainBadge, POS_NAME, posLabel, useMantooth } from '../components/playerBits';
 import { fmtDate, gameLog, pct, playerStats, ranked, resultOf, seasonBySeason } from '../stats';
 
 export default function PlayerPage() {
   const { id } = useParams();
   const { data } = useData();
   const p = data!.players.find((x) => x.id === id);
+  const mantooth = useMantooth(id ?? '');
   if (!p) return <p>Player not found. <Link to="/roster">Back to roster</Link></p>;
   const isG = p.position === 'G';
   const { skaters, goalies } = playerStats(data!.players, data!.games, data!.seasonStats); // career: box scores + imported seasons
@@ -34,6 +35,7 @@ export default function PlayerPage() {
         {p.photoUrl ? <img className="bio-photo" src={p.photoUrl} alt={p.name} /> : <div className="bio-photo ph"><img src="/logo.png" alt="" onError={(e) => (e.currentTarget.style.display = 'none')} /></div>}
         <div className="bio-main">
           <p className="bio-line"><span className="bio-num">#{p.number}</span><span>{posLabel(p)}</span>{p.captain && <span className="bio-cap"><CaptainBadge p={p} /> {p.captain === 'C' ? 'Captain' : 'Alternate captain'}</span>}</p>
+          {mantooth.length > 0 && <Link to="/honors" className="mantooth-badge" title="St. Dorothy Mantooth Memorial Award">★ Mantooth Award · {mantooth.map((w) => w.year).join(', ')}</Link>}
           {p.hof && <Link to="/hall-of-fame" className="hof-badge">★ Hall of Fame{p.hofYear ? ` · ${p.hofYear}` : ''}</Link>}
           <h1>{p.name}{p.retired && <span className="tag">ALUM{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}</h1>
           {shown.length > 0 && <dl className="bio-info">{shown.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
