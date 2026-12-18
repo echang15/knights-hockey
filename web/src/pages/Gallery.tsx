@@ -4,6 +4,7 @@ import type { AlbumSummary } from '../../../shared/types';
 import { useAuth } from '../auth';
 import { listAlbums, newId, saveAlbum } from '../api';
 import { fmtDate } from '../stats';
+import { sitePhoto } from '../photos';
 
 /** Signed links expire after 15 minutes, so the list refreshes itself well before that. */
 export function useRefreshing<T>(load: () => Promise<T>, deps: unknown[]) {
@@ -34,7 +35,7 @@ function Albums({ isAdmin }: { isAdmin: boolean }) {
   };
   return (
     <>
-      <h1 className="page">Gallery</h1>
+      <h1 className="page has-photo" style={sitePhoto('gallery', '50% 60%')}>Gallery</h1>
       <p className="muted">Team photos — visible to signed-in players and admins only.</p>
       {isAdmin && !creating && <button className="btn" onClick={() => setCreating(true)}>+ New album</button>}
       {creating && (

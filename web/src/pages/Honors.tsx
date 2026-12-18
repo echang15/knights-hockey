@@ -6,6 +6,7 @@ import { HistoryNav } from '../components/HistoryNav';
 import { useAuth } from '../auth';
 import { Crest } from '../components/Crest';
 import { linkify } from '../components/linkify';
+import { sitePhoto } from '../photos';
 
 const anchor = (s: HonorSection) => `h-${s.id}`;
 
@@ -97,7 +98,7 @@ export default function Honors() {
 
   return (
     <>
-      <h1 className="page">Honors &amp; Awards</h1>
+      <h1 className="page has-photo" style={sitePhoto('honors', '50% 30%')}>Honors &amp; Awards</h1>
       <HistoryNav />
       {honors.length === 0 ? (
         <p className="muted">No honors yet.{isAdmin && <> Add them in <Link to="/admin" className="inline">Admin → honors</Link>.</>}</p>

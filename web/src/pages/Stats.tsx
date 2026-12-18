@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { currentSeason, gamesIn, pct, playerStats, ranked, record, seasonsOf } from '../stats';
 import { Avatar } from '../components/Avatar';
 import { LeaderCard } from '../components/LeaderCard';
+import { sitePhoto } from '../photos';
 
 function useSort<T>(rows: T[], init: keyof T & string) {
   const [key, setKey] = useState<string>(init);
@@ -37,7 +38,7 @@ export default function Stats() {
   const imported = sGames.every((g) => g.status !== 'final') && sLegacy.length > 0;
   return (
     <>
-      <h1 className="page">Stats</h1>
+      <h1 className="page has-photo" style={sitePhoto('stats', '55% 55%')}>Stats</h1>
       {seasons.length > 1 && (
         <label className="season-pick">Season <select value={season} onChange={(e) => setSeason(e.target.value)}>
           {seasons.map((s) => <option key={s} value={s}>{s}{s === current ? ' (current)' : ''}</option>)}

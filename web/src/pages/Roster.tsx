@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { Player } from '../../../shared/types';
 import { useData } from '../DataContext';
 import { CaptainBadge, Headshot, posLabel, weightNum } from '../components/playerBits';
+import { sitePhoto } from '../photos';
 
 /** Large photo at the top of a roster card; players without one get a same-size placeholder so cards line up. */
 function Photo({ p }: { p: Player }) {
@@ -38,7 +39,7 @@ export default function Roster() {
   const caps = active.filter((p) => p.captain).sort((a, b) => (a.captain === 'C' ? -1 : b.captain === 'C' ? 1 : a.number - b.number));
   return (
     <>
-      <h1 className="page">Roster</h1>
+      <h1 className="page has-photo" style={sitePhoto('roster', '60% 45%')}>Roster</h1>
       {active.length === 0 ? <p className="muted">No players yet — add them in Admin.</p> : (
         <div className="roster-bar">
           <span className="muted"><b>{active.length}</b> players{caps.length > 0 && <> · {caps.map((p, i) => <span key={p.id}>{i ? ', ' : ''}<Link to={`/player/${p.id}`} className="inline">{p.name}</Link> ({p.captain})</span>)}</>}</span>

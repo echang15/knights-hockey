@@ -6,6 +6,7 @@ import { useData } from '../DataContext';
 import { useAuth } from '../auth';
 import { HistoryNav } from '../components/HistoryNav';
 import { linkify } from '../components/linkify';
+import { sitePhoto } from '../photos';
 
 const anchor = (s: HistorySeason) => `s-${s.id}`;
 
@@ -61,7 +62,7 @@ export default function About() {
   const totals = history.reduce((t, s) => { const r = recordOf(s.games); return { w: t.w + r.w, l: t.l + r.l }; }, { w: 0, l: 0 });
   return (
     <>
-      <h1 className="page">About the Knights</h1>
+      <h1 className="page has-photo" style={sitePhoto('about', '50% 45%')}>About the Knights</h1>
       <HistoryNav />
       {history.length === 0 ? (
         <p className="muted">Nothing here yet.{isAdmin && <> Add championship seasons in <Link to="/admin" className="inline">Admin → about</Link>.</>}</p>

@@ -53,6 +53,9 @@ code{background:#e6ebe8;padding:1px 5px;border-radius:3px;font-size:.9em}
 /* ---------- page titles & section heads ---------- */
 .page{--band:var(--brand-dk);position:relative;color:#fff;font-size:clamp(40px,6vw,64px);font-weight:900;line-height:1;margin:-28px 0 28px;padding:36px 0 30px;background:var(--brand-dk)}
 .page::after{content:"";position:absolute;left:0;bottom:0;width:90px;height:5px;background:var(--gold)}
+/* team photo on the right of a page band, fading into the green (sources are 600px: shown near native size, never full-bleed) */
+.page.has-photo{min-height:140px;display:flex;align-items:flex-end}
+.page.has-photo::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;right:calc(50% - 50vw);width:min(58vw,700px);background:linear-gradient(90deg,var(--brand-dk) 0%,rgba(6,51,29,.7) 30%,rgba(6,51,29,.15) 75%,rgba(6,51,29,.05)),var(--photo) var(--photo-pos,center)/cover no-repeat;pointer-events:none}
 .sect{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;color:var(--ink);margin:36px 0 14px}
 .sect::after{content:"";flex:1;height:2px;background:var(--line-2)}
 .sect small{font-size:14px;color:var(--muted);letter-spacing:.04em}
@@ -69,6 +72,8 @@ a.card{transition:transform .15s,box-shadow .15s}a.card:hover{transform:translat
 /* ---------- home hero ---------- */
 .hero{--band:var(--brand-dk);position:relative;margin:-28px 0 8px;padding:44px 0 48px;color:#fff;background:var(--brand-dk)}
 .hero::before{content:"";position:absolute;inset:0 -100vmax;background:radial-gradient(900px 380px at 15% 0,#16804a88,transparent 70%),var(--stripes);pointer-events:none}
+/* home hero photo: behind the record, fading right into the band */
+.hero.has-photo::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:min(66vw,920px);background:linear-gradient(90deg,rgba(6,51,29,.55),rgba(6,51,29,.62) 45%,var(--brand-dk) 100%),linear-gradient(0deg,rgba(6,51,29,.7),transparent 40%),var(--photo) var(--photo-pos,center)/cover no-repeat;pointer-events:none}
 .hero-in{position:relative;display:grid;grid-template-columns:1fr 1.15fr;gap:32px;align-items:center}
 .hero h1{font-size:clamp(76px,13vw,150px);font-weight:900;line-height:.9;letter-spacing:0;margin:6px 0 18px;text-shadow:0 4px 30px rgba(0,0,0,.35)}
 .hero-stats{display:flex;gap:0;flex-wrap:wrap}
@@ -456,3 +461,16 @@ html{scroll-padding-top:110px}
 .roster-table tbody tr:hover td.player-col{background:#f3f8f5}
 .roster-bar .sect.grow{flex:1;margin:0}
 .roster-bar.spaced{margin:36px 0 14px}
+
+/* ---------- home photo strip ---------- */
+.photo-strip{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:44px 0 0;border-top:5px solid var(--gold);background:var(--brand-xdk)}
+.photo-strip img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;opacity:.88;transition:opacity .2s,transform .3s}
+.photo-strip:hover img{opacity:.6}.photo-strip img:hover{opacity:1;transform:scale(1.03)}
+.strip-cta{position:absolute;right:0;bottom:0;padding:8px 16px;background:var(--gold);color:var(--brand-xdk);font:800 16px var(--cond);letter-spacing:.1em;text-transform:uppercase}
+@media (max-width:720px){
+  .page.has-photo::before{width:78vw;background:linear-gradient(90deg,var(--brand-dk) 0%,rgba(6,51,29,.78) 45%,rgba(6,51,29,.35)),var(--photo) var(--photo-pos,center)/cover no-repeat}
+  .hero.has-photo::after{width:100vw}
+  .photo-strip{grid-template-columns:repeat(3,1fr)}
+}
+/* Hall of Fame band is black and gold: same photo slot, gold-toned, no star transform */
+.hof-page.has-photo::before{transform:none;font-size:0;background:linear-gradient(90deg,#120d02 0%,rgba(18,13,2,.72) 30%,rgba(18,13,2,.2) 75%,rgba(18,13,2,.05)),var(--photo) var(--photo-pos,center)/cover no-repeat;filter:sepia(.75) saturate(1.3) hue-rotate(-8deg)}

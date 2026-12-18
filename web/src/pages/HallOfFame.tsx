@@ -4,6 +4,7 @@ import { HistoryNav } from '../components/HistoryNav';
 import { useAuth } from '../auth';
 import { LegacyCard } from '../components/PlayerCard';
 import { byClass } from '../stats';
+import { sitePhoto } from '../photos';
 
 /** Players an admin has inducted (Admin → players → Hall of Fame), grouped by induction class. */
 export default function HallOfFame() {
@@ -12,7 +13,7 @@ export default function HallOfFame() {
   const inductees = data!.players.filter((p) => p.hof);
   return (
     <>
-      <h1 className="page hof-page">Hall of Fame</h1>
+      <h1 className="page hof-page has-photo" style={sitePhoto('hall-of-fame', '45% 48%')}>Hall of Fame</h1>
       <HistoryNav />
       {inductees.length === 0 ? (
         <div className="card hof-empty">

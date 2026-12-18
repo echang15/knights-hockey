@@ -2,6 +2,7 @@ import type { Game } from '../../../shared/types';
 import { useData } from '../DataContext';
 import { GameRow } from '../components/GameRow';
 import { fmtDate } from '../stats';
+import { sitePhoto } from '../photos';
 
 export default function Schedule() {
   const { data } = useData();
@@ -12,7 +13,7 @@ export default function Schedule() {
   }
   return (
     <>
-      <h1 className="page">Schedule &amp; Results</h1>
+      <h1 className="page has-photo" style={sitePhoto('schedule', '50% 62%')}>Schedule &amp; Results</h1>
       {byMonth.size === 0 && <p className="muted">No games yet.</p>}
       {[...byMonth].map(([m, gs]) => (
         <section key={m}><h3 className="sect">{m}</h3><div className="card flush">{gs.map((g) => <GameRow key={g.id} g={g} />)}</div></section>

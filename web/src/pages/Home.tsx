@@ -7,6 +7,7 @@ import { LeaderCard } from '../components/LeaderCard';
 import { TEAM } from '../config';
 import { Crest } from '../components/Crest';
 import { OppBadge } from '../components/OppBadge';
+import { sitePhoto, STRIP } from '../photos';
 
 export default function Home() {
   const { data } = useData();
@@ -21,7 +22,7 @@ export default function Home() {
   const pts = ranked(skaters.filter((s) => s.pts > 0), (s) => s.pts, (a, b) => b.g - a.g);
   return (
     <>
-      <section className="hero">
+      <section className="hero has-photo" style={sitePhoto('home', '55% 25%')}>
         <div className="hero-in">
           <div className="hero-rec">
             <p className="eyebrow">{seasonLabel} season</p>
@@ -83,6 +84,11 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <Link to="/gallery" className="photo-strip" aria-label="Photo gallery">
+        {STRIP.map((src) => <img key={src} src={src} alt="" loading="lazy" />)}
+        <span className="strip-cta">Gallery →</span>
+      </Link>
     </>
   );
 }
