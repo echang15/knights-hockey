@@ -6,13 +6,11 @@ import { deleteAlbum, deleteMedia, getAlbum, saveAlbum, saveCaption, saveTags, u
 import { useData } from '../DataContext';
 import { toJpeg } from '../image';
 import { Lightbox } from '../components/Lightbox';
-import { SignIn } from '../components/SignIn';
 import { useRefreshing } from './Gallery';
 import { fmtDate } from '../stats';
 
 export default function AlbumPage() {
-  const { isMember, isAdmin } = useAuth();
-  if (!isMember) return <SignIn note="The photo gallery is for team members only." />;
+  const { isAdmin } = useAuth();
   return <Album isAdmin={isAdmin} />;
 }
 

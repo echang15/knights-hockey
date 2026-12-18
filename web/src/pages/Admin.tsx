@@ -17,7 +17,7 @@ export default function Admin() {
   const auth = useAuth();
   const [tab, setTab] = useState<Tab>('games');
   if (!auth.isMember) return <SignIn title="Admin sign-in" />;
-  if (!auth.isAdmin) return <><h1 className="page">Admin</h1><p>Your account is a player account, which can view the gallery but not edit the site. Ask an admin if you need more access.</p><button className="btn ghost" onClick={signOut}>Sign out</button></>;
+  if (!auth.isAdmin) return <><h1 className="page">Admin</h1><p>Your account is a player account, which can check players in for games but not edit the site. Ask an admin if you need more access.</p><button className="btn ghost" onClick={signOut}>Sign out</button></>;
   return (
     <>
       <h1 className="page">Admin</h1>
@@ -57,7 +57,7 @@ function Members() {
     <>
       <form onSubmit={invite} className="card form"><div className="row">
         <label>Email<input name="email" type="email" required /></label>
-        <label>Role<select value={role} onChange={(e) => setRole(e.target.value as Member['role'])}><option value="player">Player / family — gallery + checks in their own player</option><option value="admin">Admin — edits everything, can mark any player</option></select></label>
+        <label>Role<select value={role} onChange={(e) => setRole(e.target.value as Member['role'])}><option value="player">Player / family — checks in their own player</option><option value="admin">Admin — edits everything, can mark any player</option></select></label>
         <label>{role === 'player' ? 'Linked player (required)' : 'Linked player (optional)'}
           <select name="playerId" required={role === 'player'} defaultValue=""><option value="">{role === 'player' ? 'Select a player…' : '— none —'}</option>{roster.map((p) => <option key={p.id} value={p.id}>#{p.number} {p.name}</option>)}</select></label>
       </div><div><button className="btn">Send invitation</button> <span className="muted">{msg}</span></div></form>

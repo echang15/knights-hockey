@@ -63,7 +63,7 @@ The Roster page links to both.
 - `/roster` lists the active roster league-style: Forwards, Defensemen and Goalies tables with headshot, number, position, shoots, height, weight and hometown, plus C/A captain badges. A **List / Cards** switch shows the photo cards instead. Click any row for the player's page.
 - **Load the current roster:** Admin → players → **Load roster** brings in the Winter 2026/2027 roster (`shared/roster.ts`) with photos from `web/public/roster/`. Players already on the site are matched by name and updated (bios, stats, uploaded photos and Hall of Fame are kept). Tick the box to move every other active player to Alumni. The box disappears once the roster is loaded.
 - Player pages show the photo, number, position, captaincy, height, weight, hometown, stats and **Photos**: every gallery photo the player is tagged in.
-- **Tagging:** open a photo in a gallery album and click **Tag players** (admins). Tagged names show under the photo and link to the player. Gallery photos are members-only, so guests see a sign-in note instead.
+- **Tagging:** open a photo in a gallery album and click **Tag players** (admins). Tagged names show under the photo and link to the player. Anyone can see them, like the rest of the gallery.
 - Players can have a second position ("Also plays", shown as D/F) and a captain mark (C or A), both in the player form.
 
 ## About the Knights (championship seasons)
@@ -106,8 +106,8 @@ Outputs the site URL and `UserPoolId`. There are three access levels, decided by
 
 | Who | How | Can do |
 |---|---|---|
-| **Guest** | not signed in | public site: schedule, scores, stats, roster, blog, game check-in |
-| **Player** | Cognito group `players` | everything a guest can, plus the **members-only gallery** |
+| **Guest** | not signed in | public site: schedule, scores, stats, roster, history, blog, photo gallery |
+| **Player** | Cognito group `players` | everything a guest can, plus **game check-in** |
 | **Admin** | Cognito group `admins` | everything, plus edit the site, manage albums/photos, and invite members |
 
 Create the **first admin** by hand (there is no sign-up form by design):
@@ -123,14 +123,14 @@ Cognito emails you a temporary password; sign in at `/login` and you'll be asked
 
 After that, invite everyone else from **Admin → members** (pick *Player* for players and families). They get an email with a temporary password. Remove someone there and they lose access immediately.
 
-## Gallery (members only)
+## Gallery (public)
 
-Signed-in players and admins see a **Gallery** link; guests don't, and the API refuses them too. Admins create albums and add photos (multi-select) right on the gallery pages; ★ sets an album's cover, and photos can be captioned or deleted.
+Everyone sees the **Gallery** link and can browse albums: only upload what you're happy for anyone to see. Admins create albums and add photos (multi-select) right on the gallery pages; ★ sets an album's cover, and photos can be captioned or deleted.
 
 - Photos are shrunk in the browser (1600 px full size + 400 px thumbnail JPEGs) before upload.
-- They live in a **private** S3 bucket with no public access and no CloudFront route. The API hands signed-in members **15-minute signed links**; the page refreshes them automatically. A link a member copies stops working shortly after.
-- Role checks happen inside the API (it reads the verified Cognito group), not just in the UI or API Gateway routing.
-- Caveat: members can still save or screenshot photos they can see, so share only what you are comfortable with team members having. Get parent/guardian consent for photos of minors.
+- They live in a **private** S3 bucket with no public access and no CloudFront route. The API hands viewers **15-minute signed links**; the page refreshes them automatically. A copied link stops working shortly after.
+- Only admins can create albums, upload, caption, tag or delete; that is checked inside the API (it reads the verified Cognito group), not just in the UI.
+- Get parent/guardian consent for photos of minors.
 - Forgot password: remove the member and re-invite them (a self-serve reset isn't built yet).
 
 ## Customising

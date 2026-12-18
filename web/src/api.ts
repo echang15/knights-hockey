@@ -40,7 +40,7 @@ export async function uploadPhoto(playerId: string, base64Jpeg: string): Promise
 }
 export const newId = (prefix = '') => prefix + Math.random().toString(36).slice(2, 10);
 
-// --- members-only gallery (the API rejects guests; these never work signed out)
+// --- gallery (anyone can view; writes are admin-only)
 export const listAlbums = (): Promise<AlbumSummary[]> => req('/gallery/albums');
 export const getAlbum = (id: string): Promise<AlbumDetail> => req(`/gallery/albums/${id}`);
 export const saveAlbum = (a: Album): Promise<Album> => req(`/gallery/albums/${a.id}`, { method: 'PUT', body: JSON.stringify(a) });

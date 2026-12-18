@@ -153,7 +153,7 @@ const deny = (ctx: Ctx, need: 'member' | 'admin'): Res | null => {
     : { status: 403, body: { error: 'admins only' } };
 };
 
-// ---------------------------------------------------------------- gallery (members read, admins write)
+// ---------------------------------------------------------------- gallery (anyone reads, admins write)
 const MAX_FULL = 1_500_000, MAX_THUMB = 250_000, MAX_ALBUMS = 100, MAX_PER_ALBUM = 300, MAX_TAGS = 40;
 const keysOf = (m: { albumId: string; id: string }) => ({ full: `${m.albumId}-${m.id}.jpg`, thumb: `${m.albumId}-${m.id}-t.jpg` });
 const jpeg = (b64: unknown, max: number) => {
@@ -170,8 +170,6 @@ async function view(m: Media, g: GalleryStore): Promise<MediaView> {
 
 async function gallery(method: string, parts: string[], body: any, ctx: Ctx): Promise<Res> {
   const { store, gallery: g } = ctx;
-  const read = deny(ctx, 'member');
-  if (read) return read; // guests never get past here, whatever the API Gateway config says
   const [, , , kind, id, sub] = parts;
   const albums = async () => (await store.list('albums')) as unknown as Album[];
   const media = async () => (await store.list('media')) as unknown as Media[];

@@ -69,20 +69,16 @@ export default function PlayerPage() {
   );
 }
 
-/** Gallery photos this player is tagged in. The gallery is members-only, so guests get a sign-in nudge. */
+/** Gallery photos this player is tagged in. */
 function Photos({ p, players }: { p: Player; players: Player[] }) {
-  const { isMember, isAdmin } = useAuth();
+  const { isAdmin } = useAuth();
   const [photos, setPhotos] = useState<TaggedPhoto[] | null>(null);
   const [err, setErr] = useState('');
   const [open, setOpen] = useState<number | null>(null);
   const [all, setAll] = useState(false);
   const load = () => taggedPhotos(p.id).then(setPhotos, (e) => setErr((e as Error).message));
-  useEffect(() => { setPhotos(null); setAll(false); if (isMember) load(); }, [p.id, isMember]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setPhotos(null); setAll(false); load(); }, [p.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const first = p.name.split(' ')[0];
-  if (!isMember) return (
-    <section><h3 className="sect">Photos</h3>
-      <p className="card pad muted">Photos of {first} from the team gallery are for members. <Link to="/gallery" className="inline">Sign in</Link> to see them.</p></section>
-  );
   if (err) return <section><h3 className="sect">Photos</h3><p className="error">{err}</p></section>;
   if (!photos) return <section><h3 className="sect">Photos</h3><p className="muted">Loading…</p></section>;
   if (!photos.length) return (

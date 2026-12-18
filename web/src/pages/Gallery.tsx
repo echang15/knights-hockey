@@ -3,10 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { AlbumSummary } from '../../../shared/types';
 import { useAuth } from '../auth';
 import { listAlbums, newId, saveAlbum } from '../api';
-import { SignIn } from '../components/SignIn';
 import { fmtDate } from '../stats';
 
-/** Members-only. Signed links expire after 15 minutes, so the list refreshes itself well before that. */
+/** Signed links expire after 15 minutes, so the list refreshes itself well before that. */
 export function useRefreshing<T>(load: () => Promise<T>, deps: unknown[]) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState('');
@@ -18,8 +17,7 @@ export function useRefreshing<T>(load: () => Promise<T>, deps: unknown[]) {
 }
 
 export default function Gallery() {
-  const { isMember, isAdmin } = useAuth();
-  if (!isMember) return <SignIn note="The photo gallery is for team members only. Sign in with the account your coach set up for you." />;
+  const { isAdmin } = useAuth();
   return <Albums isAdmin={isAdmin} />;
 }
 

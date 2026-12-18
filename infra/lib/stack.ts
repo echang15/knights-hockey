@@ -41,16 +41,16 @@ export class KnightsStack extends Stack {
         emailBody: 'Hi! You have been invited to the team site. Sign in with your email address ({username}) and this temporary password: {####}. You will be asked to choose a new password.',
       },
     });
-    // Role = group. Admins manage everything; players can view the members-only gallery. No group = guest.
+    // Role = group. Admins manage everything; players can check players in/out for games. No group = guest.
     new CfnUserPoolGroup(this, 'AdminsGroup', { userPoolId: pool.userPoolId, groupName: 'admins', description: 'Site administrators' });
-    new CfnUserPoolGroup(this, 'PlayersGroup', { userPoolId: pool.userPoolId, groupName: 'players', description: 'Players and families: can view the gallery' });
+    new CfnUserPoolGroup(this, 'PlayersGroup', { userPoolId: pool.userPoolId, groupName: 'players', description: 'Players and families: game check-in' });
     const client = new UserPoolClient(this, 'WebClient', { userPool: pool, generateSecret: false, authFlows: { userSrp: true } });
 
     // Player photos: separate from the site bucket so site deploys never prune them.
     const photoBucket = new Bucket(this, 'Photos', { blockPublicAccess: BlockPublicAccess.BLOCK_ALL, removalPolicy: RemovalPolicy.RETAIN });
 
-    // Members-only gallery images: fully private (no CloudFront, no public access). Only signed, 15-minute links
-    // minted by the API for signed-in members can read them.
+    // Gallery images: the bucket itself stays private (no public access, no CloudFront). Anyone viewing the
+    // public gallery gets signed, 15-minute links minted by the API, so a copied link stops working soon after.
     const galleryBucket = new Bucket(this, 'Gallery', {
       blockPublicAccess: BlockPublicAccess.BLOCK_ALL, encryption: BucketEncryption.S3_MANAGED, enforceSSL: true, removalPolicy: RemovalPolicy.RETAIN,
     });
@@ -79,13 +79,15 @@ export class KnightsStack extends Stack {
     const jwt = new HttpJwtAuthorizer('Jwt', `https://cognito-idp.${this.region}.amazonaws.com/${pool.userPoolId}`, { jwtAudience: [client.userPoolClientId] });
     // Public reads: an explicit list, so a new private route can never be exposed by a catch-all GET.
     for (const c of ['players', 'games', 'posts', 'seasonstats', 'honors', 'history']) api.addRoutes({ path: `/api/${c}`, methods: [HttpMethod.GET], integration });
+    // The gallery is public to view; adding, tagging and deleting photos needs a token (admins, checked in the Lambda).
+    api.addRoutes({ path: '/api/gallery/{proxy+}', methods: [HttpMethod.GET], integration });
     // Player availability (check-in) is internal: reading and writing both need a token; the Lambda checks the group.
     api.addRoutes({ path: '/api/games/{id}/checkin', methods: [HttpMethod.POST], integration, authorizer: jwt });
     api.addRoutes({ path: '/api/checkins', methods: [HttpMethod.GET], integration, authorizer: jwt });
     api.addRoutes({ path: '/api/me', methods: [HttpMethod.GET], integration, authorizer: jwt });
-    // Members-only and admin-only areas: a valid token is required here, and the Lambda then enforces the group.
+    // Admin-only areas: a valid token is required here, and the Lambda then enforces the group.
     const all = [HttpMethod.GET, HttpMethod.PUT, HttpMethod.POST, HttpMethod.DELETE];
-    api.addRoutes({ path: '/api/gallery/{proxy+}', methods: all, integration, authorizer: jwt });
+    api.addRoutes({ path: '/api/gallery/{proxy+}', methods: [HttpMethod.PUT, HttpMethod.POST, HttpMethod.DELETE], integration, authorizer: jwt });
     api.addRoutes({ path: '/api/members', methods: all, integration, authorizer: jwt });
     api.addRoutes({ path: '/api/members/{proxy+}', methods: all, integration, authorizer: jwt });
     api.addRoutes({ path: '/api/{proxy+}', methods: [HttpMethod.PUT, HttpMethod.POST, HttpMethod.DELETE], integration, authorizer: jwt });

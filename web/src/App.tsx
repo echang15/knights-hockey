@@ -35,7 +35,7 @@ export default function App() {
         <div className="nav-in">
           <Link to="/" className="brand"><Crest size={58} /><span><b>{TEAM.name}</b><small>{TEAM.full}</small></span></Link>
           <nav>
-            {[['/', 'Home'], ['/schedule', 'Schedule'], ['/roster', 'Roster'], ['/stats', 'Stats'], ['/about', 'History'], ['/blog', 'News'], ...(auth.isMember ? [['/gallery', 'Gallery']] : [])].map(([to, l]) => (
+            {[['/', 'Home'], ['/schedule', 'Schedule'], ['/roster', 'Roster'], ['/stats', 'Stats'], ['/about', 'History'], ['/blog', 'News'], ['/gallery', 'Gallery']].map(([to, l]) => (
               <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive || (to === '/about' && inHistory) ? 'active' : '')}>{l}</NavLink>
             ))}
           </nav>
@@ -70,7 +70,7 @@ export default function App() {
       <footer>
         <div className="foot-in">
           <div className="foot-brand"><Crest size={64} /><span><b>{TEAM.name}</b><small>{TEAM.full}</small></span></div>
-          <nav className="foot-nav">{[['/schedule', 'Schedule'], ['/roster', 'Roster'], ['/stats', 'Stats'], ['/about', 'About'], ['/honors', 'Honors'], ['/hall-of-fame', 'Hall of Fame'], ['/alumni', 'Alumni'], ['/blog', 'News']].map(([to, l]) => <Link key={to} to={to}>{l}</Link>)}</nav>
+          <nav className="foot-nav">{[['/schedule', 'Schedule'], ['/roster', 'Roster'], ['/stats', 'Stats'], ['/about', 'About'], ['/honors', 'Honors'], ['/hall-of-fame', 'Hall of Fame'], ['/alumni', 'Alumni'], ['/blog', 'News'], ['/gallery', 'Gallery']].map(([to, l]) => <Link key={to} to={to}>{l}</Link>)}</nav>
           <span className="foot-links">
             {isLocalDev() && <label className="devrole">DEV role <select value={auth.role} onChange={(e) => setDevRole(e.target.value as 'guest' | 'player' | 'admin')}><option>guest</option><option>player</option><option>admin</option></select></label>}
             {auth.isMember ? <><span>{auth.email}</span> <button className="linklike" onClick={signOut}>Sign out</button></> : <Link to="/login">Member sign-in</Link>}
@@ -84,5 +84,5 @@ export default function App() {
 }
 
 function MemberHome() {
-  return <p>You're signed in. <Link to="/gallery">Open the gallery →</Link></p>;
+  return <p>You're signed in. <Link to="/schedule">Check in for upcoming games →</Link></p>;
 }
