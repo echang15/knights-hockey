@@ -229,3 +229,23 @@ export function keepLinks(old: HonorSection['entries'], next: HonorSection['entr
     return was ? { ...e, playerId: was.playerId } : e;
   });
 }
+
+type Entry = HonorSection['entries'][number];
+
+/**
+ * The Mantooth section with a new winner's line added, newest year first (a new line goes first within its year).
+ * With no Mantooth section yet, a new featured section at the top of the Honors page.
+ */
+export function awardMantooth(honors: HonorSection[], entry: Entry): HonorSection {
+  const found = honors.find(isMantooth);
+  const s: HonorSection = found ?? {
+    id: honorId(MANTOOTH_TITLE, new Set(honors.map((h) => h.id))), title: MANTOOTH_TITLE, style: 'featured',
+    order: honors.length ? Math.min(...honors.map((h) => h.order)) - 1 : 0, entries: [],
+  };
+  const entries = [entry, ...s.entries].map((e, i) => ({ e, i }))
+    .sort((a, b) => b.e.year.localeCompare(a.e.year) || a.i - b.i).map(({ e }) => e);
+  return { ...s, entries };
+}
+
+/** The section without exactly this line. */
+export const removeMantooth = (s: HonorSection, entry: Entry): HonorSection => ({ ...s, entries: s.entries.filter((e) => e !== entry) });

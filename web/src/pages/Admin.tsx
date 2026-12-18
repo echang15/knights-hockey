@@ -11,6 +11,7 @@ import { INACTIVE_ROSTER } from '../../../shared/alumni';
 import ImportHistory from './ImportHistory';
 import HonorsAdmin from './HonorsAdmin';
 import HistoryAdmin from './HistoryAdmin';
+import { awardMantooth, isMantooth, mantoothWins, removeMantooth } from '../../../shared/honors';
 
 type Tab = 'games' | 'players' | 'posts' | 'members' | 'history' | 'honors' | 'about';
 
@@ -264,6 +265,7 @@ function Players() {
           <label>Induction year<input name="hofYear" placeholder="2025" defaultValue={editing.hofYear} /></label>
           <label style={{ flex: '3 1 300px' }}>Citation (one or two sentences)<input name="hofCitation" maxLength={300} placeholder="Program's all-time leading scorer and two-time captain." defaultValue={editing.hofCitation} /></label>
         </div>
+        <MantoothFields player={editing} />
         <PhotoField player={editing} />
         <label>Bio (blank line = new paragraph)<textarea name="bio" rows={5} defaultValue={editing.bio} /></label>
         <div><button className="btn">Save</button> <button type="button" className="btn ghost" onClick={() => setEditing(null)}>Cancel</button></div></form>
@@ -272,6 +274,43 @@ function Players() {
         <div key={p.id} className="admin-row"><span>#{p.number} {p.name} ({p.position}{p.altPosition ? `/${p.altPosition}` : ''}){p.captain && <span className="tag">{p.captain}</span>}{p.retired && <span className="tag">RETIRED{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}{p.hof && <span className="tag">★ HOF{p.hofYear ? ` ${p.hofYear}` : ''}</span>}</span>
           <span><button className="btn ghost" onClick={() => setEditing(p)}>Edit</button> <button className="btn danger" onClick={() => confirm('Delete player?') && s.run(() => remove('players', p.id))}>Delete</button></span></div>))}</div>
     </>
+  );
+}
+
+/**
+ * St. Dorothy Mantooth Memorial Award for one player. Writes straight to the Honors list (the one record of
+ * winners), so it saves on its own button, separately from the player form. Inputs have no name: not part of the form.
+ */
+function MantoothFields({ player }: { player: Player }) {
+  const { data } = useData();
+  const s = useSaver();
+  const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [shown, setShown] = useState(player.name);
+  const [season, setSeason] = useState('');
+  const saved = data!.players.some((p) => p.id === player.id);
+  const wins = mantoothWins(player.id, data!.honors, data!.players);
+  const section = data!.honors.find(isMantooth);
+  const award = () => {
+    const text = [shown.trim() || player.name, season.trim()].filter(Boolean).join(' - ');
+    s.run(() => save('honors', awardMantooth(data!.honors, { year: year.trim(), text, playerId: player.id })));
+  };
+  const drop = (e: (typeof wins)[number]) => {
+    const hit = section?.entries.find((x) => x === e) ?? section?.entries.find((x) => x.year === e.year && x.text === e.text);
+    if (section && hit && confirm(`Remove the ${e.year} Mantooth Award from ${player.name}?`)) s.run(() => save('honors', removeMantooth(section, hit)));
+  };
+  return (
+    <fieldset className="mantooth-fields">
+      <legend>★ St. Dorothy Mantooth Memorial Award</legend>
+      {wins.length ? <ul>{wins.map((w) => <li key={w.year + w.text}><b>{w.year}</b> {w.text} <button type="button" className="linklike" onClick={() => drop(w)} aria-label={`Remove ${w.year}`}>✕ remove</button></li>)}</ul> : <p className="muted">Not yet awarded.</p>}
+      {saved ? (
+        <div className="row">
+          <label style={{ flex: '0 1 90px' }}>Year<input value={year} onChange={(e) => setYear(e.target.value)} inputMode="numeric" /></label>
+          <label>Name as shown<input value={shown} onChange={(e) => setShown(e.target.value)} placeholder={'Eric "Chopsticks" Chang'} /></label>
+          <label style={{ flex: '2 1 240px' }}>Season<input value={season} onChange={(e) => setSeason(e.target.value)} placeholder={"Spring 2025 - Fall '25 / Winter '26"} /></label>
+          <span style={{ alignSelf: 'end' }}><button type="button" className="btn" disabled={s.busy || !/^\d{4}$/.test(year.trim())} onClick={award}>Award</button> <span className="muted">{s.msg}</span></span>
+        </div>
+      ) : <p className="muted">Save the new player first, then award it here.</p>}
+    </fieldset>
   );
 }
 

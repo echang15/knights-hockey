@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { HonorSection } from '../../../shared/types';
-import { OLD_SITE_HONORS, honorId, parseEntries, parseHonors } from '../../../shared/honors';
+import { OLD_SITE_HONORS, honorId, keepLinks, parseEntries, parseHonors } from '../../../shared/honors';
 import { useData } from '../DataContext';
 import { remove, save } from '../api';
 
@@ -44,7 +44,7 @@ export default function HonorsAdmin() {
     const f = new FormData(e.currentTarget);
     const s: HonorSection = {
       id: editing!.id, order: editing!.order, title: String(f.get('title')).trim(), style: String(f.get('style')) as HonorSection['style'],
-      note: String(f.get('note')).trim() || undefined, entries: parseEntries(String(f.get('entries'))),
+      note: String(f.get('note')).trim() || undefined, entries: keepLinks(editing!.entries, parseEntries(String(f.get('entries')))),
     };
     run(async () => { await save('honors', s); setEditing(null); });
   };
