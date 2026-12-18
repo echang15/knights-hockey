@@ -38,3 +38,7 @@ export const CURRENT_ROSTER: RosterEntry[] = [
   row(81, 'Harrison, Ryan', 'F', `6'1"`, '225 lbs', 'R', 'Cincinnati, OH', 'A', '81-harrison'),
   row(89, 'Lagundo, Tim', 'F', `5'9"`, '170 lbs', 'L', 'Mayo, MD', '', '89-lagundo'),
 ];
+
+/** Active players, then retired, each group keeping the order it came in (jersey number from the API loader). */
+export const activeFirst = <T extends Pick<Player, 'retired'>>(players: T[]): T[] =>
+  [...players.filter((p) => !p.retired), ...players.filter((p) => p.retired)];

@@ -8,7 +8,7 @@ import { Avatar } from '../components/Avatar';
 import { TaggedPhotoPicker } from '../components/TaggedPhotoPicker';
 import { SignIn } from '../components/SignIn';
 import { fmtDate, rsvpFor } from '../stats';
-import { CURRENT_ROSTER, ROSTER_LABEL, nameKey } from '../../../shared/roster';
+import { CURRENT_ROSTER, ROSTER_LABEL, activeFirst, nameKey } from '../../../shared/roster';
 import { INACTIVE_ROSTER } from '../../../shared/alumni';
 import ImportHistory from './ImportHistory';
 import HonorsAdmin from './HonorsAdmin';
@@ -376,7 +376,7 @@ function Players() {
         <label>Bio (blank line = new paragraph)<textarea name="bio" rows={5} defaultValue={editing.bio} /></label>
         <div><button className="btn">Save</button> <button type="button" className="btn ghost" onClick={() => setEditing(null)}>Cancel</button></div></form>
       )}
-      <div className="card flush">{data!.players.map((p) => (
+      <div className="card flush">{activeFirst(data!.players).map((p) => (
         <div key={p.id} className="admin-row"><span>#{p.number} {p.name} ({p.position}{p.altPosition ? `/${p.altPosition}` : ''}){p.captain && <span className="tag">{p.captain}</span>}{p.retired && <span className="tag">RETIRED{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}{p.hof && <span className="tag">★ HOF{p.hofYear ? ` ${p.hofYear}` : ''}</span>}</span>
           <span><button className="btn ghost" onClick={() => setEditing(p)}>Edit</button> <button className="btn danger" onClick={() => confirm('Delete player?') && s.run(() => remove('players', p.id))}>Delete</button></span></div>))}</div>
     </>
