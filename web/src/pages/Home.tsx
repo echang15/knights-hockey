@@ -21,9 +21,9 @@ export default function Home() {
   const { data } = useData();
   const { isMember } = useAuth();
   const [playing, setPlaying] = useState(false);
-  const { games, players, posts } = data!;
-  const seasonLabel = currentSeason(games);
-  const season = gamesIn(games, seasonLabel); // record and leaders are for this season only
+  const { games, players, posts, seasons } = data!;
+  const seasonLabel = currentSeason(games, seasons);
+  const season = gamesIn(games, seasonLabel, seasons); // record and leaders are for this season only
   const rec = record(season);
   const next = games.find((g) => g.status === 'scheduled');
   const last = finals(games).at(-1);

@@ -17,13 +17,13 @@ const ALL = 'all';
 
 export default function Stats() {
   const { data } = useData();
-  const { games, players, seasonStats } = data!;
-  const current = currentSeason(games);
-  const seasons = [...new Set([current, ...seasonsOf(games, seasonStats)])].sort((a, b) => b.localeCompare(a));
+  const { games, players, seasonStats, seasons: named } = data!;
+  const current = currentSeason(games, named);
+  const seasons = [current, ...seasonsOf(games, seasonStats, named).filter((s) => s !== current)];
   const [season, setSeason] = useState(current);
   const [showRetired, setShowRetired] = useState(false);
   const allTime = season === ALL;
-  const sGames = allTime ? games : gamesIn(games, season);
+  const sGames = allTime ? games : gamesIn(games, season, named);
   const sLegacy = allTime ? seasonStats : seasonStats.filter((l) => l.season === season);
   const rec = record(sGames);
   const hasRetired = players.some((p) => p.retired);

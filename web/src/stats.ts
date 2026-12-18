@@ -1,5 +1,7 @@
 import type { Game, Player, SeasonStat } from '../../shared/types';
 import { SEASON_START_MONTH } from './config';
+import type { Season } from '../../shared/types';
+import { calendarSeason, currentSeasonName, seasonFor, seasonOrder } from '../../shared/seasons';
 
 export const finals = (games: Game[]) => games.filter((g) => g.status === 'final' && g.ourScore != null && g.theirScore != null);
 
@@ -76,11 +78,9 @@ export function gameLog(playerId: string, games: Game[]) {
 }
 
 // ---------------------------------------------------------------- seasons
-/** Hockey season a game date falls in, e.g. 2026-11-14 -> "2026-27" (seasons start in SEASON_START_MONTH). */
-export function seasonOf(iso: string): string {
-  const y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7));
-  const start = m >= SEASON_START_MONTH ? y : y - 1;
-  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
+/** The season a game date falls in: its named season (Admin → seasons), else the calendar label, e.g. "2026-27". */
+export function seasonOf(iso: string, seasons: Season[] = []): string {
+  return seasons.length ? seasonFor(iso, seasons) : calendarSeason(iso, SEASON_START_MONTH);
 }
 
 /** Tidy the ways people write a season: "2019-2020", "2019/20", "2019–20", "19-20" -> "2019-20". Anything else is kept as typed. */
@@ -92,21 +92,23 @@ export function normalizeSeason(raw: string): string {
   return `${a}-${m[2].slice(-2)}`;
 }
 
-/** The season the site is "in": the newest season that has a game on the schedule, else today's. */
-export const currentSeason = (games: Game[]) => (games.length ? seasonOf(games[games.length - 1].date) : seasonOf(new Date().toISOString()));
+/** The season the site is "in": the latest named season that has started; before any, the newest game's calendar season. */
+export const currentSeason = (games: Game[], seasons: Season[] = [], today = new Date().toISOString().slice(0, 10)) =>
+  currentSeasonName(seasons, today, games);
 
 /** Every season with results (from games or imports), newest first. */
-export function seasonsOf(games: Game[], legacy: SeasonStat[]): string[] {
-  const set = new Set([...finals(games).map((g) => seasonOf(g.date)), ...legacy.map((l) => l.season)]);
-  return [...set].sort((a, b) => b.localeCompare(a));
+export function seasonsOf(games: Game[], legacy: SeasonStat[], seasons: Season[] = []): string[] {
+  // finished games' seasons, plus any named season with games on its schedule (a season just started still shows)
+  const set = new Set([...finals(games).map((g) => seasonOf(g.date, seasons)), ...games.filter((g) => seasons.length && seasons.some((s) => s.name === seasonOf(g.date, seasons))).map((g) => seasonOf(g.date, seasons)), ...legacy.map((l) => l.season)]);
+  return seasonOrder([...set], seasons);
 }
 
-export const gamesIn = (games: Game[], season: string) => games.filter((g) => seasonOf(g.date) === season);
+export const gamesIn = (games: Game[], season: string, seasons: Season[] = []) => games.filter((g) => seasonOf(g.date, seasons) === season);
 
 /** One player's per-season totals (box scores and imports combined), oldest first. */
-export function seasonBySeason(player: Player, games: Game[], legacy: SeasonStat[]) {
-  return [...seasonsOf(games, legacy)].reverse().map((season) => {
-    const { skaters, goalies } = playerStats([player], gamesIn(games, season), legacy.filter((l) => l.season === season));
+export function seasonBySeason(player: Player, games: Game[], legacy: SeasonStat[], seasons: Season[] = []) {
+  return [...seasonsOf(games, legacy, seasons)].reverse().map((season) => {
+    const { skaters, goalies } = playerStats([player], gamesIn(games, season, seasons), legacy.filter((l) => l.season === season));
     return { season, skater: skaters[0], goalie: goalies[0] };
   }).filter((r) => (r.skater ?? r.goalie)!.gp > 0);
 }

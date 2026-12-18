@@ -6,11 +6,11 @@ import { buildPlan, TEMPLATE } from '../legacyImport';
 /** Admin → History: import old seasons (and alumni) from a spreadsheet, and remove an imported season. */
 export default function ImportHistory() {
   const { data, reload } = useData();
-  const { players, games, seasonStats } = data!;
+  const { players, games, seasonStats, seasons } = data!;
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
-  const plan = useMemo(() => (text.trim() ? buildPlan(text, players, games, seasonStats, newId) : null), [text, players, games, seasonStats]);
+  const plan = useMemo(() => (text.trim() ? buildPlan(text, players, games, seasonStats, newId, seasons) : null), [text, players, games, seasonStats, seasons]);
 
   const pickFile = async (f?: File) => { if (f) { setText(await f.text()); setMsg(''); } };
   const run = async () => {

@@ -17,7 +17,7 @@ export default function PlayerPage() {
   if (!p) return <p>Player not found. <Link to="/roster">Back to roster</Link></p>;
   const isG = p.position === 'G';
   const { skaters, goalies } = playerStats(data!.players, data!.games, data!.seasonStats); // career: box scores + imported seasons
-  const bySeason = seasonBySeason(p, data!.games, data!.seasonStats);
+  const bySeason = seasonBySeason(p, data!.games, data!.seasonStats, data!.seasons);
   const s = skaters.find((x) => x.player.id === p.id), g = goalies.find((x) => x.player.id === p.id);
   const rank = s && s.gp ? ranked(skaters, (x) => x.pts, (a, b) => b.g - a.g).find((x) => x.player.id === p.id)?.rank : undefined;
   const tiles: [string, string | number][] = isG && g

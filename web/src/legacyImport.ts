@@ -1,6 +1,6 @@
 // Parse a legacy-stats spreadsheet (CSV, or rows pasted straight from Excel / Google Sheets) into an import plan.
 // Pure functions, no React: easy to test.
-import type { Game, ImportBatch, Player, SeasonStat } from '../../shared/types';
+import type { Game, ImportBatch, Player, Season, SeasonStat } from '../../shared/types';
 import { normalizeSeason, seasonOf, finals } from './stats';
 
 type Key = 'season' | 'name' | 'first' | 'last' | 'number' | 'position' | 'gp' | 'g' | 'a' | 'pts' | 'pim' | 'sog' | 'sa' | 'ga' | 'sv' | 'retiredYear' | 'active' | 'shoots' | 'hometown';
@@ -76,7 +76,7 @@ export interface PlanRow {
 export interface Plan { rows: PlanRow[]; batch: ImportBatch; newPlayers: Player[]; errors: number; ignoredColumns: string[]; notes: string[] }
 
 /** Turns spreadsheet text into a validated plan. Nothing is written until the admin confirms. */
-export function buildPlan(text: string, players: Player[], games: Game[], existing: SeasonStat[], newId: (prefix: string) => string): Plan {
+export function buildPlan(text: string, players: Player[], games: Game[], existing: SeasonStat[], newId: (prefix: string) => string, seasons: Season[] = []): Plan {
   const grid = parseDelimited(text);
   const notes: string[] = [];
   if (grid.length < 2) return { rows: [], batch: { players: [], seasonStats: [] }, newPlayers: [], errors: 0, ignoredColumns: [], notes: ['Paste a header row plus at least one data row.'] };
@@ -91,7 +91,7 @@ export function buildPlan(text: string, players: Player[], games: Game[], existi
   const created = new Map<string, Player>(); // nameKey -> new player
   const seen = new Set<string>(); // stat ids within this file
   const existingIds = new Set(existing.map((s) => s.id));
-  const gameSeasons = new Set(finals(games).map((g) => seasonOf(g.date)));
+  const gameSeasons = new Set(finals(games).map((g) => seasonOf(g.date, seasons)));
   const overlap = new Set<string>();
   const rows: PlanRow[] = [];
   const latest = new Map<string, string>(); // nameKey -> newest season seen, for retiredYear
