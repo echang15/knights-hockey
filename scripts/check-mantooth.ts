@@ -29,6 +29,11 @@ assert.deepEqual(mantoothWins('ec', [{ ...section, title: 'Scoring Champions' }]
 const kept = keepLinks([{ year: '2014', text: 'A', playerId: 'x' }], [{ year: '2014', text: 'A' }, { year: '2014', text: 'A edited' }]);
 assert.equal(kept[0].playerId, 'x');
 assert.equal(kept[1].playerId, undefined);
+// a fix to the season part keeps the link; a different name does not
+const fixed = keepLinks([{ year: '2025', text: 'Chopper - Spring 2025', playerId: 'x' }], [{ year: '2025', text: 'Chopper - Spring 2025 / Fall 25' }]);
+assert.equal(fixed[0].playerId, 'x');
+const renamed = keepLinks([{ year: '2025', text: 'Chopper - Spring 2025', playerId: 'x' }], [{ year: '2025', text: 'Someone Else - Spring 2025' }]);
+assert.equal(renamed[0].playerId, undefined);
 
 // awarding: goes into the Mantooth section, newest year first, new line first within its year
 const other: HonorSection = { id: 'o', title: 'Scoring Champions', style: 'list', order: 3, entries: [] };

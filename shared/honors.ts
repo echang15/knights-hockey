@@ -222,10 +222,23 @@ export function mantoothWins(playerId: string, honors: HonorSection[], players: 
     .sort((a, b) => b.year.localeCompare(a.year));
 }
 
-/** After a section is re-entered as text: keep each line's playerId when its year and text are unchanged. */
+const namePart = (text: string) => text.split(/\s+[-–—]\s+/)[0].trim();
+
+/**
+ * After a section is re-entered as text: keep each line's playerId when its year and text are unchanged,
+ * or when its year and name (before the first " - ") are, so fixing a season typo doesn't unlink a winner.
+ */
 export function keepLinks(old: HonorSection['entries'], next: HonorSection['entries']): HonorSection['entries'] {
-  return next.map((e) => {
-    const was = old.find((o) => o.playerId && o.year === e.year && o.text === e.text);
+  const used = new Set<HonorSection['entries'][number]>();
+  const take = (match: (o: HonorSection['entries'][number]) => boolean) => {
+    const o = old.find((x) => x.playerId && !used.has(x) && match(x));
+    if (o) used.add(o);
+    return o;
+  };
+  // exact lines claim their links first, so a fixed line can't take a link that an unchanged one still owns
+  const exact = next.map((e) => take((o) => o.year === e.year && o.text === e.text));
+  return next.map((e, i) => {
+    const was = exact[i] ?? take((o) => o.year === e.year && namePart(o.text) === namePart(e.text));
     return was ? { ...e, playerId: was.playerId } : e;
   });
 }

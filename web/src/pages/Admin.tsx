@@ -299,7 +299,12 @@ function MantoothFields({ player }: { player: Player }) {
     if (section && hit && confirm(`Remove the ${e.year} Mantooth Award from ${player.name}?`)) s.run(() => save('honors', removeMantooth(section, hit)));
   };
   return (
-    <fieldset className="mantooth-fields">
+    // Enter in these boxes awards it; without this the browser would submit (and close) the player form around them
+    <fieldset className="mantooth-fields" onKeyDown={(e) => {
+      if (e.key !== 'Enter' || !(e.target instanceof HTMLInputElement)) return;
+      e.preventDefault();
+      if (saved && !s.busy && /^\d{4}$/.test(year.trim())) award();
+    }}>
       <legend>★ St. Dorothy Mantooth Memorial Award</legend>
       {wins.length ? <ul>{wins.map((w) => <li key={w.year + w.text}><b>{w.year}</b> {w.text} <button type="button" className="linklike" onClick={() => drop(w)} aria-label={`Remove ${w.year}`}>✕ remove</button></li>)}</ul> : <p className="muted">Not yet awarded.</p>}
       {saved ? (
