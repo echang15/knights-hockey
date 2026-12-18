@@ -14,7 +14,7 @@ export interface Ctx { store: Store; photos: PhotoStore; gallery: GalleryStore; 
 const COLLECTIONS: Collection[] = ['players', 'teams', 'games', 'posts', 'checkins', 'seasonstats', 'honors', 'history'];
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 
-function validate(c: Collection, b: any): string | null {
+export function validate(c: Collection, b: any): string | null {
   if (!b || typeof b !== 'object') return 'body must be an object';
   if (c === 'players' && (typeof b.name !== 'string' || !b.name || !['F', 'D', 'G'].includes(b.position))) return 'player needs name and position F/D/G';
   if (c === 'players' && b.altPosition !== undefined && !['F', 'D', 'G'].includes(b.altPosition)) return 'second position must be F/D/G';
@@ -22,6 +22,7 @@ function validate(c: Collection, b: any): string | null {
   if (c === 'players' && b.hofCitation !== undefined && (typeof b.hofCitation !== 'string' || b.hofCitation.length > 300)) return 'Hall of Fame citation must be 300 characters or less';
   if (c === 'games' && (typeof b.opponent !== 'string' || !b.opponent || typeof b.date !== 'string')) return 'game needs opponent and date';
   if (c === 'games' && b.opponentId !== undefined && (typeof b.opponentId !== 'string' || !ID.test(b.opponentId))) return 'bad opponentId';
+  if (c === 'games') { const e = validatePlays(b); if (e) return e; }
   if (c === 'teams') {
     if (typeof b.name !== 'string' || !b.name.trim() || b.name.length > 60) return 'team needs a name (≤60 chars)';
     if (b.logoUrl !== undefined && (typeof b.logoUrl !== 'string' || !/^\/photos\/[A-Za-z0-9_.-]+\.jpg$/.test(b.logoUrl))) return 'logoUrl must be an uploaded photo';
@@ -44,6 +45,29 @@ function validate(c: Collection, b: any): string | null {
   }
   if (c === 'seasonstats' && !cleanStat(b)) return 'season stat needs season, playerId and gp';
   if (c === 'posts' && (typeof b.title !== 'string' || !b.title || typeof b.body !== 'string')) return 'post needs title and body';
+  return null;
+}
+
+const MAX_PLAYS = 200, PENALTY_MINUTES = [2, 4, 5, 10];
+const optId = (v: unknown) => v === undefined || (typeof v === 'string' && ID.test(v));
+const optCount = (v: unknown) => v === undefined || (Number.isInteger(v) && (v as number) >= 0 && (v as number) < 1000);
+/** A game's play-by-play, dressed list and goalie numbers (shared/types.ts Play, GoalieLine). */
+function validatePlays(b: any): string | null {
+  if (b.plays !== undefined) {
+    if (!Array.isArray(b.plays) || b.plays.length > MAX_PLAYS) return `plays must be a list (≤${MAX_PLAYS})`;
+    for (const p of b.plays) {
+      if (!p || typeof p.id !== 'string' || !ID.test(p.id)) return 'each play needs an id';
+      if (p.type === 'goal') {
+        if (typeof p.scorer !== 'string' || !ID.test(p.scorer) || !optId(p.a1) || !optId(p.a2)) return 'a goal needs a scorer (assists optional)';
+      } else if (p.type === 'penalty') {
+        if (typeof p.player !== 'string' || !ID.test(p.player) || !optId(p.servedBy)) return 'a penalty needs a player';
+        if (typeof p.infraction !== 'string' || !p.infraction.trim() || p.infraction.length > 40) return 'a penalty needs an infraction (≤40 chars)';
+        if (!PENALTY_MINUTES.includes(p.minutes)) return 'penalty minutes must be 2, 4, 5 or 10';
+      } else return 'play type must be goal or penalty';
+    }
+  }
+  if (b.played !== undefined && (!Array.isArray(b.played) || b.played.length > 100 || !b.played.every((x: unknown) => typeof x === 'string' && ID.test(x)))) return 'played must be a list of player ids';
+  if (b.goalies !== undefined && (!Array.isArray(b.goalies) || b.goalies.length > 4 || !b.goalies.every((g: any) => g && typeof g.playerId === 'string' && ID.test(g.playerId) && optCount(g.sa) && optCount(g.ga)))) return 'goalies must be player ids with whole-number SA/GA';
   return null;
 }
 

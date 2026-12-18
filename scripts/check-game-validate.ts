@@ -1,0 +1,22 @@
+// Checks the games branch of api/src/router.ts validate(). Run: npx -w infra tsx ../scripts/check-game-validate.ts
+import assert from 'node:assert/strict';
+import { validate } from '../api/src/router';
+
+const base = { id: 'g1', date: '2026-12-17T20:55', opponent: 'X', location: '', status: 'final' };
+const goal = { id: 'p1', type: 'goal', scorer: 'pa', a1: 'pb' };
+const pen = { id: 'p2', type: 'penalty', player: 'pa', infraction: 'Roughing', minutes: 2, servedBy: 'pa' };
+const ok = { ...base, plays: [goal, pen], played: ['p1'], goalies: [{ playerId: 'g1', sa: 20, ga: 3 }] };
+assert.equal(validate('games', ok), null);
+assert.equal(validate('games', base), null); // older games without plays still save
+
+const bad: [string, unknown][] = [
+  ['unknown play type', { ...ok, plays: [{ id: 'x', type: 'fight', scorer: 'pa' }] }],
+  ['goal without scorer', { ...ok, plays: [{ id: 'x', type: 'goal' }] }],
+  ['penalty minutes 3', { ...ok, plays: [{ ...pen, minutes: 3 }] }],
+  ['long infraction', { ...ok, plays: [{ ...pen, infraction: 'x'.repeat(41) }] }],
+  ['too many plays', { ...ok, plays: Array.from({ length: 201 }, (_, i) => ({ ...goal, id: `p${i}` })) }],
+  ['bad played id', { ...ok, played: ['not ok!'] }],
+  ['negative goalie SA', { ...ok, goalies: [{ playerId: 'g1', sa: -1 }] }],
+];
+for (const [why, body] of bad) assert.equal(typeof validate('games', body), 'string', `should reject: ${why}`);
+console.log('ok');
