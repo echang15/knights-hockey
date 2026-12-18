@@ -51,6 +51,12 @@ export default function Roster() {
           <span className="seg">{(['list', 'cards'] as const).map((v) => <button key={v} className={view === v ? 'on' : ''} onClick={() => pick(v)}>{v === 'list' ? 'List' : 'Cards'}</button>)}</span>
         </div>
       )}
+      {active.length > 0 && (
+        <button type="button" className="intro-feature" onClick={() => setIntro(true)} style={{ backgroundImage: `url(${ROSTER_INTRO.poster})` }}>
+          <span className="intro-copy"><span className="eyebrow">Player intros</span><b>Meet your Knights</b><small>Arena-style roster intro · 1:12 · sound on</small></span>
+          <span className="intro-play" aria-hidden>▶</span>
+        </button>
+      )}
       {caps.length > 0 && (
         <section className="leaders-row" aria-label="Team captains">
           {caps.map((p) => (
@@ -64,12 +70,6 @@ export default function Roster() {
             </Link>
           ))}
         </section>
-      )}
-      {active.length > 0 && (
-        <button type="button" className="intro-feature" onClick={() => setIntro(true)} style={{ backgroundImage: `url(${ROSTER_INTRO.poster})` }}>
-          <span className="intro-copy"><span className="eyebrow">Player intros</span><b>Meet the {active.length} Knights</b><small>Arena-style roster intro · 1:12 · sound on</small></span>
-          <span className="intro-play" aria-hidden>▶</span>
-        </button>
       )}
       {intro && <HypeModal onClose={() => setIntro(false)} src={ROSTER_INTRO.full} poster={ROSTER_INTRO.poster} label="Knights roster intro video" />}
       {groups.map(([pos, label]) => {
