@@ -130,3 +130,4 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .mantooth-badge:hover{filter:brightness(1.08)}
 .mantooth-star{display:inline-block;margin-left:6px;color:var(--gold-dk);font-size:.9em;text-shadow:0 1px 0 #0003;vertical-align:1px}
 .mantooth-fields{border:2px solid var(--gold);padding:10px 16px 14px;margin:0}.mantooth-fields legend{font:800 16px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dk);padding:0 6px}.mantooth-fields ul{margin:4px 0 10px;padding-left:18px}
+.tag.rsvp-in{background:var(--win);color:#fff}.tag.rsvp-out{background:#c9d2cd;color:var(--muted)}

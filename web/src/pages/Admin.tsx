@@ -11,6 +11,7 @@ import { INACTIVE_ROSTER } from '../../../shared/alumni';
 import ImportHistory from './ImportHistory';
 import HonorsAdmin from './HonorsAdmin';
 import HistoryAdmin from './HistoryAdmin';
+import { scoringRoster } from '../../../shared/scoring';
 import { awardMantooth, isMantooth, mantoothWins, removeMantooth } from '../../../shared/honors';
 
 type Tab = 'games' | 'players' | 'posts' | 'members' | 'history' | 'honors' | 'about';
@@ -114,6 +115,9 @@ function Games() {
 
 function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Player[]; onSave: (g: Game) => void; onCancel: () => void }) {
   const [status, setStatus] = useState(game.status);
+  const { data } = useData();
+  // active players (and anyone already in this box score), checked-in players first
+  const rows = scoringRoster(players, game, data?.checkins ?? []);
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -125,7 +129,7 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
       out.ourScore = num(f.get('our')) ?? 0; out.theirScore = num(f.get('their')) ?? 0;
       out.decision = String(f.get('decision')) as Game['decision'];
       const lines: StatLine[] = [];
-      for (const p of players) {
+      for (const { player: p } of rows) {
         const v = (k: string) => num(f.get(`${p.id}.${k}`));
         const l: StatLine = p.position === 'G'
           ? { playerId: p.id, sa: v('sa'), ga: v('ga') }
@@ -154,10 +158,10 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
           </div>
           <label>Recap<textarea name="recap" rows={4} defaultValue={game.recap} /></label>
           <table className="entry"><thead><tr><th className="l">Player</th><th>G</th><th>A</th><th>SOG</th><th>PIM</th><th>SA</th><th>GA</th></tr></thead><tbody>
-            {players.map((p) => {
+            {rows.map(({ player: p, status: rsvp }) => {
               const l = game.lines?.find((x) => x.playerId === p.id); const G = p.position === 'G';
               const cell = (k: keyof StatLine, on: boolean) => <td>{on ? <input name={`${p.id}.${k}`} type="number" min="0" defaultValue={l?.[k]} /> : null}</td>;
-              return <tr key={p.id}><td className="l">#{p.number} {p.name}</td>{cell('g', !G)}{cell('a', !G)}{cell('sog', !G)}{cell('pim', !G)}{cell('sa', G)}{cell('ga', G)}</tr>;
+              return <tr key={p.id}><td className="l">#{p.number} {p.name}{rsvp && <span className={`tag rsvp-${rsvp}`}>{rsvp === 'in' ? 'IN' : 'OUT'}</span>}{p.retired && <span className="tag">ALUM</span>}</td>{cell('g', !G)}{cell('a', !G)}{cell('sog', !G)}{cell('pim', !G)}{cell('sa', G)}{cell('ga', G)}</tr>;
             })}</tbody></table>
         </>
       )}
