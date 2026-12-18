@@ -27,7 +27,7 @@ export default function Alumni() {
 
   return (
     <>
-      <h1 className="page has-photo" style={sitePhoto('alumni', '0% 6%', '145%')}>Alumni</h1>
+      <h1 className="page has-photo" style={sitePhoto('alumni', '45% 18%')}>Alumni</h1>
       <HistoryNav />
       {alumni.length === 0 ? <p className="muted">No retired players yet. Mark a player as retired in Admin → players, or import past seasons in Admin → history.</p> : (
         <>

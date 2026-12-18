@@ -22,14 +22,16 @@ SETS = {
         'hall-of-fame': 110, 'honors': 121, 'about': 130}.items()},
     'desktop': {
         'schedule': 'DSC_0058.png', 'stats': '180741FC-DC6D-4A31-BE2C-E2CCDCCF3C34.png',
-        'roster': '9E459079-895F-437E-B93B-BEC4834AD026.png', 'alumni': 'D5B8B6BC-3EA0-4CA5-8FC0-A4A26AA36C60.png',
+        'roster': '9E459079-895F-437E-B93B-BEC4834AD026.png', 'alumni': '68AAF7B0-199C-46ED-A68D-68B44E5D4CAB.png',
         'gallery': 'DSC_0174.png', 'news': '_EHC5546.png',
         'strip-1': '98B29593-2510-4D1F-BF1C-AA71268DAED8.png', 'strip-2': 'ACFE31BD-F1D3-4219-9397-01A63602FB0D.png',
         'strip-3': '866F5FEC-BD80-46FE-956C-1677E9D6469C.png', 'strip-4': 'A73F67C8-1B97-411D-99E1-5C75A1382072.png',
+        # added 2026-12-18: game-page scoreboard, album page header, sign-in panel
+        'game': '_EHC5498.png', 'album': '32F6457C-ED89-4D57-9880-858B00901D7D.png', 'signin': '6E8F18E2-F7C8-4945-9A02-72F433DE27A1.png',
         'strip-5': '715FCDAA-56E4-494E-822C-38C298CBAAC9.png', 'strip-6': '7CFC0E52-55D5-442D-85C5-CC1024B16490.png',
     },
 }
-WIDTH = {'strip': 900}  # strip tiles are small; headers get up to 1600px (sharp at 2x on a ~700px band)
+WIDTH = {'strip': 900, 'signin': 900, 'game': 2400}  # strip tiles are small; headers get up to 1600px (sharp at 2x on a ~700px band)
 
 # Site palette (web/src/styles.css): --brand-xdk, --brand, ice highlight
 SHADOW = np.array([0x03, 0x20, 0x0f], np.float32) / 255

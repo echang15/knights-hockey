@@ -8,6 +8,7 @@ import { toJpeg } from '../image';
 import { Lightbox } from '../components/Lightbox';
 import { useRefreshing } from './Gallery';
 import { fmtDate } from '../stats';
+import { sitePhoto } from '../photos';
 
 export default function AlbumPage() {
   const { isAdmin } = useAuth();
@@ -56,7 +57,7 @@ function Album({ isAdmin }: { isAdmin: boolean }) {
   return (
     <>
       <Link to="/gallery" className="more">← Gallery</Link>
-      <h1 className="page">{album.title}</h1>
+      <h1 className="page has-photo" style={sitePhoto('album', '40% 20%')}>{album.title}</h1>
       <p className="muted">{fmtDate(album.date, { month: 'long', day: 'numeric', year: 'numeric' })} · {media.length} photo{media.length === 1 ? '' : 's'}</p>
       {album.description && <p>{album.description}</p>}
       {isAdmin && (

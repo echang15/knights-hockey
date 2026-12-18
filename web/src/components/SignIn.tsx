@@ -24,7 +24,7 @@ export function SignIn({ title = 'Member sign-in', note }: { title?: string; not
   };
 
   return (
-    <form onSubmit={submit} className="card form narrow">
+    <form onSubmit={submit} className="card form narrow signin">
       <h2>{step === 'login' ? title : 'Choose a new password'}</h2>
       {note && step === 'login' && <p className="muted">{note}</p>}
       {step === 'login' ? (
