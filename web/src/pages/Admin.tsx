@@ -165,7 +165,7 @@ function Players() {
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const p: Player = { id: editing!.id, name: String(f.get('name')), number: Number(f.get('number')), position: String(f.get('pos')) as Player['position'], grade: String(f.get('grade')) || undefined, shoots: (String(f.get('shoots')) || undefined) as Player['shoots'], photoUrl: String(f.get('photoUrl')) || undefined, bio: String(f.get('bio')) || undefined, hometown: String(f.get('hometown')) || undefined, height: String(f.get('height')) || undefined, weight: String(f.get('weight')) || undefined, retired: f.get('retired') === 'on' || undefined, retiredYear: f.get('retired') === 'on' ? String(f.get('retiredYear')) || undefined : undefined };
+    const p: Player = { id: editing!.id, name: String(f.get('name')), number: Number(f.get('number')), position: String(f.get('pos')) as Player['position'], grade: String(f.get('grade')) || undefined, shoots: (String(f.get('shoots')) || undefined) as Player['shoots'], photoUrl: String(f.get('photoUrl')) || undefined, bio: String(f.get('bio')) || undefined, hometown: String(f.get('hometown')) || undefined, height: String(f.get('height')) || undefined, weight: String(f.get('weight')) || undefined, retired: f.get('retired') === 'on' || undefined, retiredYear: f.get('retired') === 'on' ? String(f.get('retiredYear')) || undefined : undefined, hof: f.get('hof') === 'on' || undefined, hofYear: f.get('hof') === 'on' ? String(f.get('hofYear')).trim() || undefined : undefined, hofCitation: f.get('hof') === 'on' ? String(f.get('hofCitation')).trim() || undefined : undefined };
     s.run(async () => { await save('players', p); setEditing(null); });
   };
   return (
@@ -186,12 +186,17 @@ function Players() {
           <label>Height<input name="height" placeholder={"5'10\""} defaultValue={editing.height} /></label>
           <label>Weight<input name="weight" placeholder="165 lb" defaultValue={editing.weight} /></label>
         </div>
+        <div className="row hof-fields">
+          <label className="check"><span><input name="hof" type="checkbox" defaultChecked={editing.hof} /> ★ Hall of Fame inductee</span></label>
+          <label>Induction year<input name="hofYear" placeholder="2025" defaultValue={editing.hofYear} /></label>
+          <label style={{ flex: '3 1 300px' }}>Citation (one or two sentences)<input name="hofCitation" maxLength={300} placeholder="Program's all-time leading scorer and two-time captain." defaultValue={editing.hofCitation} /></label>
+        </div>
         <PhotoField player={editing} />
         <label>Bio (blank line = new paragraph)<textarea name="bio" rows={5} defaultValue={editing.bio} /></label>
         <div><button className="btn">Save</button> <button type="button" className="btn ghost" onClick={() => setEditing(null)}>Cancel</button></div></form>
       )}
       <div className="card flush">{data!.players.map((p) => (
-        <div key={p.id} className="admin-row"><span>#{p.number} {p.name} ({p.position}){p.retired && <span className="tag">RETIRED{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}</span>
+        <div key={p.id} className="admin-row"><span>#{p.number} {p.name} ({p.position}){p.retired && <span className="tag">RETIRED{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}{p.hof && <span className="tag">★ HOF{p.hofYear ? ` ${p.hofYear}` : ''}</span>}</span>
           <span><button className="btn ghost" onClick={() => setEditing(p)}>Edit</button> <button className="btn danger" onClick={() => confirm('Delete player?') && s.run(() => remove('players', p.id))}>Delete</button></span></div>))}</div>
     </>
   );

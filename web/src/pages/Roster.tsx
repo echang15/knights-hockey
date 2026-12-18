@@ -14,6 +14,7 @@ export default function Roster() {
   const { data } = useData();
   const active = data!.players.filter((p) => !p.retired);
   const retired = data!.players.filter((p) => p.retired);
+  const hof = data!.players.filter((p) => p.hof).length;
   return (
     <>
       <h1 className="page">Roster</h1>
@@ -27,11 +28,15 @@ export default function Roster() {
             ))}</div></section>
         ) : null;
       })}
-      {retired.length > 0 && (
-        <Link to="/hall-of-fame" className="card hof-teaser">
-          <span><p className="eyebrow dark">Alumni</p><b>Hall of Fame</b><small className="muted">{retired.length} retired player{retired.length === 1 ? '' : 's'} · career stats and classes</small></span>
-          <span className="go">View →</span>
-        </Link>
+      {(retired.length > 0 || hof > 0) && (
+        <div className="teasers">
+          {retired.length > 0 && <Link to="/alumni" className="card hof-teaser">
+            <span><p className="eyebrow dark">Retired players</p><b>Alumni</b><small>{retired.length} alumni · career stats by class</small></span><span className="go">View →</span>
+          </Link>}
+          {hof > 0 && <Link to="/hall-of-fame" className="card hof-teaser gold">
+            <span><p className="eyebrow dark">Honored</p><b>Hall of Fame</b><small>{hof} inductee{hof === 1 ? '' : 's'}</small></span><span className="go">View →</span>
+          </Link>}
+        </div>
       )}
     </>
   );

@@ -304,3 +304,18 @@ footer a:hover,.foot-nav a:hover{color:var(--gold)}
 .hof-teaser{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:36px;padding:22px 24px;background:linear-gradient(120deg,var(--brand),var(--brand-dk));color:#fff;border:0;border-left:6px solid var(--gold)}
 .hof-teaser b{display:block;font:900 34px var(--cond);text-transform:uppercase;line-height:1}.hof-teaser .eyebrow.dark{color:var(--gold)}.hof-teaser small{color:#bfe0cd}
 .hof-teaser .go{font:800 18px var(--cond);text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
+/* alumni vs hall of fame */
+a.inline{color:var(--brand);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+.teasers{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:36px}.teasers .hof-teaser{margin:0}
+.hof-teaser.gold{background:linear-gradient(120deg,#2b2208,#120d02);border-left-color:var(--gold)}.hof-teaser.gold b{color:var(--gold)}.hof-teaser.gold small{color:#d9c48c}
+.hof-ribbon{position:absolute;top:12px;left:0;background:var(--gold);color:var(--brand-xdk);font:800 12px var(--cond);text-transform:uppercase;letter-spacing:.12em;padding:3px 12px 3px 10px;clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%)}
+.hof-page{--band:#120d02;background:#120d02;color:var(--gold)}
+.hof-page::before{content:"★";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:120px;color:#feb81c1f;line-height:1}
+.hof-card.inductee{border-top-color:var(--gold);box-shadow:0 0 0 1px #feb81c55,var(--shadow)}
+.hof-card.inductee .hof-photo{background:linear-gradient(160deg,#3a2e0b,#120d02)}
+.hof-cite{margin:8px 0 0;font-style:italic;color:var(--text);font-size:15px;line-height:1.45}
+.hof-empty{text-align:center;padding:48px 24px;border-top:5px solid var(--gold)}.hof-empty h2{margin:6px 0 8px;color:var(--ink)}
+.hof-badge{display:inline-block;background:var(--gold);color:var(--brand-xdk);font:800 14px var(--cond);text-transform:uppercase;letter-spacing:.12em;padding:4px 12px;border-radius:2px;margin-bottom:8px}
+.hof-quote{margin:24px 0 0;padding:18px 22px;background:#fff;border-left:5px solid var(--gold);box-shadow:var(--shadow);font:600 20px/1.45 Barlow,sans-serif;font-style:italic;color:var(--ink)}
+.hof-quote cite{display:block;margin-top:8px;font:700 13px var(--cond);font-style:normal;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.hof-fields{padding:12px 14px;background:#fff8e3;border:1px solid #f3dc9c;border-radius:var(--radius);align-items:end}

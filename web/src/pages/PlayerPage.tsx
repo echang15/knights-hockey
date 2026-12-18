@@ -20,15 +20,17 @@ export default function PlayerPage() {
   const facts = [p.position === 'F' ? 'Forward' : p.position === 'D' ? 'Defense' : 'Goalie', p.shoots && `Shoots ${p.shoots}`, p.grade, p.hometown, p.height, p.weight].filter(Boolean) as string[];
   return (
     <>
-      <Link to={p.retired ? '/hall-of-fame' : '/roster'} className="more">← {p.retired ? 'Hall of Fame' : 'Roster'}</Link>
+      <Link to={p.hof ? '/hall-of-fame' : p.retired ? '/alumni' : '/roster'} className="more">← {p.hof ? 'Hall of Fame' : p.retired ? 'Alumni' : 'Roster'}</Link>
       <div className="bio-hero" data-num={p.number}>
         {p.photoUrl ? <img className="bio-photo" src={p.photoUrl} alt={p.name} /> : <div className="bio-photo ph"><img src="/logo.png" alt="" onError={(e) => (e.currentTarget.style.display = 'none')} /></div>}
         <div>
           <span className="bio-num">#{p.number}</span>
+          {p.hof && <Link to="/hall-of-fame" className="hof-badge">★ Hall of Fame{p.hofYear ? ` · ${p.hofYear}` : ''}</Link>}
           <h1>{p.name}{p.retired && <span className="tag">ALUM{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}</h1>
           <p className="chips">{facts.map((f) => <span key={f}>{f}</span>)}</p>
         </div>
       </div>
+      {p.hof && p.hofCitation && <blockquote className="hof-quote">“{p.hofCitation}”<cite>Hall of Fame{p.hofYear ? `, class of ${p.hofYear}` : ''}</cite></blockquote>}
       {p.bio && <section><h3 className="sect">Bio</h3>{p.bio.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)}</section>}
       {tiles.length > 0 && <section><h3 className="sect">Career stats</h3><div className="tiles">{tiles.map(([k, v]) => <div key={k} className="tile"><small>{k}</small><b>{v}</b></div>)}</div></section>}
       {bySeason.length > 1 || (bySeason.length === 1 && data!.seasonStats.some((l) => l.playerId === p.id)) ? (

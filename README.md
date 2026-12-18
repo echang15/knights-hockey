@@ -39,9 +39,14 @@ In **Admin → players → Edit**, choose a photo plus optional hometown, height
 
 The **Stats** page has a season picker (current season, each past season, and All-time). Player pages show career totals plus a season-by-season table. The home page record and leaders cover the current season. Seasons start in August; change `SEASON_START_MONTH` in `web/src/config.ts` if yours start in a different month.
 
-## Hall of Fame
+## Alumni and Hall of Fame
 
-`/hall-of-fame` (in the main menu) honors every retired player: alumni career leaders (points, goals, games played, save %), then each alum grouped into a **Class of <retired year>** with their years with the team and career totals (game box scores plus imported seasons). A player shows up here as soon as they're marked **Retired / alumni** in Admin → players, or are created as an alumnus by a history import. The Roster page links here instead of listing alumni.
+Two separate pages, both in the main menu:
+
+- **Alumni** (`/alumni`) lists **every retired player** automatically: alumni career leaders (points, goals, games played, save %), then each alum in a **Class of <retired year>** card with their seasons with the team and career totals (box scores plus imported seasons). A player appears here once they're marked **Retired / alumni** in Admin → players, or are created as an alumnus by a history import.
+- **Hall of Fame** (`/hall-of-fame`) shows **only players an admin inducts**: in Admin → players → Edit, tick **★ Hall of Fame inductee** and add an induction year and a short citation. Inductees are grouped by induction year with their citation and career line. Their player page gets a Hall of Fame badge and the citation. Untick the box to remove someone.
+
+The Roster page links to both.
 
 ## Game check-in (player availability, members only)
 

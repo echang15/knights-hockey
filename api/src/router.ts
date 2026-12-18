@@ -17,6 +17,7 @@ const ID = /^[A-Za-z0-9_-]{1,80}$/;
 function validate(c: Collection, b: any): string | null {
   if (!b || typeof b !== 'object') return 'body must be an object';
   if (c === 'players' && (typeof b.name !== 'string' || !b.name || !['F', 'D', 'G'].includes(b.position))) return 'player needs name and position F/D/G';
+  if (c === 'players' && b.hofCitation !== undefined && (typeof b.hofCitation !== 'string' || b.hofCitation.length > 300)) return 'Hall of Fame citation must be 300 characters or less';
   if (c === 'games' && (typeof b.opponent !== 'string' || !b.opponent || typeof b.date !== 'string')) return 'game needs opponent and date';
   if (c === 'seasonstats' && !cleanStat(b)) return 'season stat needs season, playerId and gp';
   if (c === 'posts' && (typeof b.title !== 'string' || !b.title || typeof b.body !== 'string')) return 'post needs title and body';
@@ -64,11 +65,12 @@ async function importData(sub: string | undefined, body: any, ctx: Ctx): Promise
     if (err || typeof b.id !== 'string' || !ID.test(b.id)) return { status: 400, body: { error: `player ${i + 1}: ${err ?? 'bad id'}` } };
     if (existing.has(b.id)) return { status: 409, body: { error: `player ${b.name} already exists — reload and try again` } };
     if (!Number.isInteger(b.number) || b.number < 0 || b.number > 999) return { status: 400, body: { error: `player ${b.name}: jersey number must be 0-999` } };
-    const keep = ['id', 'number', 'name', 'position', 'grade', 'shoots', 'retired', 'retiredYear', 'hometown', 'height', 'weight', 'bio'] as const;
+    const keep = ['id', 'number', 'name', 'position', 'grade', 'shoots', 'retired', 'retiredYear', 'hometown', 'height', 'weight', 'bio', 'hof', 'hofYear', 'hofCitation'] as const;
     const clean: any = {};
-    for (const k of keep) if (b[k] !== undefined && b[k] !== '') clean[k] = typeof b[k] === 'string' ? b[k].slice(0, k === 'bio' ? 4000 : 80) : b[k];
+    for (const k of keep) if (b[k] !== undefined && b[k] !== '') clean[k] = typeof b[k] === 'string' ? b[k].slice(0, k === 'bio' ? 4000 : k === 'hofCitation' ? 300 : 80) : b[k];
     if (clean.shoots !== undefined && clean.shoots !== 'L' && clean.shoots !== 'R') delete clean.shoots;
     if (clean.retired !== undefined) clean.retired = clean.retired === true || undefined;
+    if (clean.hof !== undefined) clean.hof = clean.hof === true || undefined;
     newPlayers.push(clean);
     existing.add(b.id);
   }

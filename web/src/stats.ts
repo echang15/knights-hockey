@@ -110,3 +110,22 @@ export function seasonBySeason(player: Player, games: Game[], legacy: SeasonStat
     return { season, skater: skaters[0], goalie: goalies[0] };
   }).filter((r) => (r.skater ?? r.goalie)!.gp > 0);
 }
+
+/** Years with the team and headline career numbers for a player card (Alumni and Hall of Fame pages). */
+export function careerSummary(p: Player, games: Game[], legacy: SeasonStat[]) {
+  const seasons = seasonBySeason(p, games, legacy).map((s) => s.season);
+  const span = seasons.length ? (seasons.length === 1 ? seasons[0] : `${seasons[0]} – ${seasons.at(-1)}`) : null;
+  const { skaters, goalies } = playerStats([p], games, legacy);
+  const s = skaters[0], g = goalies[0];
+  const line: [string, string | number][] = p.position === 'G'
+    ? g && g.gp ? [['GP', g.gp], ['SV%', g.sa ? pct(g.svPct) : '–'], ['GAA', g.gaa.toFixed(2)]] : []
+    : s && s.gp ? [['GP', s.gp], ['G', s.g], ['A', s.a], ['PTS', s.pts]] : [];
+  return { seasons, span, line };
+}
+
+/** Group players by a free-text year ("2019-20", "2025"), newest first; players with no year come last under "". */
+export function byClass(players: Player[], year: (p: Player) => string | undefined): [string, Player[]][] {
+  const m = new Map<string, Player[]>();
+  for (const p of players) m.set(year(p) || '', [...(m.get(year(p) || '') ?? []), p]);
+  return [...m.entries()].sort(([a], [b]) => (!a ? 1 : !b ? -1 : b.localeCompare(a))).map(([k, ps]) => [k, ps.sort((x, y) => x.name.localeCompare(y.name))]);
+}

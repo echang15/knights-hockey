@@ -11,6 +11,12 @@ export interface Player {
   retired?: boolean;
   /** Free text, e.g. "2025" or "2023-24". */
   retiredYear?: string;
+  /** Hall of Fame: inducted by an admin (separate from simply being retired). */
+  hof?: boolean;
+  /** Induction class, free text, e.g. "2025". */
+  hofYear?: string;
+  /** Short citation shown on the Hall of Fame page and the player's page. */
+  hofCitation?: string;
   /** Site-relative URL, e.g. /photos/p1-abc.jpg (set by the admin photo uploader). */
   photoUrl?: string;
   bio?: string;
