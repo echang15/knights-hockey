@@ -4,6 +4,7 @@ import { fmtDate, fmtTime, resultOf } from '../stats';
 import { Rsvp } from '../components/Rsvp';
 import { Crest } from '../components/Crest';
 import { OppBadge } from '../components/OppBadge';
+import { opponentOf } from '../../../shared/teams';
 
 export default function GamePage() {
   const { id } = useParams();
@@ -11,6 +12,7 @@ export default function GamePage() {
   const g = data!.games.find((x) => x.id === id);
   if (!g) return <p>Game not found. <Link to="/schedule">Back to schedule</Link></p>;
   const r = resultOf(g);
+  const opp = opponentOf(g, data!.teams);
   const lines = (g.lines ?? []).map((l) => ({ l, p: data!.players.find((p) => p.id === l.playerId) })).filter((x) => x.p);
   const sk = lines.filter((x) => x.p!.position !== 'G'), gl = lines.filter((x) => x.p!.position === 'G');
   return (
@@ -19,7 +21,7 @@ export default function GamePage() {
       <div className="scoreboard">
         <div className="side"><Crest size={64} /><small>KNIGHTS</small><b>{g.status === 'final' ? g.ourScore : '–'}</b></div>
         <div className="mid"><small>{r ? `FINAL${r.suffix}` : g.status === 'cancelled' ? 'POSTPONED' : 'UPCOMING'}</small><span>{fmtDate(g.date, { weekday: 'long', month: 'long', day: 'numeric' })}</span><span>{fmtTime(g.date)} · {g.location}</span></div>
-        <div className="side"><OppBadge name={g.opponent} size={64} /><small>{g.opponent.toUpperCase()}</small><b>{g.status === 'final' ? g.theirScore : '–'}</b></div>
+        <div className="side"><OppBadge name={opp.name} logoUrl={opp.logoUrl} size={64} /><small>{opp.name.toUpperCase()}</small><b>{g.status === 'final' ? g.theirScore : '–'}</b></div>
       </div>
       {g.status === 'scheduled' && <Rsvp game={g} />}
       {g.recap && <section><h3 className="sect">Recap</h3>{g.recap.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</section>}

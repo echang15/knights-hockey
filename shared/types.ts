@@ -88,12 +88,24 @@ export interface HistorySeason {
 /** Body of POST /api/import (admins only): players to create, then season totals that reference them. */
 export interface ImportBatch { players: Player[]; seasonStats: SeasonStat[] }
 
+/** An opposing team in the league. Games point at one by opponentId. */
+export interface Team {
+  id: string;
+  name: string;
+  /** Site-relative URL, e.g. /photos/t1-abc.jpg (set by the admin logo uploader). */
+  logoUrl?: string;
+}
+
 export interface Game {
   id: string;
   /** ISO local datetime, e.g. 2026-11-14T18:30 */
   date: string;
+  /** The opponent's name as of saving (shown if the team is ever deleted). */
   opponent: string;
-  home: boolean;
+  /** The Team this game is against (games from before teams existed match by name). */
+  opponentId?: string;
+  /** Legacy: this league has no home/away; older games may still carry it. */
+  home?: boolean;
   location: string;
   status: 'scheduled' | 'final' | 'cancelled';
   ourScore?: number;
@@ -121,7 +133,7 @@ export interface Checkin {
   at: string;
 }
 
-export type Collection = 'players' | 'games' | 'posts' | 'checkins' | 'seasonstats' | 'honors' | 'history' | 'albums' | 'media' | 'links';
+export type Collection = 'players' | 'teams' | 'games' | 'posts' | 'checkins' | 'seasonstats' | 'honors' | 'history' | 'albums' | 'media' | 'links';
 
 /** Who is calling. Derived server-side from Cognito groups; guests have no/unknown group. */
 export type Role = 'admin' | 'player' | 'guest';

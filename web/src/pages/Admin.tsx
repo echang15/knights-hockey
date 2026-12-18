@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { Game, Member, Player, Post, StatLine } from '../../../shared/types';
+import type { Game, Member, Player, Post, StatLine, Team } from '../../../shared/types';
 import { useData } from '../DataContext';
 import { signOut, useAuth } from '../auth';
 import { inviteMember, listMembers, newId, remove, removeMember, save, setMemberPlayer, uploadPhoto } from '../api';
@@ -12,9 +12,11 @@ import ImportHistory from './ImportHistory';
 import HonorsAdmin from './HonorsAdmin';
 import HistoryAdmin from './HistoryAdmin';
 import { scoringRoster } from '../../../shared/scoring';
+import { linkByName, opponentOf, teamsFromSchedule } from '../../../shared/teams';
+import { OppBadge } from '../components/OppBadge';
 import { awardMantooth, isMantooth, mantoothWins, removeMantooth } from '../../../shared/honors';
 
-type Tab = 'games' | 'players' | 'posts' | 'members' | 'history' | 'honors' | 'about';
+type Tab = 'games' | 'teams' | 'players' | 'posts' | 'members' | 'history' | 'honors' | 'about';
 
 export default function Admin() {
   const auth = useAuth();
@@ -25,8 +27,8 @@ export default function Admin() {
     <>
       <h1 className="page">Admin</h1>
       <p className="muted">Signed in as {auth.email} <button className="btn ghost" onClick={signOut}>Sign out</button></p>
-      <div className="tabs">{(['games', 'players', 'posts', 'about', 'honors', 'members', 'history'] as Tab[]).map((t) => <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
-      {tab === 'games' && <Games />}{tab === 'players' && <Players />}{tab === 'posts' && <Posts />}{tab === 'members' && <Members />}{tab === 'history' && <ImportHistory />}{tab === 'honors' && <HonorsAdmin />}{tab === 'about' && <HistoryAdmin />}
+      <div className="tabs">{(['games', 'teams', 'players', 'posts', 'about', 'honors', 'members', 'history'] as Tab[]).map((t) => <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
+      {tab === 'games' && <Games />}{tab === 'teams' && <Teams />}{tab === 'players' && <Players />}{tab === 'posts' && <Posts />}{tab === 'members' && <Members />}{tab === 'history' && <ImportHistory />}{tab === 'honors' && <HonorsAdmin />}{tab === 'about' && <HistoryAdmin />}
     </>
   );
 }
@@ -99,14 +101,14 @@ function Games() {
   const { data } = useData();
   const [editing, setEditing] = useState<Game | null>(null);
   const s = useSaver();
-  const blank = (): Game => ({ id: newId('g'), date: new Date().toISOString().slice(0, 11) + '18:00', opponent: '', home: true, location: '', status: 'scheduled' });
+  const blank = (): Game => ({ id: newId('g'), date: new Date().toISOString().slice(0, 11) + '18:00', opponent: '', location: '', status: 'scheduled' });
   return (
     <>
       <button className="btn" onClick={() => setEditing(blank())}>+ New game</button> <span className="muted">{s.msg}</span>
       {editing && <GameForm key={editing.id} game={editing} players={data!.players} onCancel={() => setEditing(null)} onSave={(g) => s.run(async () => { await save('games', g); setEditing(null); })} />}
       <div className="card flush">{[...data!.games].reverse().map((g) => (
         <div key={g.id} className="admin-row">
-          <span>{fmtDate(g.date, { month: 'short', day: 'numeric', year: 'numeric' })} — {g.home ? 'vs' : '@'} {g.opponent} {g.status === 'final' && <b>({g.ourScore}-{g.theirScore})</b>}</span>
+          <span>{fmtDate(g.date, { month: 'short', day: 'numeric', year: 'numeric' })} — vs {opponentOf(g, data!.teams).name} {g.status === 'final' && <b>({g.ourScore}-{g.theirScore})</b>}</span>
           <span><button className="btn ghost" onClick={() => setEditing(g)}>Edit</button> <button className="btn danger" onClick={() => confirm('Delete game?') && s.run(() => remove('games', g.id))}>Delete</button></span>
         </div>))}</div>
     </>
@@ -118,11 +120,19 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
   const { data } = useData();
   // active players (and anyone already in this box score), checked-in players first
   const rows = scoringRoster(players, game, data?.checkins ?? []);
+  const teams = data?.teams ?? [];
+  // a game from before teams existed whose name matches no team keeps its text as an option
+  const current = opponentOf(game, teams);
+  const LEGACY = '__text';
+  const pickOpponent = (id: string): Pick<Game, 'opponent' | 'opponentId'> => {
+    const t = teams.find((x) => x.id === id);
+    return t ? { opponent: t.name, opponentId: t.id } : { opponent: game.opponent };
+  };
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const out: Game = {
-      id: game.id, date: String(f.get('date')), opponent: String(f.get('opponent')), home: f.get('home') === '1',
+      id: game.id, date: String(f.get('date')), ...pickOpponent(String(f.get('opponentId'))),
       location: String(f.get('location')), status, recap: String(f.get('recap') ?? '') || undefined,
     };
     if (status === 'final') {
@@ -144,9 +154,12 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
     <form onSubmit={submit} className="card form">
       <div className="row">
         <label>Date/time<input name="date" type="datetime-local" defaultValue={game.date} required /></label>
-        <label>Opponent<input name="opponent" defaultValue={game.opponent} required /></label>
+        <label>Opponent<select name="opponentId" defaultValue={current.teamId ?? (game.opponent ? LEGACY : '')} required>
+          <option value="" disabled>{teams.length ? 'Choose a team…' : 'Add teams in the teams tab first'}</option>
+          {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          {!current.teamId && game.opponent && <option value={LEGACY}>{game.opponent} (not in teams)</option>}
+        </select></label>
         <label>Location<input name="location" defaultValue={game.location} /></label>
-        <label>Home/Away<select name="home" defaultValue={game.home ? '1' : '0'}><option value="1">Home</option><option value="0">Away</option></select></label>
         <label>Status<select value={status} onChange={(e) => setStatus(e.target.value as Game['status'])}><option value="scheduled">Scheduled</option><option value="final">Final</option><option value="cancelled">Cancelled</option></select></label>
       </div>
       {status === 'final' && (
@@ -167,6 +180,83 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
       )}
       <div><button className="btn">Save game</button> <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button></div>
     </form>
+  );
+}
+
+/** Admin → Teams: the league's other teams (name and logo), picked from a list when scheduling games. */
+function Teams() {
+  const { data } = useData();
+  const [editing, setEditing] = useState<Team | null>(null);
+  const s = useSaver();
+  const { teams, games } = data!;
+  const missing = teamsFromSchedule(games, teams);
+  const played = (t: Team) => games.filter((g) => opponentOf(g, teams).teamId === t.id).length;
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const t: Team = { id: editing!.id, name: String(f.get('name')).trim(), logoUrl: String(f.get('logoUrl')) || undefined };
+    s.run(async () => {
+      // older games find their team by name: pin them to it first so a rename doesn't cut them loose
+      for (const g of linkByName(games, teams, t.id)) await save('games', g);
+      await save('teams', t); setEditing(null);
+    });
+  };
+  return (
+    <>
+      <button className="btn" onClick={() => setEditing({ id: newId('t'), name: '' })}>+ New team</button> <span className="muted">{s.msg}</span>
+      {missing.length > 0 && (
+        <div className="card form">
+          <b>{missing.length} opponent{missing.length === 1 ? '' : 's'} on the schedule {missing.length === 1 ? 'is' : 'are'} not in the list yet</b>
+          <span className="muted">{missing.join(', ')}</span>
+          <div><button className="btn" disabled={s.busy} onClick={() => s.run(async () => { for (const name of missing) await save('teams', { id: newId('t'), name }); })}>Add {missing.length === 1 ? 'it' : 'them'}</button></div>
+        </div>
+      )}
+      {editing && (
+        <form key={editing.id} onSubmit={submit} className="card form">
+          <div className="row"><label>Team name<input name="name" defaultValue={editing.name} maxLength={60} required autoFocus /></label></div>
+          <LogoField team={editing} />
+          <div><button className="btn" disabled={s.busy}>Save team</button> <button type="button" className="btn ghost" onClick={() => setEditing(null)}>Cancel</button></div>
+        </form>
+      )}
+      <div className="card flush">{teams.length === 0 && <div className="admin-row muted">No teams yet.</div>}{teams.map((t) => (
+        <div key={t.id} className="admin-row">
+          <span className="team-row"><OppBadge name={t.name} logoUrl={t.logoUrl} size={36} /> <b>{t.name}</b> <span className="muted">{played(t)} game{played(t) === 1 ? '' : 's'}</span></span>
+          <span><button className="btn ghost" onClick={() => setEditing(t)}>Edit</button> <button className="btn danger" onClick={() => confirm(`Delete ${t.name}?${played(t) ? ' Its games keep the name, without the logo.' : ''}`) && s.run(() => remove('teams', t.id))}>Delete</button></span>
+        </div>))}</div>
+    </>
+  );
+}
+
+/** Fits a logo inside a white square (no cropping; transparent areas become white), as a JPEG. */
+async function toLogoJpeg(file: File, side = 320): Promise<string> {
+  const bmp = await createImageBitmap(file);
+  const c = document.createElement('canvas'); c.width = c.height = side;
+  const x = c.getContext('2d')!;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, side, side);
+  const k = (side * 0.9) / Math.max(bmp.width, bmp.height), w = bmp.width * k, h = bmp.height * k;
+  x.drawImage(bmp, (side - w) / 2, (side - h) / 2, w, h);
+  return c.toDataURL('image/jpeg', 0.9).split(',')[1];
+}
+
+function LogoField({ team }: { team: Team }) {
+  const [url, setUrl] = useState(team.logoUrl ?? '');
+  const [state, setState] = useState('');
+  const pick = async (file?: File) => {
+    if (!file) return;
+    setState('Uploading…');
+    try { setUrl(await uploadPhoto(team.id, await toLogoJpeg(file))); setState('Uploaded ✓ — remember to Save'); }
+    catch (e) { setState('Error: ' + (e as Error).message); }
+  };
+  return (
+    <div className="photo-field">
+      <OppBadge name={team.name || '?'} logoUrl={url || undefined} size={72} />
+      <div>
+        <label>Logo<input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} /></label>
+        <small className="muted">{state || 'Any image (PNG with a transparent background works best); it is fitted to a circle automatically.'}</small>
+        {url && <button type="button" className="btn ghost" onClick={() => setUrl('')}>Remove logo</button>}
+      </div>
+      <input type="hidden" name="logoUrl" value={url} />
+    </div>
   );
 }
 

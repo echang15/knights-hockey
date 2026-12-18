@@ -11,7 +11,7 @@ export interface Res { status: number; body: unknown }
 export interface Ctx { store: Store; photos: PhotoStore; gallery: GalleryStore; members: MemberStore; caller: Role; email?: string }
 
 /** Collections served by the generic public-read / admin-write routes. Gallery data is deliberately NOT here. */
-const COLLECTIONS: Collection[] = ['players', 'games', 'posts', 'checkins', 'seasonstats', 'honors', 'history'];
+const COLLECTIONS: Collection[] = ['players', 'teams', 'games', 'posts', 'checkins', 'seasonstats', 'honors', 'history'];
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 
 function validate(c: Collection, b: any): string | null {
@@ -21,6 +21,11 @@ function validate(c: Collection, b: any): string | null {
   if (c === 'players' && b.captain !== undefined && !['C', 'A'].includes(b.captain)) return 'captain must be C or A';
   if (c === 'players' && b.hofCitation !== undefined && (typeof b.hofCitation !== 'string' || b.hofCitation.length > 300)) return 'Hall of Fame citation must be 300 characters or less';
   if (c === 'games' && (typeof b.opponent !== 'string' || !b.opponent || typeof b.date !== 'string')) return 'game needs opponent and date';
+  if (c === 'games' && b.opponentId !== undefined && (typeof b.opponentId !== 'string' || !ID.test(b.opponentId))) return 'bad opponentId';
+  if (c === 'teams') {
+    if (typeof b.name !== 'string' || !b.name.trim() || b.name.length > 60) return 'team needs a name (≤60 chars)';
+    if (b.logoUrl !== undefined && (typeof b.logoUrl !== 'string' || !/^\/photos\/[A-Za-z0-9_.-]+\.jpg$/.test(b.logoUrl))) return 'logoUrl must be an uploaded photo';
+  }
   if (c === 'honors') {
     if (typeof b.title !== 'string' || !b.title.trim() || b.title.length > 120) return 'section needs a title (≤120 chars)';
     if (!['banners', 'clubs', 'featured', 'moments', 'list'].includes(b.style)) return 'style must be banners, clubs, featured, moments or list';
@@ -133,7 +138,7 @@ async function checkin(gameId: string, body: any, ctx: Ctx): Promise<Res> {
 
 const MAX_PHOTO_BYTES = 1_000_000;
 
-/** PUT /api/photos/{playerId} {image: base64 JPEG} -> {url}. Admin only (API Gateway authorizer). */
+/** PUT /api/photos/{playerId or teamId} {image: base64 JPEG} -> {url}. Admin only (API Gateway authorizer). */
 async function uploadPhoto(id: string, body: any, photos: PhotoStore): Promise<Res> {
   if (!ID.test(id)) return { status: 400, body: { error: 'bad id' } };
   const b64 = typeof body?.image === 'string' ? body.image : '';

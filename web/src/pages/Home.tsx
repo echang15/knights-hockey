@@ -7,9 +7,15 @@ import { useAuth } from '../auth';
 import { LeaderCard } from '../components/LeaderCard';
 import { TEAM } from '../config';
 import { Crest } from '../components/Crest';
-import { OppBadge } from '../components/OppBadge';
+import { OppBadge, useOpponent } from '../components/OppBadge';
+import type { Game } from '../../../shared/types';
 import { STRIP } from '../photos';
 import { HypeBackdrop, HypeModal } from '../components/HypeVideo';
+
+function Opp({ g }: { g: Game }) {
+  const o = useOpponent(g);
+  return <span className="mu-team"><OppBadge name={o.name} logoUrl={o.logoUrl} /><b>{o.name}</b></span>;
+}
 
 export default function Home() {
   const { data } = useData();
@@ -41,8 +47,8 @@ export default function Home() {
               <p className="eyebrow dark">Next game · {fmtDate(next.date, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
               <div className="mu-teams">
                 <span className="mu-team"><Crest size={72} /><b>{TEAM.name}</b></span>
-                <span className="mu-vs">{next.home ? 'VS' : '@'}<small>{fmtTime(next.date)}</small></span>
-                <span className="mu-team"><OppBadge name={next.opponent} /><b>{next.opponent}</b></span>
+                <span className="mu-vs">VS<small>{fmtTime(next.date)}</small></span>
+                <Opp g={next} />
               </div>
               <p className="mu-foot"><span>{next.location}</span>{isMember ? <span className="tag">{rsvpFor(data!.checkins, next.id).ins.length} IN</span> : <span className="go">Game details →</span>}</p>
             </Link>
@@ -52,7 +58,7 @@ export default function Home() {
               <div className="mu-teams">
                 <span className="mu-team"><Crest size={72} /><b>{TEAM.name}</b></span>
                 <span className="mu-vs score">{last.ourScore}–{last.theirScore}</span>
-                <span className="mu-team"><OppBadge name={last.opponent} /><b>{last.opponent}</b></span>
+                <Opp g={last} />
               </div>
             </Link>
           ) : null}

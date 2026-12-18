@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { opponentOf } from '../../../shared/teams';
 import { Link, useParams } from 'react-router-dom';
 import type { Player, TaggedPhoto } from '../../../shared/types';
 import { useData } from '../DataContext';
@@ -62,7 +63,7 @@ export default function PlayerPage() {
             <thead><tr><th>Date</th><th className="l">Opponent</th><th>Result</th>{isG ? <><th>SA</th><th>GA</th><th>SV%</th></> : <><th>G</th><th>A</th><th>PTS</th><th>SOG</th><th>PIM</th></>}</tr></thead>
             <tbody>{log.map(({ game, line }) => {
               const r = resultOf(game)!;
-              return <tr key={game.id}><td>{fmtDate(game.date)}</td><td className="l"><Link to={`/game/${game.id}`}>{game.home ? 'vs' : '@'} {game.opponent}</Link></td><td>{r.label} {game.ourScore}-{game.theirScore}</td>
+              return <tr key={game.id}><td>{fmtDate(game.date)}</td><td className="l"><Link to={`/game/${game.id}`}>vs {opponentOf(game, data!.teams).name}</Link></td><td>{r.label} {game.ourScore}-{game.theirScore}</td>
                 {isG ? <><td>{line!.sa ?? 0}</td><td>{line!.ga ?? 0}</td><td>{line!.sa ? pct(((line!.sa) - (line!.ga ?? 0)) / line!.sa) : '–'}</td></>
                   : <><td>{line!.g ?? 0}</td><td>{line!.a ?? 0}</td><td>{(line!.g ?? 0) + (line!.a ?? 0)}</td><td>{line!.sog ?? 0}</td><td>{line!.pim ?? 0}</td></>}</tr>;
             })}</tbody></table></div></section>

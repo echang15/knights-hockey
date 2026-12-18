@@ -84,7 +84,7 @@ export class KnightsStack extends Stack {
     const integration = new HttpLambdaIntegration('Lambda', fn);
     const jwt = new HttpJwtAuthorizer('Jwt', `https://cognito-idp.${this.region}.amazonaws.com/${pool.userPoolId}`, { jwtAudience: [client.userPoolClientId] });
     // Public reads: an explicit list, so a new private route can never be exposed by a catch-all GET.
-    for (const c of ['players', 'games', 'posts', 'seasonstats', 'honors', 'history']) api.addRoutes({ path: `/api/${c}`, methods: [HttpMethod.GET], integration });
+    for (const c of ['players', 'teams', 'games', 'posts', 'seasonstats', 'honors', 'history']) api.addRoutes({ path: `/api/${c}`, methods: [HttpMethod.GET], integration });
     // The gallery is public to view; adding, tagging and deleting photos needs a token (admins, checked in the Lambda).
     api.addRoutes({ path: '/api/gallery/{proxy+}', methods: [HttpMethod.GET], integration });
     // Player availability (check-in) is internal: reading and writing both need a token; the Lambda checks the group.

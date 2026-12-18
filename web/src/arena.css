@@ -145,3 +145,12 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .club-banner .banner-title{font-size:16px;margin-top:6px}
 .club-banner .banner-title a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
 .club-banner .banner-title a:hover{color:var(--gold);border-color:var(--gold)}
+
+/* opponent logos: uploaded logos sit on a white disc; others keep the monogram */
+.opp-badge.logo{background:#fff;overflow:hidden;padding:0}
+.opp-badge.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.game-row .vs{display:flex;align-items:center;gap:12px;min-width:0}
+.game-row .vs .opp-badge{border-width:2px;font-size:12px!important}
+.game-row .vs-txt{min-width:0}
+.team-row{display:inline-flex;align-items:center;gap:10px}
+.team-row .opp-badge{border-width:2px;font-size:13px!important}
