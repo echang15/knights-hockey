@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import type { Game, GoalieLine, Member, Player, Post, Team } from '../../../shared/types';
+import type { Game, GoalieLine, Member, Player, Post, SkaterLine, Team } from '../../../shared/types';
 import { useData } from '../DataContext';
 import { signOut, useAuth } from '../auth';
 import { inviteMember, listMembers, newId, remove, removeMember, save, setMemberPlayer, uploadPhoto } from '../api';
@@ -132,6 +132,7 @@ function Games() {
 
 function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Player[]; onSave: (g: Game) => void; onCancel: () => void }) {
   const [status, setStatus] = useState(game.status);
+  const [decision, setDecision] = useState<NonNullable<Game['decision']>>(game.decision ?? 'REG');
   const { data } = useData();
   // active players (and anyone already in this box score), checked-in players first
   const rows = scoringRoster(players, game, data?.checkins ?? []);
@@ -139,7 +140,13 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
   const inIds = rows.filter((r) => r.status === 'in').map((r) => r.player.id);
   const dressed = new Set(defaultPlayed(stored ?? game, inIds));
   const netminders = rows.map((r) => r.player).filter((p) => p.position === 'G' || p.altPosition === 'G');
-  const goalieLine = (id: string) => (stored ?? game).goalies?.find((g) => g.playerId === id) ?? (stored ?? game).lines?.find((l) => l.playerId === id);
+  const src = stored ?? game;
+  const goalieLine = (id: string): GoalieLine | undefined => src.goalies?.find((g) => g.playerId === id) ?? src.lines?.find((l) => l.playerId === id);
+  const skaterLine = (id: string) => src.skaters?.find((x) => x.playerId === id) ?? src.lines?.find((l) => l.playerId === id);
+  // who gets the W/L/OTL: as saved, else the goalie who faced the most shots, else the first goalie
+  const decisionGoalie = src.goalies?.find((g) => g.decision)?.playerId
+    ?? [...netminders].sort((a, b) => (goalieLine(b.id)?.sa ?? -1) - (goalieLine(a.id)?.sa ?? -1))[0]?.id;
+  const shootout = status === 'final' && decision === 'SO';
   const teams = data?.teams ?? [];
   // a game from before teams existed whose name matches no team keeps its text as an option
   const current = opponentOf(game, teams);
@@ -157,15 +164,24 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
     };
     if (status === 'final') {
       out.ourScore = num(f.get('our')) ?? 0; out.theirScore = num(f.get('their')) ?? 0;
-      out.decision = String(f.get('decision')) as Game['decision'];
+      out.decision = decision;
     }
     // plays come from the stored game (PlayPanel saves them as they're logged), never this form's older copy
     const plays = stored?.plays ?? game.plays ?? [];
     const played = f.getAll('played').map(String);
+    const pick = String(f.get('goalieDecision') ?? '');
     const goalies: GoalieLine[] = status === 'final'
-      ? netminders.map((p) => ({ playerId: p.id, sa: num(f.get(`${p.id}.sa`)), ga: num(f.get(`${p.id}.ga`)) })).filter((g) => g.sa !== undefined || g.ga !== undefined)
+      ? netminders.map((p): GoalieLine => ({
+          playerId: p.id, sa: num(f.get(`${p.id}.sa`)), ga: num(f.get(`${p.id}.ga`)),
+          ...(shootout && { soSA: num(f.get(`${p.id}.soSA`)), soGA: num(f.get(`${p.id}.soGA`)) }),
+          ...(pick === p.id && { decision: true, ...(!f.get(`${p.id}.shutout`) && { shutout: false }) }),
+        })).filter((g) => g.sa !== undefined || g.ga !== undefined || g.decision)
       : stored?.goalies ?? game.goalies ?? [];
-    Object.assign(out, { plays, played, goalies, lines: linesFromPlays(plays, played, goalies) });
+    const skaters: SkaterLine[] = rows.map((r) => r.player).filter((p) => p.position !== 'G').map((p) => ({
+      playerId: p.id, sog: num(f.get(`${p.id}.sog`)), ...(shootout && { soAtt: num(f.get(`${p.id}.soAtt`)), soG: num(f.get(`${p.id}.soG`)) }),
+    })).filter((x) => x.sog !== undefined || x.soAtt !== undefined || x.soG !== undefined);
+    const result = status === 'final' ? { our: out.ourScore!, their: out.theirScore!, decision } : undefined;
+    Object.assign(out, { plays, played, goalies, skaters, lines: linesFromPlays(plays, played, goalies, skaters, result) });
     onSave(out);
   };
   return (
@@ -185,25 +201,31 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
           <div className="row">
             <label>Knights score<input name="our" type="number" min="0" defaultValue={game.ourScore} required /></label>
             <label>Opponent score<input name="their" type="number" min="0" defaultValue={game.theirScore} required /></label>
-            <label>Decided in<select name="decision" defaultValue={game.decision ?? 'REG'}><option value="REG">Regulation</option><option value="OT">OT</option><option value="SO">Shootout</option></select></label>
+            <label>Decided in<select value={decision} onChange={(e) => setDecision(e.target.value as NonNullable<Game['decision']>)}><option value="REG">Regulation</option><option value="OT">OT</option><option value="SO">Shootout</option></select></label>
           </div>
           <label>Recap<textarea name="recap" rows={4} defaultValue={game.recap} /></label>
           <div className="goalie-fields"><h4>Goalies</h4>
             {netminders.length === 0 && <p className="muted">No goalies on the roster.</p>}
-            {netminders.map((p) => { const l = goalieLine(p.id); return (
+            {netminders.map((p) => { const l = goalieLine(p.id); const n = (k: keyof GoalieLine) => (typeof l?.[k] === 'number' ? (l[k] as number) : undefined); return (
               <div key={p.id} className="row"><span className="goalie-name">#{p.number} {p.name}</span>
-                <label>Shots against<input name={`${p.id}.sa`} type="number" min="0" inputMode="numeric" defaultValue={l?.sa} /></label>
-                <label>Goals against<input name={`${p.id}.ga`} type="number" min="0" inputMode="numeric" defaultValue={l?.ga} /></label></div>); })}
-            <small className="muted">Leave a goalie blank if they didn’t play.</small>
+                <label>Shots against<input name={`${p.id}.sa`} type="number" min="0" inputMode="numeric" defaultValue={n('sa')} /></label>
+                <label>Goals against<input name={`${p.id}.ga`} type="number" min="0" inputMode="numeric" defaultValue={n('ga')} /></label>
+                {shootout && <><label>SO attempts against<input name={`${p.id}.soSA`} type="number" min="0" inputMode="numeric" defaultValue={n('soSA')} /></label>
+                  <label>SO goals against<input name={`${p.id}.soGA`} type="number" min="0" inputMode="numeric" defaultValue={n('soGA')} /></label></>}
+                <label className="check"><span><input type="radio" name="goalieDecision" value={p.id} defaultChecked={p.id === decisionGoalie} /> Decision (W/L/OTL)</span></label>
+                <label className="check"><span><input type="checkbox" name={`${p.id}.shutout`} defaultChecked={l?.shutout !== false} /> Shutout if they allowed 0</span></label></div>); })}
+            <small className="muted">Leave a goalie blank if they didn’t play. The decision goalie gets the win, loss or OT loss from the final score.</small>
           </div>
         </>
       )}
       <PlayPanel game={game} />
       <fieldset className="played"><legend>Played</legend>
-        {rows.map(({ player: p, status: rsvp }) => (
-          <label key={p.id} className="check"><span><input type="checkbox" name="played" value={p.id} defaultChecked={dressed.has(p.id)} /> #{p.number} {p.name}{rsvp && <span className={`tag rsvp-${rsvp}`}>{rsvp === 'in' ? 'IN' : 'OUT'}</span>}{p.retired && <span className="tag">ALUM</span>}</span></label>
-        ))}
-        <small className="muted">Everyone ticked gets a game played. Checked-in players start ticked.</small>
+        <table className="played-table"><thead><tr><th>Played</th><th className="l">Player</th><th>SOG</th>{shootout && <><th>SO att</th><th>SO goals</th></>}</tr></thead>
+          <tbody>{rows.map(({ player: p, status: rsvp }) => { const l = skaterLine(p.id); const G = p.position === 'G'; const cell = (k: 'sog' | 'soAtt' | 'soG') => <td>{G ? null : <input name={`${p.id}.${k}`} type="number" min="0" inputMode="numeric" defaultValue={l?.[k]} aria-label={`${p.name} ${k}`} />}</td>; return (
+            <tr key={p.id}><td><input type="checkbox" name="played" value={p.id} defaultChecked={dressed.has(p.id)} aria-label={`${p.name} played`} /></td>
+              <td className="l">#{p.number} {p.name}{rsvp && <span className={`tag rsvp-${rsvp}`}>{rsvp === 'in' ? 'IN' : 'OUT'}</span>}{p.retired && <span className="tag">ALUM</span>}{G && <span className="tag">G</span>}</td>
+              {cell('sog')}{shootout && <>{cell('soAtt')}{cell('soG')}</>}</tr>); })}</tbody></table>
+        <small className="muted">Everyone ticked gets a game played. Checked-in players start ticked. Shots and shootout numbers are for skaters; goalie numbers go in Goalies above.</small>
       </fieldset>
       <div><button className="btn">Save game</button> <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button></div>
     </form>

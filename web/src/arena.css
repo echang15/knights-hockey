@@ -250,3 +250,18 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .tag.season-upcoming{background:var(--gold);color:var(--brand-xdk);border-color:var(--gold)}
 .tag.season-past{background:#e3e8e5;color:var(--muted)}
 .season-form small{display:block;margin:-4px 0 4px}
+
+/* play panel: period, goal types; played table */
+.period-pick{max-width:220px}
+.goal-flags{display:flex;flex-wrap:wrap;gap:6px 18px}
+.goal-flags .check{min-height:36px}
+.play-period{display:inline-block;min-width:34px;font:800 12px var(--cond);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tag.goal-tag{background:var(--gold);color:var(--brand-xdk);border-color:var(--gold);margin-left:6px}
+.played{display:block}
+.played-table{width:100%;border-collapse:collapse}
+.played-table th{font:800 12px var(--cond);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:4px 6px;text-align:center}
+.played-table th.l,.played-table td.l{text-align:left}
+.played-table td{padding:4px 6px;border-top:1px solid var(--line);text-align:center}
+.played-table input[type=number]{width:64px;min-height:36px;text-align:center}
+.played-table input[type=checkbox]{width:20px;height:20px}
+.goalie-fields .check{align-self:center}

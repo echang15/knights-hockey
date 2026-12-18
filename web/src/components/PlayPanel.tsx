@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { Game, Play, Player } from '../../../shared/types';
-import { INFRACTIONS, PENALTY_MINUTES, describePlay, linesFromPlays, playerGroups } from '../../../shared/plays';
+import type { Game, Period, Play, Player } from '../../../shared/types';
+import { INFRACTIONS, PENALTY_MINUTES, PERIODS, describePlay, goalTags, linesFromPlays, periodLabel, playerGroups, withSingleGwg } from '../../../shared/plays';
 import { newId, save } from '../api';
 import { useData } from '../DataContext';
 
@@ -31,6 +31,10 @@ export function PlayPanel({ game }: { game: Game }) {
   const { data, reload } = useData();
   const stored = data?.games.find((g) => g.id === game.id);
   const [type, setType] = useState<Play['type']>('goal');
+  // the period sticks between plays: set it once per period (starts at the last logged play's period, else the 1st)
+  const [period, setPeriod] = useState<Period>(() => [...(data?.games.find((g) => g.id === game.id)?.plays ?? [])].reverse().find((p) => p.period)?.period ?? '1');
+  const [flags, setFlags] = useState({ ppg: false, shg: false, gwg: false, gtg: false });
+  const flag = (k: keyof typeof flags, on: boolean) => setFlags((f) => ({ ...f, [k]: on, ...(on && k === 'ppg' && { shg: false }), ...(on && k === 'shg' && { ppg: false }) }));
   const [who, setWho] = useState('');
   const [a1, setA1] = useState('');
   const [a2, setA2] = useState('');
@@ -49,7 +53,8 @@ export function PlayPanel({ game }: { game: Game }) {
   const write = async (next: Play[]) => {
     const inIds = checkins.filter((c) => c.gameId === stored.id && c.status === 'in').map((c) => c.playerId);
     const played = defaultPlayed(stored, inIds);
-    await save('games', { ...stored, plays: next, played, lines: linesFromPlays(next, played, stored.goalies ?? []) });
+    const result = stored.status === 'final' && stored.ourScore != null && stored.theirScore != null ? { our: stored.ourScore, their: stored.theirScore, decision: stored.decision } : undefined;
+    await save('games', { ...stored, plays: next, played, lines: linesFromPlays(next, played, stored.goalies ?? [], stored.skaters ?? [], result) });
     await reload();
   };
   const run = async (fn: () => Promise<void>, after?: () => void) => {
@@ -59,10 +64,12 @@ export function PlayPanel({ game }: { game: Game }) {
   };
   const ready = type === 'goal' ? !!who : !!who && !!infraction;
   const add = () => {
+    const on = Object.fromEntries(Object.entries(flags).filter(([, v]) => v));
     const play: Play = type === 'goal'
-      ? { id: newId('pl'), type: 'goal', scorer: who, ...(a1 && { a1 }), ...(a1 && a2 && { a2 }) }
-      : { id: newId('pl'), type: 'penalty', player: who, infraction, minutes, servedBy: served || who };
-    run(() => write([...plays, play]), () => { setWho(''); setA1(''); setA2(''); setInfraction(''); setMinutes(2); setServed(''); });
+      ? { id: newId('pl'), type: 'goal', scorer: who, period, ...(a1 && { a1 }), ...(a1 && a2 && { a2 }), ...on }
+      : { id: newId('pl'), type: 'penalty', player: who, period, infraction, minutes, servedBy: served || who };
+    const next = play.type === 'goal' && play.gwg ? withSingleGwg([...plays, play], play.id) : [...plays, play];
+    run(() => write(next), () => { setWho(''); setA1(''); setA2(''); setInfraction(''); setMinutes(2); setServed(''); setFlags({ ppg: false, shg: false, gwg: false, gtg: false }); });
   };
   const removePlay = (p: Play) => { if (confirm('Remove this play?')) run(() => write(plays.filter((x) => x.id !== p.id))); };
 
@@ -71,12 +78,17 @@ export function PlayPanel({ game }: { game: Game }) {
       <h4>Add a play</h4>
       <div className="seg play-type">{(['goal', 'penalty'] as const).map((t) => (
         <button type="button" key={t} className={type === t ? 'on' : ''} onClick={() => setType(t)}>{t === 'goal' ? 'Goal' : 'Penalty'}</button>))}</div>
+      <label className="period-pick">Period<select value={period} onChange={(e) => setPeriod(e.target.value as Period)}>{PERIODS.map((p) => <option key={p} value={p}>{periodLabel(p)}</option>)}</select></label>
       {type === 'goal' ? (
+        <>
         <div className="row">
           <label>Scorer<PlayerSelect value={who} onChange={(v) => { setWho(v); if (v === a1) setA1(''); if (v === a2) setA2(''); }} groups={groups} /></label>
           <label>1st assist<PlayerSelect value={a1} onChange={(v) => { setA1(v); if (!v || v === a2) setA2(''); }} groups={groups} exclude={[who]} placeholder="- none -" /></label>
           <label>2nd assist<PlayerSelect value={a2} onChange={setA2} groups={groups} exclude={[who, a1]} placeholder="- none -" disabled={!a1} /></label>
         </div>
+        <div className="goal-flags">{([['gwg', 'Game-winning goal'], ['gtg', 'Game-tying goal'], ['ppg', 'Power-play goal'], ['shg', 'Shorthanded goal']] as const).map(([k, label]) => (
+          <label key={k} className="check"><span><input type="checkbox" checked={flags[k]} onChange={(e) => flag(k, e.target.checked)} /> {label}</span></label>))}</div>
+        </>
       ) : (
         <div className="row">
           <label>Player<PlayerSelect value={who} onChange={setWho} groups={groups} /></label>
@@ -90,7 +102,7 @@ export function PlayPanel({ game }: { game: Game }) {
       <ol className="play-log">
         {plays.length === 0 && <li className="muted">No plays logged yet.</li>}
         {plays.map((p) => (
-          <li key={p.id} className={`play ${p.type}`}><span>{describePlay(p, players)}</span>
+          <li key={p.id} className={`play ${p.type}`}><span><small className="play-period">{p.period ? periodLabel(p.period) : '—'}</small> {describePlay(p, players)}{goalTags(p).map((t) => <span key={t} className="tag goal-tag">{t}</span>)}</span>
             <button type="button" className="play-x" title="Remove this play" aria-label="Remove this play" disabled={busy} onClick={() => removePlay(p)}>✕</button></li>
         ))}
       </ol>
