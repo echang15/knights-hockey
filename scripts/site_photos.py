@@ -16,7 +16,7 @@ OUT = Path(__file__).resolve().parent.parent / 'web' / 'public' / 'site-photos'
 
 # page -> source photo number (knightschamps-N.jpg)
 PICKS = {
-    'home': 104, 'schedule': 14, 'stats': 72, 'roster': 18, 'alumni': 94, 'hall-of-fame': 110,
+    'schedule': 14, 'stats': 72, 'roster': 18, 'alumni': 94, 'hall-of-fame': 110,
     'honors': 121, 'about': 130, 'gallery': 33, 'news': 5,
     'strip-1': 4, 'strip-2': 20, 'strip-3': 32, 'strip-4': 53, 'strip-5': 88, 'strip-6': 90,
 }

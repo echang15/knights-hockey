@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../DataContext';
 import { currentSeason, finals, fmtDate, fmtTime, gamesIn, playerStats, ranked, record, rsvpFor } from '../stats';
@@ -7,11 +8,13 @@ import { LeaderCard } from '../components/LeaderCard';
 import { TEAM } from '../config';
 import { Crest } from '../components/Crest';
 import { OppBadge } from '../components/OppBadge';
-import { sitePhoto, STRIP } from '../photos';
+import { STRIP } from '../photos';
+import { HypeBackdrop, HypeModal } from '../components/HypeVideo';
 
 export default function Home() {
   const { data } = useData();
   const { isMember } = useAuth();
+  const [playing, setPlaying] = useState(false);
   const { games, players, posts } = data!;
   const seasonLabel = currentSeason(games);
   const season = gamesIn(games, seasonLabel); // record and leaders are for this season only
@@ -22,7 +25,8 @@ export default function Home() {
   const pts = ranked(skaters.filter((s) => s.pts > 0), (s) => s.pts, (a, b) => b.g - a.g);
   return (
     <>
-      <section className="hero has-photo" style={sitePhoto('home', '55% 25%')}>
+      <section className="hero has-video">
+        <HypeBackdrop onPlay={() => setPlaying(true)} />
         <div className="hero-in">
           <div className="hero-rec">
             <p className="eyebrow">{seasonLabel} season</p>
@@ -30,6 +34,7 @@ export default function Home() {
             <div className="hero-stats">
               {[['PTS', rec.pts], ['GF', rec.gf], ['GA', rec.ga], ['DIFF', (rec.gf - rec.ga > 0 ? '+' : '') + (rec.gf - rec.ga)]].map(([k, v]) => <span key={k}><b>{v}</b><small>{k}</small></span>)}
             </div>
+            <button type="button" className="watch" onClick={() => setPlaying(true)}><span className="watch-icon">▶</span> Watch the Knights intro</button>
           </div>
           {next ? (
             <Link to={`/game/${next.id}`} className="matchup">
@@ -53,6 +58,7 @@ export default function Home() {
           ) : null}
         </div>
       </section>
+      {playing && <HypeModal onClose={() => setPlaying(false)} />}
 
       <div className="grid2">
         <section>
