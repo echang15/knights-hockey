@@ -19,6 +19,15 @@ const bad: [string, unknown][] = [
   ['negative goalie SA', { ...ok, goalies: [{ playerId: 'g1', sa: -1 }] }],
 ];
 for (const [why, body] of bad) assert.equal(typeof validate('games', body), 'string', `should reject: ${why}`);
+// periods, goal flags, skater and goalie extras
+assert.equal(validate('games', { ...ok, plays: [{ ...goal, period: '2', ppg: true, gwg: true }, { ...pen, period: 'OT' }], skaters: [{ playerId: 'pa', sog: 3, soAtt: 1, soG: 0 }], goalies: [{ playerId: 'g1', sa: 20, ga: 2, soSA: 3, soGA: 1, decision: true, shutout: false }] }), null);
+for (const [why, body] of [
+  ['period 4', { ...ok, plays: [{ ...goal, period: '4' }] }],
+  ['ppg not a boolean', { ...ok, plays: [{ ...goal, ppg: 'yes' }] }],
+  ['negative skater SOG', { ...ok, skaters: [{ playerId: 'pa', sog: -1 }] }],
+  ['decision not a boolean', { ...ok, goalies: [{ playerId: 'g1', decision: 'x' }] }],
+] as const) assert.equal(typeof validate('games', body), 'string', `should reject: ${why}`);
+
 // seasons
 assert.equal(validate('seasons', { id: 's1', name: "Fall '26 / Winter '27", start: '2026-10-01' }), null);
 for (const [why, body] of [['empty name', { name: '  ', start: '2026-10-01' }], ['long name', { name: 'x'.repeat(61), start: '2026-10-01' }], ['bad start', { name: 'Spring', start: '2026-10' }]] as const)

@@ -61,6 +61,8 @@ function validatePlays(b: any): string | null {
     if (!Array.isArray(b.plays) || b.plays.length > MAX_PLAYS) return `plays must be a list (≤${MAX_PLAYS})`;
     for (const p of b.plays) {
       if (!p || typeof p.id !== 'string' || !ID.test(p.id)) return 'each play needs an id';
+      if (p.period !== undefined && !['1', '2', '3', 'OT'].includes(p.period)) return 'period must be 1, 2, 3 or OT';
+      if (['gwg', 'gtg', 'ppg', 'shg'].some((k) => p[k] !== undefined && typeof p[k] !== 'boolean')) return 'goal types must be true/false';
       if (p.type === 'goal') {
         if (typeof p.scorer !== 'string' || !ID.test(p.scorer) || !optId(p.a1) || !optId(p.a2)) return 'a goal needs a scorer (assists optional)';
       } else if (p.type === 'penalty') {
@@ -71,7 +73,9 @@ function validatePlays(b: any): string | null {
     }
   }
   if (b.played !== undefined && (!Array.isArray(b.played) || b.played.length > 100 || !b.played.every((x: unknown) => typeof x === 'string' && ID.test(x)))) return 'played must be a list of player ids';
-  if (b.goalies !== undefined && (!Array.isArray(b.goalies) || b.goalies.length > 4 || !b.goalies.every((g: any) => g && typeof g.playerId === 'string' && ID.test(g.playerId) && optCount(g.sa) && optCount(g.ga)))) return 'goalies must be player ids with whole-number SA/GA';
+  const optBool = (v: unknown) => v === undefined || typeof v === 'boolean';
+  if (b.goalies !== undefined && (!Array.isArray(b.goalies) || b.goalies.length > 4 || !b.goalies.every((g: any) => g && typeof g.playerId === 'string' && ID.test(g.playerId) && optCount(g.sa) && optCount(g.ga) && optCount(g.soSA) && optCount(g.soGA) && optBool(g.decision) && optBool(g.shutout)))) return 'goalies must be player ids with whole-number SA/GA';
+  if (b.skaters !== undefined && (!Array.isArray(b.skaters) || b.skaters.length > 100 || !b.skaters.every((x: any) => x && typeof x.playerId === 'string' && ID.test(x.playerId) && optCount(x.sog) && optCount(x.soAtt) && optCount(x.soG)))) return 'skaters must be player ids with whole-number SOG and shootout numbers';
   return null;
 }
 
