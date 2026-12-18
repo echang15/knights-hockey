@@ -73,7 +73,7 @@ function Featured({ s, players }: { s: HonorSection; players: Player[] }) {
 }
 
 /** Story cards: 2025 - "The Drought Ends" - story… - Credit */
-function Moments({ s, players }: { s: HonorSection; players: Player[] }) {
+export function Moments({ s, players }: { s: HonorSection; players: Player[] }) {
   return (
     <div className="moments">{s.entries.map((e, i) => {
       const t = /^\s*"([^"]+)"\s*-?\s*/.exec(e.text);
@@ -112,7 +112,8 @@ function YearList({ s, players }: { s: HonorSection; players: Player[] }) {
 export default function Honors() {
   const { data } = useData();
   const { isAdmin } = useAuth();
-  const { honors, players } = data!;
+  const { players } = data!;
+  const honors = data!.honors.filter((s) => s.style !== 'moments'); // story cards have their own tab (Great Moments)
   const banners = honors.filter((s) => s.style === 'banners');
   const render = (s: HonorSection) => s.style === 'banners' ? <Banners s={s} /> : s.style === 'clubs' ? <ClubBanners s={s} players={players} /> : s.style === 'featured' ? <Featured s={s} players={players} /> : s.style === 'moments' ? <Moments s={s} players={players} /> : <YearList s={s} players={players} />;
 

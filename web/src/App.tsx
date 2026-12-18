@@ -11,6 +11,7 @@ import Roster from './pages/Roster';
 import HallOfFame from './pages/HallOfFame';
 import Alumni from './pages/Alumni';
 import Honors from './pages/Honors';
+import GreatMoments from './pages/GreatMoments';
 import About from './pages/About';
 import { HISTORY_PAGES } from './components/HistoryNav';
 import PlayerPage from './pages/PlayerPage';
@@ -54,6 +55,7 @@ export default function App() {
             <Route path="/game/:id" element={<GamePage />} />
             <Route path="/roster" element={<Roster />} />
             <Route path="/hall-of-fame" element={<HallOfFame />} />
+            <Route path="/moments" element={<GreatMoments />} />
             <Route path="/alumni" element={<Alumni />} />
             <Route path="/honors" element={<Honors />} />
             <Route path="/about" element={<About />} />
@@ -72,7 +74,7 @@ export default function App() {
       <footer>
         <div className="foot-in">
           <div className="foot-brand"><Crest size={64} /><span><b>{TEAM.name}</b><small>{TEAM.full}</small><InstagramLink label className="foot-social" size={18} /></span></div>
-          <nav className="foot-nav">{[['/schedule', 'Schedule'], ['/roster', 'Roster'], ['/stats', 'Stats'], ['/about', 'About'], ['/honors', 'Honors'], ['/hall-of-fame', 'Hall of Fame'], ['/alumni', 'Alumni'], ['/blog', 'News'], ['/gallery', 'Gallery']].map(([to, l]) => <Link key={to} to={to}>{l}</Link>)}</nav>
+          <nav className="foot-nav">{[['/schedule', 'Schedule'], ['/roster', 'Roster'], ['/stats', 'Stats'], ['/about', 'About'], ['/honors', 'Honors'], ['/hall-of-fame', 'Hall of Fame'], ['/moments', 'Great Moments'], ['/alumni', 'Alumni'], ['/blog', 'News'], ['/gallery', 'Gallery']].map(([to, l]) => <Link key={to} to={to}>{l}</Link>)}</nav>
           <span className="foot-links">
             {isLocalDev() && <label className="devrole">DEV role <select value={auth.role} onChange={(e) => setDevRole(e.target.value as 'guest' | 'player' | 'admin')}><option>guest</option><option>player</option><option>admin</option></select></label>}
             {auth.isMember ? <><span>{auth.email}</span> <button className="linklike" onClick={signOut}>Sign out</button></> : <Link to="/login">Member sign-in</Link>}
