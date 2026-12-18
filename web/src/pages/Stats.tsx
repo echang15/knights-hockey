@@ -59,17 +59,17 @@ export default function Stats() {
       </div>
 
       <h3 className="sect">Points leaderboard</h3>
-      <div className="scroll"><table className="board"><thead><tr><th>Rk</th><th>Player</th><th>GP</th><th>G</th><th>A</th><th>PTS</th><th>P/GP</th></tr></thead>
+      <div className="scroll"><table className="board"><thead><tr><th>Rk</th><th className="l">Player</th><th>GP</th><th>G</th><th>A</th><th>PTS</th><th>P/GP</th></tr></thead>
         <tbody>{pointsBoard.map((r) => <tr key={r.player.id} className={r.rank === 1 ? 'first' : ''}><td className="rk">{r.tied ? 'T' : ''}{r.rank}</td>
           <td className="l"><Link className="pl" to={`/player/${r.player.id}`}><Avatar player={r.player} size={34} /><span><b>{r.player.name}</b><small>#{r.player.number} · {r.player.position}</small></span></Link>{r.player.retired && <span className="tag">ALUM</span>}</td>
           <td>{r.gp}</td><td>{r.g}</td><td>{r.a}</td><td><b>{r.pts}</b></td><td>{r.gp ? (r.pts / r.gp).toFixed(2) : '–'}</td></tr>)}</tbody></table></div>
 
       <h3 className="sect">All skaters <small className="muted">(click a column to sort)</small></h3>
-      <div className="scroll"><table><thead><tr><th>#</th><th>Player</th><th>Pos</th>{sk.th('gp', 'GP')}{sk.th('g', 'G')}{sk.th('a', 'A')}{sk.th('pts', 'PTS')}{sk.th('sog', 'SOG')}{sk.th('shPct', 'SH%')}{sk.th('pim', 'PIM')}</tr></thead>
+      <div className="scroll"><table><thead><tr><th>#</th><th className="l">Player</th><th>Pos</th>{sk.th('gp', 'GP')}{sk.th('g', 'G')}{sk.th('a', 'A')}{sk.th('pts', 'PTS')}{sk.th('sog', 'SOG')}{sk.th('shPct', 'SH%')}{sk.th('pim', 'PIM')}</tr></thead>
         <tbody>{sk.sorted.map((s) => <tr key={s.player.id}><td>{s.player.number}</td><td className="l"><Link className="pl" to={`/player/${s.player.id}`}><Avatar player={s.player} size={28} />{s.player.name}</Link>{s.player.retired && <span className="tag">ALUM</span>}</td><td>{s.player.position}</td><td>{s.gp}</td><td>{s.g}</td><td>{s.a}</td><td><b>{s.pts}</b></td><td>{s.sog}</td><td>{pct(s.shPct)}</td><td>{s.pim}</td></tr>)}</tbody></table></div>
 
       <h3 className="sect">Goalies</h3>
-      <div className="scroll"><table><thead><tr><th>#</th><th>Player</th>{gl.th('gp', 'GP')}{gl.th('sa', 'SA')}{gl.th('ga', 'GA')}{gl.th('sv', 'SV')}{gl.th('svPct', 'SV%')}{gl.th('gaa', 'GAA')}</tr></thead>
+      <div className="scroll"><table><thead><tr><th>#</th><th className="l">Player</th>{gl.th('gp', 'GP')}{gl.th('sa', 'SA')}{gl.th('ga', 'GA')}{gl.th('sv', 'SV')}{gl.th('svPct', 'SV%')}{gl.th('gaa', 'GAA')}</tr></thead>
         <tbody>{gl.sorted.map((s) => <tr key={s.player.id}><td>{s.player.number}</td><td className="l"><Link className="pl" to={`/player/${s.player.id}`}><Avatar player={s.player} size={28} />{s.player.name}</Link>{s.player.retired && <span className="tag">ALUM</span>}</td><td>{s.gp}</td><td>{s.sa}</td><td>{s.ga}</td><td>{s.sv}</td><td><b>{pct(s.svPct)}</b></td><td>{s.gaa.toFixed(2)}</td></tr>)}</tbody></table></div>
     </>
   );

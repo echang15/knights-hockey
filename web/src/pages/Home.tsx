@@ -5,12 +5,15 @@ import { GameRow } from '../components/GameRow';
 import { useAuth } from '../auth';
 import { LeaderCard } from '../components/LeaderCard';
 import { TEAM } from '../config';
+import { Crest } from '../components/Crest';
+import { OppBadge } from '../components/OppBadge';
 
 export default function Home() {
   const { data } = useData();
   const { isMember } = useAuth();
   const { games, players, posts } = data!;
-  const season = gamesIn(games, currentSeason(games)); // record and leaders are for this season only
+  const seasonLabel = currentSeason(games);
+  const season = gamesIn(games, seasonLabel); // record and leaders are for this season only
   const rec = record(season);
   const next = games.find((g) => g.status === 'scheduled');
   const last = finals(games).at(-1);
@@ -19,20 +22,35 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <div>
-          <p className="eyebrow">{TEAM.full}</p>
-          <h1>{rec.w}-{rec.l}-{rec.otl}</h1>
-          <p className="muted">{rec.pts} PTS · {rec.gf} GF · {rec.ga} GA</p>
+        <div className="hero-in">
+          <div className="hero-rec">
+            <p className="eyebrow">{seasonLabel} season</p>
+            <h1>{rec.w}-{rec.l}-{rec.otl}</h1>
+            <div className="hero-stats">
+              {[['PTS', rec.pts], ['GF', rec.gf], ['GA', rec.ga], ['DIFF', (rec.gf - rec.ga > 0 ? '+' : '') + (rec.gf - rec.ga)]].map(([k, v]) => <span key={k}><b>{v}</b><small>{k}</small></span>)}
+            </div>
+          </div>
+          {next ? (
+            <Link to={`/game/${next.id}`} className="matchup">
+              <p className="eyebrow dark">Next game · {fmtDate(next.date, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+              <div className="mu-teams">
+                <span className="mu-team"><Crest size={72} /><b>{TEAM.name}</b></span>
+                <span className="mu-vs">{next.home ? 'VS' : '@'}<small>{fmtTime(next.date)}</small></span>
+                <span className="mu-team"><OppBadge name={next.opponent} /><b>{next.opponent}</b></span>
+              </div>
+              <p className="mu-foot"><span>{next.location}</span>{isMember ? <span className="tag">{rsvpFor(data!.checkins, next.id).ins.length} IN</span> : <span className="go">Game details →</span>}</p>
+            </Link>
+          ) : last ? (
+            <Link to={`/game/${last.id}`} className="matchup">
+              <p className="eyebrow dark">Last game · Final</p>
+              <div className="mu-teams">
+                <span className="mu-team"><Crest size={72} /><b>{TEAM.name}</b></span>
+                <span className="mu-vs score">{last.ourScore}–{last.theirScore}</span>
+                <span className="mu-team"><OppBadge name={last.opponent} /><b>{last.opponent}</b></span>
+              </div>
+            </Link>
+          ) : null}
         </div>
-        {next && (
-          <Link to={`/game/${next.id}`} className="card next">
-            <p className="eyebrow">Next game</p>
-            <h2>{next.home ? 'vs' : '@'} {next.opponent}</h2>
-            <p>{fmtDate(next.date, { weekday: 'long', month: 'long', day: 'numeric' })} · {fmtTime(next.date)}</p>
-            <p className="muted">{next.location}</p>
-            {isMember && <p><span className="tag">{rsvpFor(data!.checkins, next.id).ins.length} IN</span> <span className="muted">tap to check in / out</span></p>}
-          </Link>
-        )}
       </section>
 
       <div className="grid2">
@@ -53,7 +71,7 @@ export default function Home() {
 
       {posts.length > 0 && (
         <section>
-          <h3 className="sect">From the blog</h3>
+          <h3 className="sect">Latest news</h3>
           <div className="posts">
             {posts.slice(0, 3).map((p) => (
               <Link key={p.id} to={`/blog/${p.id}`} className="card post">

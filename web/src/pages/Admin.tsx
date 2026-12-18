@@ -145,7 +145,7 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
             <label>Decided in<select name="decision" defaultValue={game.decision ?? 'REG'}><option value="REG">Regulation</option><option value="OT">OT</option><option value="SO">Shootout</option></select></label>
           </div>
           <label>Recap<textarea name="recap" rows={4} defaultValue={game.recap} /></label>
-          <table className="entry"><thead><tr><th>Player</th><th>G</th><th>A</th><th>SOG</th><th>PIM</th><th>SA</th><th>GA</th></tr></thead><tbody>
+          <table className="entry"><thead><tr><th className="l">Player</th><th>G</th><th>A</th><th>SOG</th><th>PIM</th><th>SA</th><th>GA</th></tr></thead><tbody>
             {players.map((p) => {
               const l = game.lines?.find((x) => x.playerId === p.id); const G = p.position === 'G';
               const cell = (k: keyof StatLine, on: boolean) => <td>{on ? <input name={`${p.id}.${k}`} type="number" min="0" defaultValue={l?.[k]} /> : null}</td>;

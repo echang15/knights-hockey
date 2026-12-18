@@ -67,10 +67,10 @@ export default function ImportHistory() {
           <p>
             <b>{plan.batch.seasonStats.length}</b> season line{plan.batch.seasonStats.length === 1 ? '' : 's'} ·{' '}
             <b>{plan.newPlayers.length}</b> new player{plan.newPlayers.length === 1 ? '' : 's'}{plan.newPlayers.length > 0 && <> ({plan.newPlayers.filter((p) => p.retired).length} as alumni)</>}
-            {plan.errors > 0 && <> · <b style={{ color: '#ffb4b4' }}>{plan.errors} problem{plan.errors === 1 ? '' : 's'} to fix first</b></>}
+            {plan.errors > 0 && <> · <b className="err-text">{plan.errors} problem{plan.errors === 1 ? '' : 's'} to fix first</b></>}
           </p>
           <div className="scroll import-preview"><table className="entry">
-            <thead><tr><th>Row</th><th>Player</th><th>#</th><th>Pos</th><th>Season</th><th>GP</th><th>G</th><th>A</th><th>PIM</th><th>SOG</th>{isGoalieCol && <><th>SA</th><th>GA</th></>}<th>Notes</th></tr></thead>
+            <thead><tr><th>Row</th><th className="l">Player</th><th>#</th><th>Pos</th><th>Season</th><th>GP</th><th>G</th><th>A</th><th>PIM</th><th>SOG</th>{isGoalieCol && <><th>SA</th><th>GA</th></>}<th>Notes</th></tr></thead>
             <tbody>{plan.rows.map((r) => (
               <tr key={r.line} className={r.errors.length ? 'bad' : r.isNew ? 'new' : ''}>
                 <td>{r.line}</td><td className="l">{r.name || '—'}{r.isNew && <span className="tag">NEW</span>}</td><td>{r.number ?? ''}</td><td>{r.position ?? ''}</td><td>{r.season ?? ''}</td>

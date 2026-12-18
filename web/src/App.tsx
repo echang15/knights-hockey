@@ -26,12 +26,15 @@ export default function App() {
     <>
       {data && <Ticker games={data.games} />}
       <header className="nav">
-        <Link to="/" className="brand"><Crest size={64} /><span><b>{TEAM.name}</b><small>{TEAM.full}</small></span></Link>
-        <nav>
-          {[['/', 'Home'], ['/schedule', 'Schedule'], ['/roster', 'Roster'], ['/stats', 'Stats'], ['/blog', 'Blog'], ...(auth.isMember ? [['/gallery', 'Gallery']] : [])].map(([to, l]) => (
-            <NavLink key={to} to={to} end={to === '/'}>{l}</NavLink>
-          ))}
-        </nav>
+        <div className="nav-in">
+          <Link to="/" className="brand"><Crest size={58} /><span><b>{TEAM.name}</b><small>{TEAM.full}</small></span></Link>
+          <nav>
+            {[['/', 'Home'], ['/schedule', 'Schedule'], ['/roster', 'Roster'], ['/stats', 'Stats'], ['/blog', 'News'], ...(auth.isMember ? [['/gallery', 'Gallery']] : [])].map(([to, l]) => (
+              <NavLink key={to} to={to} end={to === '/'}>{l}</NavLink>
+            ))}
+          </nav>
+          <span className="nav-cta">{auth.isAdmin ? <Link to="/admin">Admin</Link> : !auth.isMember && <Link to="/login">Sign in</Link>}</span>
+        </div>
       </header>
       <main>
         {error && <p className="error">Couldn’t load data: {error}</p>}
@@ -55,12 +58,16 @@ export default function App() {
         )}
       </main>
       <footer>
-        <span>© {new Date().getFullYear()} {TEAM.full}</span>
-        <span className="foot-links">
-          {isLocalDev() && <label className="devrole">DEV role <select value={auth.role} onChange={(e) => setDevRole(e.target.value as 'guest' | 'player' | 'admin')}><option>guest</option><option>player</option><option>admin</option></select></label>}
-          {auth.isMember ? <><span className="muted">{auth.email}</span> <button className="linklike" onClick={signOut}>Sign out</button></> : <Link to="/login">Member sign-in</Link>}
-          {auth.isAdmin && <Link to="/admin">Admin</Link>}
-        </span>
+        <div className="foot-in">
+          <div className="foot-brand"><Crest size={64} /><span><b>{TEAM.name}</b><small>{TEAM.full}</small></span></div>
+          <nav className="foot-nav">{[['/schedule', 'Schedule'], ['/roster', 'Roster'], ['/stats', 'Stats'], ['/blog', 'News']].map(([to, l]) => <Link key={to} to={to}>{l}</Link>)}</nav>
+          <span className="foot-links">
+            {isLocalDev() && <label className="devrole">DEV role <select value={auth.role} onChange={(e) => setDevRole(e.target.value as 'guest' | 'player' | 'admin')}><option>guest</option><option>player</option><option>admin</option></select></label>}
+            {auth.isMember ? <><span>{auth.email}</span> <button className="linklike" onClick={signOut}>Sign out</button></> : <Link to="/login">Member sign-in</Link>}
+            {auth.isAdmin && <Link to="/admin">Admin</Link>}
+          </span>
+        </div>
+        <p className="copy">© {new Date().getFullYear()} {TEAM.full}</p>
       </footer>
     </>
   );

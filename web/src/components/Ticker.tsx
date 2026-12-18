@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Game } from '../../../shared/types';
 import { finals, fmtDate, fmtTime, resultOf } from '../stats';
+import { TEAM } from '../config';
 
 export function Ticker({ games }: { games: Game[] }) {
   const past = finals(games).slice(-4);
@@ -8,14 +9,15 @@ export function Ticker({ games }: { games: Game[] }) {
   const shown = [...past, ...next];
   if (!shown.length) return null;
   return (
-    <div className="ticker">
+    <div className="ticker"><span className="tick-label">Scores</span>
       {shown.map((g) => {
         const r = resultOf(g);
         return (
           <Link key={g.id} to={`/game/${g.id}`} className="tick">
-            <small>{fmtDate(g.date)}{r ? ` · FINAL${r.suffix}` : ` · ${fmtTime(g.date)}`}</small>
-            <span className={r?.win ? 'win' : ''}>KNT {r ? g.ourScore : ''}</span>
-            <span>{g.home ? 'vs' : '@'} {g.opponent.slice(0, 14)} {r ? g.theirScore : ''}</span>
+            <small>{r ? `Final${r.suffix}` : `${fmtDate(g.date)} · ${fmtTime(g.date)}`}</small>
+            <span className={`tt ${r ? (r.win ? 'won' : 'lost') : ''}`}><i>{TEAM.short}</i><b>{r ? g.ourScore : ''}</b></span>
+            <span className={`tt ${r ? (r.win ? 'lost' : 'won') : ''}`}><i>{g.home ? 'vs ' : '@ '}{g.opponent}</i><b>{r ? g.theirScore : ''}</b></span>
+            {r && <small>{fmtDate(g.date)}</small>}
           </Link>
         );
       })}

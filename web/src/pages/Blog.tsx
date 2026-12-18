@@ -7,7 +7,7 @@ export default function Blog() {
   const { data } = useData();
   return (
     <>
-      <h1 className="page">Blog</h1>
+      <h1 className="page">News</h1>
       {data!.posts.length === 0 && <p className="muted">No posts yet.</p>}
       <div className="posts">{data!.posts.map((p) => (
         <Link key={p.id} to={`/blog/${p.id}`} className="card post">
@@ -24,7 +24,7 @@ export function PostPage() {
   if (!p) return <p>Post not found. <Link to="/blog">Back</Link></p>;
   return (
     <article className="article">
-      <Link to="/blog" className="more">← Blog</Link>
+      <Link to="/blog" className="more">← News</Link>
       <h1>{p.title}</h1>
       <p className="muted">{fmtDate(p.date, D)} · {p.author}{p.tags?.length ? ` · ${p.tags.map((t) => '#' + t).join(' ')}` : ''}</p>
       {p.body.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)}

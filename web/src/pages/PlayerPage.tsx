@@ -21,8 +21,8 @@ export default function PlayerPage() {
   return (
     <>
       <Link to="/roster" className="more">← Roster</Link>
-      <div className="bio-hero card">
-        {p.photoUrl ? <img className="bio-photo" src={p.photoUrl} alt={p.name} /> : <div className="bio-photo ph"><Avatar player={p} size={160} /></div>}
+      <div className="bio-hero" data-num={p.number}>
+        {p.photoUrl ? <img className="bio-photo" src={p.photoUrl} alt={p.name} /> : <div className="bio-photo ph"><img src="/logo.png" alt="" onError={(e) => (e.currentTarget.style.display = 'none')} /></div>}
         <div>
           <span className="bio-num">#{p.number}</span>
           <h1>{p.name}{p.retired && <span className="tag">ALUM{p.retiredYear ? ` ${p.retiredYear}` : ''}</span>}</h1>
@@ -45,7 +45,7 @@ export default function PlayerPage() {
       {log.length > 0 && (
         <section><h3 className="sect">Game log</h3>
           <div className="scroll"><table>
-            <thead><tr><th>Date</th><th>Opponent</th><th>Result</th>{isG ? <><th>SA</th><th>GA</th><th>SV%</th></> : <><th>G</th><th>A</th><th>PTS</th><th>SOG</th><th>PIM</th></>}</tr></thead>
+            <thead><tr><th>Date</th><th className="l">Opponent</th><th>Result</th>{isG ? <><th>SA</th><th>GA</th><th>SV%</th></> : <><th>G</th><th>A</th><th>PTS</th><th>SOG</th><th>PIM</th></>}</tr></thead>
             <tbody>{log.map(({ game, line }) => {
               const r = resultOf(game)!;
               return <tr key={game.id}><td>{fmtDate(game.date)}</td><td className="l"><Link to={`/game/${game.id}`}>{game.home ? 'vs' : '@'} {game.opponent}</Link></td><td>{r.label} {game.ourScore}-{game.theirScore}</td>
