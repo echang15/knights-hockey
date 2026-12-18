@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useData } from '../DataContext';
 import { Avatar } from '../components/Avatar';
-import { playerStats } from '../stats';
 
 /** Large headshot at the top of a roster card; players without one get a same-size placeholder so cards line up. */
 function Photo({ p }: { p: Parameters<typeof Avatar>[0]['player'] }) {
@@ -15,13 +14,6 @@ export default function Roster() {
   const { data } = useData();
   const active = data!.players.filter((p) => !p.retired);
   const retired = data!.players.filter((p) => p.retired);
-  const { skaters, goalies } = playerStats(retired, data!.games, data!.seasonStats);
-  const career = (id: string) => {
-    const s = skaters.find((x) => x.player.id === id), g = goalies.find((x) => x.player.id === id);
-    if (s) return `${s.gp} GP · ${s.g} G · ${s.a} A · ${s.pts} PTS`;
-    if (g) return `${g.gp} GP · ${g.svPct ? g.svPct.toFixed(3).replace(/^0/, '') : '.000'} SV% · ${g.gaa.toFixed(2)} GAA`;
-    return '';
-  };
   return (
     <>
       <h1 className="page">Roster</h1>
@@ -36,12 +28,10 @@ export default function Roster() {
         ) : null;
       })}
       {retired.length > 0 && (
-        <section><h3 className="sect">Alumni / Retired</h3>
-          <div className="cards">{retired.map((p) => (
-            <Link key={p.id} to={`/player/${p.id}`} className="card player alumni"><Photo p={p} /><span className="num">{p.number}</span><b>{p.name}</b>
-              <small>{p.position}{p.retiredYear ? ` · Retired ${p.retiredYear}` : ''}</small>
-              <small className="career">Career: {career(p.id)}</small></Link>
-          ))}</div></section>
+        <Link to="/hall-of-fame" className="card hof-teaser">
+          <span><p className="eyebrow dark">Alumni</p><b>Hall of Fame</b><small className="muted">{retired.length} retired player{retired.length === 1 ? '' : 's'} · career stats and classes</small></span>
+          <span className="go">View →</span>
+        </Link>
       )}
     </>
   );

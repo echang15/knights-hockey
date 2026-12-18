@@ -39,6 +39,10 @@ In **Admin → players → Edit**, choose a photo plus optional hometown, height
 
 The **Stats** page has a season picker (current season, each past season, and All-time). Player pages show career totals plus a season-by-season table. The home page record and leaders cover the current season. Seasons start in August; change `SEASON_START_MONTH` in `web/src/config.ts` if yours start in a different month.
 
+## Hall of Fame
+
+`/hall-of-fame` (in the main menu) honors every retired player: alumni career leaders (points, goals, games played, save %), then each alum grouped into a **Class of <retired year>** with their years with the team and career totals (game box scores plus imported seasons). A player shows up here as soon as they're marked **Retired / alumni** in Admin → players, or are created as an alumnus by a history import. The Roster page links here instead of listing alumni.
+
 ## Game check-in (player availability, members only)
 
 Purely internal, so coaches know who is coming and can set lines and defensive pairings — it has nothing to do with fans. On an upcoming game's page, signed-in members (players, families, admins) pick a **roster player** from a dropdown and mark them **In** or **Out**. The page shows **In / Out / No response** columns grouped by forwards, defense and goalies, with a tally per position (e.g. `9/12 Forwards`, `5/6 Defense`, `1/2 Goalies`).

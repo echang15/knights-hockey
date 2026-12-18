@@ -20,7 +20,7 @@ export default function PlayerPage() {
   const facts = [p.position === 'F' ? 'Forward' : p.position === 'D' ? 'Defense' : 'Goalie', p.shoots && `Shoots ${p.shoots}`, p.grade, p.hometown, p.height, p.weight].filter(Boolean) as string[];
   return (
     <>
-      <Link to="/roster" className="more">← Roster</Link>
+      <Link to={p.retired ? '/hall-of-fame' : '/roster'} className="more">← {p.retired ? 'Hall of Fame' : 'Roster'}</Link>
       <div className="bio-hero" data-num={p.number}>
         {p.photoUrl ? <img className="bio-photo" src={p.photoUrl} alt={p.name} /> : <div className="bio-photo ph"><img src="/logo.png" alt="" onError={(e) => (e.currentTarget.style.display = 'none')} /></div>}
         <div>

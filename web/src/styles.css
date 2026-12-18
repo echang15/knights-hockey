@@ -43,7 +43,7 @@ code{background:#e6ebe8;padding:1px 5px;border-radius:3px;font-size:.9em}
 .brand b{font-size:32px;font-weight:900;letter-spacing:.04em}.brand small{color:#bfe0cd;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-top:3px}
 .brand img,.crest-img{object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .nav nav{display:flex;gap:2px;flex:1;flex-wrap:wrap}
-.nav nav a{position:relative;color:#e6f3eb;font:700 18px var(--cond);text-transform:uppercase;letter-spacing:.07em;padding:20px 14px}
+.nav nav a{position:relative;white-space:nowrap;color:#e6f3eb;font:700 18px var(--cond);text-transform:uppercase;letter-spacing:.07em;padding:20px 14px}
 .nav nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:-4px;height:4px;background:#fff;transform:scaleX(0);transition:transform .18s}
 .nav nav a:hover{color:#fff}.nav nav a:hover::after{transform:scaleX(1);background:#ffffff88}
 .nav nav a.active{color:#fff}.nav nav a.active::after{transform:scaleX(1);background:#fff}
@@ -285,3 +285,22 @@ footer a:hover,.foot-nav a:hover{color:var(--gold)}
   .game-row .when small{font-size:12px}
 }
 .scoreboard .opp-badge{background:#fff;color:var(--brand-xdk);border-color:#ffffff55}
+
+/* ---------- hall of fame ---------- */
+.hof-intro{font-size:18px;margin:0 0 4px}.hof-intro b{color:var(--brand)}
+.hof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.hof-card{display:flex;flex-direction:column;padding:0;overflow:hidden;border-top:4px solid var(--gold)}
+.hof-photo{position:relative;aspect-ratio:4/3;background:linear-gradient(160deg,#1a6b42,var(--brand-xdk));overflow:hidden}
+.hof-photo::before{content:attr(data-num);position:absolute;right:10px;bottom:-18px;font:900 110px var(--cond);line-height:1;color:#ffffff1c}
+.hof-photo img{position:relative;width:100%;height:100%;object-fit:cover;display:block}
+.hof-photo img.ph{width:44%;height:auto;margin:12% auto 0;opacity:.3;filter:brightness(1.4)}
+.hof-body{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px}
+.hof-meta{color:var(--gold-dk);font:800 13px var(--cond);text-transform:uppercase;letter-spacing:.1em}
+.hof-name{font:900 24px var(--cond);text-transform:uppercase;color:var(--ink);line-height:1.05}
+.hof-card:hover .hof-name{color:var(--brand)}
+.hof-stats{display:flex;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.hof-stats span{flex:1;display:flex;flex-direction:column;align-items:center;border-left:1px solid var(--line)}.hof-stats span:first-child{border:0}
+.hof-stats b{font:900 24px var(--cond);color:var(--ink);line-height:1}.hof-stats small{font:700 11px var(--cond);letter-spacing:.12em;color:var(--muted)}
+.hof-teaser{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:36px;padding:22px 24px;background:linear-gradient(120deg,var(--brand),var(--brand-dk));color:#fff;border:0;border-left:6px solid var(--gold)}
+.hof-teaser b{display:block;font:900 34px var(--cond);text-transform:uppercase;line-height:1}.hof-teaser .eyebrow.dark{color:var(--gold)}.hof-teaser small{color:#bfe0cd}
+.hof-teaser .go{font:800 18px var(--cond);text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
