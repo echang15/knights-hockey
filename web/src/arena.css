@@ -163,3 +163,8 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .game-page-actions{display:flex;justify-content:center;margin:18px 0 6px}
 .game-page-actions .ga-btn{padding:9px 14px;font-size:14px}
 @media (max-width:640px){.game-row .res .muted{display:none}}
+
+/* admin: a game opened for editing, in place under its row */
+.admin-row.editing{background:#eaf3ee;box-shadow:inset 4px 0 0 var(--gold)}
+.inline-edit{padding:12px 14px 16px;background:#f4f7f5;border-bottom:1px solid var(--line)}
+.inline-edit .card.form{margin:0}

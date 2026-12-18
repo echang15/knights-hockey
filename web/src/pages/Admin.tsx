@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import type { Game, Member, Player, Post, StatLine, Team } from '../../../shared/types';
 import { useData } from '../DataContext';
 import { signOut, useAuth } from '../auth';
 import { inviteMember, listMembers, newId, remove, removeMember, save, setMemberPlayer, uploadPhoto } from '../api';
 import { Avatar } from '../components/Avatar';
 import { SignIn } from '../components/SignIn';
-import { fmtDate } from '../stats';
+import { fmtDate, rsvpFor } from '../stats';
 import { CURRENT_ROSTER, ROSTER_LABEL, nameKey } from '../../../shared/roster';
 import { INACTIVE_ROSTER } from '../../../shared/alumni';
 import ImportHistory from './ImportHistory';
@@ -102,14 +103,24 @@ function Games() {
   const [editing, setEditing] = useState<Game | null>(null);
   const s = useSaver();
   const blank = (): Game => ({ id: newId('g'), date: new Date().toISOString().slice(0, 11) + '18:00', opponent: '', location: '', status: 'scheduled' });
+  const isNew = !!editing && !data!.games.some((g) => g.id === editing.id);
+  const form = (g: Game) => <GameForm key={g.id} game={g} players={data!.players} onCancel={() => setEditing(null)} onSave={(out) => s.run(async () => { await save('games', out); setEditing(null); })} />;
   return (
     <>
       <button className="btn" onClick={() => setEditing(blank())}>+ New game</button> <span className="muted">{s.msg}</span>
-      {editing && <GameForm key={editing.id} game={editing} players={data!.players} onCancel={() => setEditing(null)} onSave={(g) => s.run(async () => { await save('games', g); setEditing(null); })} />}
+      {/* a new game's form sits at the top; an existing game's opens in place, under its own row */}
+      {editing && isNew && form(editing)}
       <div className="card flush">{[...data!.games].reverse().map((g) => (
-        <div key={g.id} className="admin-row">
-          <span>{fmtDate(g.date, { month: 'short', day: 'numeric', year: 'numeric' })} — vs {opponentOf(g, data!.teams).name} {g.status === 'final' && <b>({g.ourScore}-{g.theirScore})</b>}</span>
-          <span><button className="btn ghost" onClick={() => setEditing(g)}>Edit</button> <button className="btn danger" onClick={() => confirm('Delete game?') && s.run(() => remove('games', g.id))}>Delete</button></span>
+        <div key={g.id}>
+          <div className={`admin-row${editing?.id === g.id ? ' editing' : ''}`}>
+            <span>{fmtDate(g.date, { month: 'short', day: 'numeric', year: 'numeric' })} — vs {opponentOf(g, data!.teams).name} {g.status === 'final' && <b>({g.ourScore}-{g.theirScore})</b>}</span>
+            <span>{g.status === 'scheduled'
+              ? <Link to={`/game/${g.id}`} className="btn ghost" title="Open the game page to check players in or out">Check-ins{(() => { const r = rsvpFor(data!.checkins, g.id); return r.ins.length + r.outs.length ? ` (${r.ins.length} in)` : ''; })()}</Link>
+              : <Link to={`/game/${g.id}`} className="btn ghost">Game page</Link>} {editing?.id === g.id
+              ? <button className="btn ghost" onClick={() => setEditing(null)}>Close</button>
+              : <button className="btn ghost" onClick={() => setEditing(g)}>Edit</button>} <button className="btn danger" onClick={() => confirm('Delete game?') && s.run(() => remove('games', g.id))}>Delete</button></span>
+          </div>
+          {editing?.id === g.id && <div className="inline-edit">{form(editing)}</div>}
         </div>))}</div>
     </>
   );
