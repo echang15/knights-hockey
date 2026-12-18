@@ -56,6 +56,19 @@ function Season({ s, players, flip }: { s: HistorySeason; players: Player[]; fli
   );
 }
 
+/** The team in its own words (copy approved by the team, Dec 2026). */
+function WhoWeAre() {
+  return (
+    <section className="who-we-are">
+      <p className="eyebrow">Who we are</p>
+      <h2>Friends first. Then hockey. Then beers.</h2>
+      <p className="lead">The Knights are a bunch of friends who happen to play hockey together, and then go have a beer together. We rose from the ashes of another team well over a decade ago, and the core of that group never left.</p>
+      <p>Somewhere along the way it stopped being a beer league team and became something closer to family. We’ve stood up at each other’s weddings, celebrated the big moments off the ice, and shown up for each other when it counted.</p>
+      <p>We’ll battle for every puck, and we’ve hung a few banners along the way. But most nights, the score is the least important thing that happens at the rink. We care more about the people than the scoreboard, and the post-game is non-negotiable.</p>
+    </section>
+  );
+}
+
 export default function About() {
   const { data } = useData();
   const { isAdmin } = useAuth();
@@ -65,6 +78,7 @@ export default function About() {
     <>
       <h1 className="page has-photo" style={sitePhoto('about', '50% 45%')}>About the Knights</h1>
       <HistoryNav />
+      <WhoWeAre />
       {history.length === 0 ? (
         <p className="muted">Nothing here yet.{isAdmin && <> Add championship seasons in <Link to="/admin" className="inline">Admin → about</Link>.</>}</p>
       ) : (
