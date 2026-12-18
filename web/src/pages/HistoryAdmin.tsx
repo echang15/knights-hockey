@@ -16,20 +16,20 @@ async function toTeamJpeg(file: File, maxW = 1000): Promise<string> {
   return c.toDataURL('image/jpeg', 0.85).split(',')[1];
 }
 
-/** The "Who we are" text at the top of the About page. */
-function WhoWeAreEditor() {
+/** An editable text block (shared/content.ts holds the defaults). */
+function PageTextEditor({ id, label }: { id: string; label: string }) {
   const { data, reload } = useData();
-  const t = pageText('who-we-are', data!.content);
+  const t = pageText(id, data!.content);
   const [msg, setMsg] = useState('');
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    try { await save('content', { id: 'who-we-are', title: String(f.get('title')).trim(), body: String(f.get('body')).trim() }); await reload(); setMsg('Saved ✓'); }
+    try { await save('content', { id, title: String(f.get('title')).trim(), body: String(f.get('body')).trim() }); await reload(); setMsg('Saved ✓'); }
     catch (err) { setMsg('Error: ' + (err as Error).message); }
   };
   return (
     <form onSubmit={submit} className="card form">
-      <b>“Who we are” (top of the About page)</b>
+      <b>{label}</b>
       <label>Headline<input name="title" defaultValue={t.title} maxLength={160} /></label>
       <label>Text (blank line = new paragraph; the first paragraph is shown larger)<textarea name="body" rows={9} defaultValue={t.body} required /></label>
       <div><button className="btn">Save text</button> <span className="muted">{msg}</span></div>
@@ -80,7 +80,8 @@ export default function HistoryAdmin() {
 
   return (
     <>
-      <WhoWeAreEditor />
+      <PageTextEditor id="who-we-are" label="“Who we are” (top of the About page)" />
+      <PageTextEditor id="hall-of-fame-intro" label="Hall of Fame introduction (top of the Hall of Fame page)" />
       {history.length === 0 && (
         <div className="card form hof-fields">
           <b>Bring over the old team site’s About page</b>

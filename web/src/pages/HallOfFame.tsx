@@ -5,6 +5,23 @@ import { useAuth } from '../auth';
 import { LegacyCard } from '../components/PlayerCard';
 import { byClass } from '../stats';
 import { sitePhoto } from '../photos';
+import { pageText, paragraphs } from '../../../shared/content';
+
+/** The introduction: what the Hall of Fame means (editable in Admin → about). */
+function HofIntro() {
+  const t = pageText('hall-of-fame-intro', useData().data!.content);
+  const [lead, ...rest] = paragraphs(t.body);
+  return (
+    <section className="hof-intro-panel">
+      <img src="/logo.png" alt="" className="hof-intro-crest" aria-hidden />
+      <p className="eyebrow">Knights Hall of Fame</p>
+      {t.title && <h2>{t.title}</h2>}
+      <div className="hof-intro-rule" aria-hidden><span /><b>★</b><span /></div>
+      {lead && <p className="lead">{lead}</p>}
+      {rest.map((p, i) => <p key={i}>{p}</p>)}
+    </section>
+  );
+}
 
 /** Players an admin has inducted (Admin → players → Hall of Fame), grouped by induction class. */
 export default function HallOfFame() {
@@ -15,6 +32,7 @@ export default function HallOfFame() {
     <>
       <h1 className="page hof-page has-photo" style={sitePhoto('hall-of-fame', '45% 48%')}>Hall of Fame</h1>
       <HistoryNav />
+      <HofIntro />
       {inductees.length === 0 ? (
         <div className="card hof-empty">
           <p className="eyebrow dark">Coming soon</p>
