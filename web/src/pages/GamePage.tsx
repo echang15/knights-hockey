@@ -6,6 +6,18 @@ import { Crest } from '../components/Crest';
 import { OppBadge } from '../components/OppBadge';
 import { GameActions } from '../components/GameActions';
 import { opponentOf } from '../../../shared/teams';
+import { playerLabel } from '../../../shared/plays';
+import type { Play, Player } from '../../../shared/types';
+
+/** One play, worded like describePlay() in shared/plays.ts, with each player linked to their page. */
+function PlayLine({ p, players }: { p: Play; players: Player[] }) {
+  const who = (id?: string) => players.some((x) => x.id === id) ? <Link to={`/player/${id}`} className="inline">{playerLabel(id, players)}</Link> : <>{playerLabel(id, players)}</>;
+  if (p.type === 'goal') {
+    const helpers = [p.a1, p.a2].filter(Boolean) as string[];
+    return <>Goal by {who(p.scorer)} ({helpers.length ? <>assisted by {who(helpers[0])}{helpers[1] && <> and {who(helpers[1])}</>}</> : 'unassisted'})</>;
+  }
+  return <>{who(p.player)}, {p.minutes} minutes for {p.infraction.toLowerCase()} (served by {who(p.servedBy ?? p.player)})</>;
+}
 
 export default function GamePage() {
   const { id } = useParams();
@@ -16,6 +28,7 @@ export default function GamePage() {
   const opp = opponentOf(g, data!.teams);
   const lines = (g.lines ?? []).map((l) => ({ l, p: data!.players.find((p) => p.id === l.playerId) })).filter((x) => x.p);
   const sk = lines.filter((x) => x.p!.position !== 'G'), gl = lines.filter((x) => x.p!.position === 'G');
+  const showSog = sk.some(({ l }) => (l.sog ?? 0) > 0); // skater SOG is no longer entered; hide the empty column
   return (
     <>
       <Link to="/schedule" className="more">← Schedule</Link>
@@ -26,11 +39,17 @@ export default function GamePage() {
       </div>
       {g.status === 'scheduled' && <div className="game-page-actions"><GameActions g={g} opponent={opp.name} labels /></div>}
       {g.status === 'scheduled' && <Rsvp game={g} />}
+      {(g.plays?.length ?? 0) > 0 && (
+        <section><h3 className="sect">Scoring &amp; penalties</h3>
+          <ol className="game-plays">{g.plays!.map((p) => (
+            <li key={p.id} className={p.type}><span className="play-team">KNIGHTS</span><span>{p.type === 'goal' ? <b><PlayLine p={p} players={data!.players} /></b> : <PlayLine p={p} players={data!.players} />}</span></li>))}</ol>
+        </section>
+      )}
       {g.recap && <section><h3 className="sect">Recap</h3>{g.recap.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</section>}
       {sk.length > 0 && (
         <section><h3 className="sect">Skaters</h3>
-          <table><thead><tr><th>#</th><th className="l">Player</th><th>G</th><th>A</th><th>PTS</th><th>SOG</th><th>PIM</th></tr></thead>
-            <tbody>{sk.map(({ l, p }) => <tr key={p!.id}><td>{p!.number}</td><td className="l">{p!.name}</td><td>{l.g ?? 0}</td><td>{l.a ?? 0}</td><td>{(l.g ?? 0) + (l.a ?? 0)}</td><td>{l.sog ?? 0}</td><td>{l.pim ?? 0}</td></tr>)}</tbody></table></section>
+          <table><thead><tr><th>#</th><th className="l">Player</th><th>G</th><th>A</th><th>PTS</th>{showSog && <th>SOG</th>}<th>PIM</th></tr></thead>
+            <tbody>{sk.map(({ l, p }) => <tr key={p!.id}><td>{p!.number}</td><td className="l">{p!.name}</td><td>{l.g ?? 0}</td><td>{l.a ?? 0}</td><td>{(l.g ?? 0) + (l.a ?? 0)}</td>{showSog && <td>{l.sog ?? 0}</td>}<td>{l.pim ?? 0}</td></tr>)}</tbody></table></section>
       )}
       {gl.length > 0 && (
         <section><h3 className="sect">Goalies</h3>
