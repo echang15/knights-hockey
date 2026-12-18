@@ -12,6 +12,7 @@ import { CURRENT_ROSTER, ROSTER_LABEL, activeFirst, nameKey } from '../../../sha
 import { INACTIVE_ROSTER } from '../../../shared/alumni';
 import ImportHistory from './ImportHistory';
 import HonorsAdmin from './HonorsAdmin';
+import SeasonsAdmin from './SeasonsAdmin';
 import HistoryAdmin from './HistoryAdmin';
 import { scoringRoster } from '../../../shared/scoring';
 import { linesFromPlays } from '../../../shared/plays';
@@ -20,7 +21,7 @@ import { linkByName, opponentOf, teamsFromSchedule } from '../../../shared/teams
 import { OppBadge } from '../components/OppBadge';
 import { awardMantooth, isMantooth, mantoothWins, removeMantooth } from '../../../shared/honors';
 
-type Tab = 'games' | 'teams' | 'players' | 'posts' | 'members' | 'history' | 'honors' | 'about';
+type Tab = 'games' | 'seasons' | 'teams' | 'players' | 'posts' | 'members' | 'history' | 'honors' | 'about';
 
 export default function Admin() {
   const auth = useAuth();
@@ -31,8 +32,8 @@ export default function Admin() {
     <>
       <h1 className="page">Admin</h1>
       <p className="muted">Signed in as {auth.email} <button className="btn ghost" onClick={signOut}>Sign out</button></p>
-      <div className="tabs">{(['games', 'teams', 'players', 'posts', 'about', 'honors', 'members', 'history'] as Tab[]).map((t) => <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
-      {tab === 'games' && <Games />}{tab === 'teams' && <Teams />}{tab === 'players' && <Players />}{tab === 'posts' && <Posts />}{tab === 'members' && <Members />}{tab === 'history' && <ImportHistory />}{tab === 'honors' && <HonorsAdmin />}{tab === 'about' && <HistoryAdmin />}
+      <div className="tabs">{(['games', 'seasons', 'teams', 'players', 'posts', 'about', 'honors', 'members', 'history'] as Tab[]).map((t) => <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
+      {tab === 'games' && <Games />}{tab === 'seasons' && <SeasonsAdmin />}{tab === 'teams' && <Teams />}{tab === 'players' && <Players />}{tab === 'posts' && <Posts />}{tab === 'members' && <Members />}{tab === 'history' && <ImportHistory />}{tab === 'honors' && <HonorsAdmin />}{tab === 'about' && <HistoryAdmin />}
     </>
   );
 }

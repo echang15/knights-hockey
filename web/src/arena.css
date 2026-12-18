@@ -244,3 +244,9 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 
 /* gallery: a faint collage of team photos behind the page (scripts/gallery_collage.py bakes in the fade) */
 .page-collage{position:fixed;inset:0;z-index:-1;background:#eceff0 url(/site-photos/gallery-collage.jpg) center/cover no-repeat;pointer-events:none}
+
+/* admin: seasons */
+.tag.season-current{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tag.season-upcoming{background:var(--gold);color:var(--brand-xdk);border-color:var(--gold)}
+.tag.season-past{background:#e3e8e5;color:var(--muted)}
+.season-form small{display:block;margin:-4px 0 4px}
