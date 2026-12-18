@@ -21,8 +21,8 @@ export default function PlayerPage() {
   const s = skaters.find((x) => x.player.id === p.id), g = goalies.find((x) => x.player.id === p.id);
   const rank = s && s.gp ? ranked(skaters, (x) => x.pts, (a, b) => b.g - a.g).find((x) => x.player.id === p.id)?.rank : undefined;
   const tiles: [string, string | number][] = isG && g
-    ? [['GP', g.gp], ['SA', g.sa], ['GA', g.ga], ['SV', g.sv], ['SV%', pct(g.svPct)], ['GAA', g.gaa.toFixed(2)]]
-    : s ? [['GP', s.gp], ['G', s.g], ['A', s.a], ['PTS', s.pts], ['SOG', s.sog], ['PIM', s.pim], ['TEAM RANK', rank ? `#${rank}` : '–']] : [];
+    ? [['GP', g.gp], ...(g.w + g.l + g.otl ? [['W-L-OTL', `${g.w}-${g.l}-${g.otl}`] as [string, string]] : []), ['SA', g.sa], ['GA', g.ga], ['SV%', pct(g.svPct)], ['GAA', g.gaa.toFixed(2)], ...(g.so ? [['SO', g.so] as [string, number]] : [])]
+    : s ? [['GP', s.gp], ['G', s.g], ['A', s.a], ['PTS', s.pts], ...(s.sog ? [['SOG', s.sog] as [string, number]] : []), ['PIM', s.pim], ...(s.ppg ? [['PPG', s.ppg] as [string, number]] : []), ...(s.gwg ? [['GWG', s.gwg] as [string, number]] : []), ['TEAM RANK', rank ? `#${rank}` : '–']] : [];
   const log = gameLog(p.id, data!.games);
   const info: [string, string | undefined][] = [
     ['Position', p.altPosition && p.altPosition !== p.position ? `${POS_NAME[p.position]} / ${POS_NAME[p.altPosition]}` : POS_NAME[p.position]],

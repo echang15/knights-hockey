@@ -6,7 +6,7 @@ import { Crest } from '../components/Crest';
 import { OppBadge } from '../components/OppBadge';
 import { GameActions } from '../components/GameActions';
 import { opponentOf } from '../../../shared/teams';
-import { playerLabel } from '../../../shared/plays';
+import { PERIODS, goalTags, periodLabel, playerLabel } from '../../../shared/plays';
 import type { Play, Player } from '../../../shared/types';
 
 /** One play, worded like describePlay() in shared/plays.ts, with each player linked to their page. */
@@ -41,8 +41,15 @@ export default function GamePage() {
       {g.status === 'scheduled' && <Rsvp game={g} />}
       {(g.plays?.length ?? 0) > 0 && (
         <section><h3 className="sect">Scoring &amp; penalties</h3>
-          <ol className="game-plays">{g.plays!.map((p) => (
-            <li key={p.id} className={p.type}><span className="play-team">KNIGHTS</span><span>{p.type === 'goal' ? <b><PlayLine p={p} players={data!.players} /></b> : <PlayLine p={p} players={data!.players} />}</span></li>))}</ol>
+          {[...PERIODS, undefined].map((per) => {
+            const ps = g.plays!.filter((p) => p.period === per);
+            return ps.length > 0 && (
+              <div key={per ?? 'none'} className="period-block"><h4 className="period-bar">{periodLabel(per)}</h4>
+                <ol className="game-plays">{ps.map((p) => (
+                  <li key={p.id} className={p.type}><span className="play-team">KNIGHTS</span><span>{p.type === 'goal' ? <b><PlayLine p={p} players={data!.players} /></b> : <PlayLine p={p} players={data!.players} />}{goalTags(p).map((t) => <span key={t} className="tag goal-tag">{t}</span>)}</span></li>))}</ol>
+              </div>
+            );
+          })}
         </section>
       )}
       {g.recap && <section><h3 className="sect">Recap</h3>{g.recap.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</section>}
@@ -53,8 +60,8 @@ export default function GamePage() {
       )}
       {gl.length > 0 && (
         <section><h3 className="sect">Goalies</h3>
-          <table><thead><tr><th>#</th><th className="l">Player</th><th>SA</th><th>GA</th><th>SV</th></tr></thead>
-            <tbody>{gl.map(({ l, p }) => <tr key={p!.id}><td>{p!.number}</td><td className="l">{p!.name}</td><td>{l.sa ?? 0}</td><td>{l.ga ?? 0}</td><td>{(l.sa ?? 0) - (l.ga ?? 0)}</td></tr>)}</tbody></table></section>
+          <table><thead><tr><th>#</th><th className="l">Player</th><th>SA</th><th>GA</th><th>SV</th>{gl.some(({ l }) => l.soSA) && <th>Shootout</th>}<th>Decision</th></tr></thead>
+            <tbody>{gl.map(({ l, p }) => <tr key={p!.id}><td>{p!.number}</td><td className="l">{p!.name}</td><td>{l.sa ?? 0}</td><td>{l.ga ?? 0}</td><td>{(l.sa ?? 0) - (l.ga ?? 0)}</td>{gl.some(({ l: x }) => x.soSA) && <td>{l.soSA ? `${l.soSA - (l.soGA ?? 0)}/${l.soSA}` : '–'}</td>}<td>{l.w ? 'W' : l.l ? 'L' : l.otl ? 'OTL' : '–'}{l.so ? ' · SO' : ''}</td></tr>)}</tbody></table></section>
       )}
     </>
   );

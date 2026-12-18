@@ -35,7 +35,10 @@ export default function Stats() {
   const skaters = all.skaters.filter(keep), goalies = all.goalies.filter(keep);
   const pointsBoard = ranked(skaters, (r) => r.pts, (a, b) => b.g - a.g || a.gp - b.gp);
   const sk = useSort(skaters.map((s) => ({ ...s, name: s.player.name })), 'pts');
-  const showSog = skaters.some((s) => s.sog > 0); // shown only when some row has shots (older imported totals may)
+  const showSog = skaters.some((s) => s.sog > 0);
+  const anyS = (k: 'ppg' | 'shg' | 'gwg' | 'gtg' | 'soAtt') => skaters.some((s) => s[k] > 0); // each extra column shows only when someone has one
+  const anyG = (k: 'w' | 'l' | 'otl' | 'so' | 'soSA') => goalies.some((s) => s[k] > 0);
+  const showRec = anyG('w') || anyG('l') || anyG('otl'); // shown only when some row has shots (older imported totals may)
   const gl = useSort(goalies, 'svPct');
   const imported = sGames.every((g) => g.status !== 'final') && sLegacy.length > 0;
   return (
@@ -69,12 +72,12 @@ export default function Stats() {
           <td>{r.gp}</td><td>{r.g}</td><td>{r.a}</td><td><b>{r.pts}</b></td><td>{r.gp ? (r.pts / r.gp).toFixed(2) : '–'}</td></tr>)}</tbody></table></div>
 
       <h3 className="sect">All skaters <small className="muted">(click a column to sort)</small></h3>
-      <div className="scroll"><table><thead><tr><th>#</th><th className="l">Player</th><th>Pos</th>{sk.th('gp', 'GP')}{sk.th('g', 'G')}{sk.th('a', 'A')}{sk.th('pts', 'PTS')}{showSog && <>{sk.th('sog', 'SOG')}{sk.th('shPct', 'SH%')}</>}{sk.th('pim', 'PIM')}</tr></thead>
-        <tbody>{sk.sorted.map((s) => <tr key={s.player.id}><td>{s.player.number}</td><td className="l"><Link className="pl" to={`/player/${s.player.id}`}><Avatar player={s.player} size={28} />{s.player.name}</Link>{s.player.retired && <span className="tag">ALUM</span>}</td><td>{s.player.position}</td><td>{s.gp}</td><td>{s.g}</td><td>{s.a}</td><td><b>{s.pts}</b></td>{showSog && <><td>{s.sog}</td><td>{pct(s.shPct)}</td></>}<td>{s.pim}</td></tr>)}</tbody></table></div>
+      <div className="scroll"><table><thead><tr><th>#</th><th className="l">Player</th><th>Pos</th>{sk.th('gp', 'GP')}{sk.th('g', 'G')}{sk.th('a', 'A')}{sk.th('pts', 'PTS')}{showSog && <>{sk.th('sog', 'SOG')}{sk.th('shPct', 'SH%')}</>}{sk.th('pim', 'PIM')}{anyS('ppg') && sk.th('ppg', 'PPG')}{anyS('shg') && sk.th('shg', 'SHG')}{anyS('gwg') && sk.th('gwg', 'GWG')}{anyS('gtg') && sk.th('gtg', 'GTG')}{anyS('soAtt') && sk.th('soG', 'Shootout')}</tr></thead>
+        <tbody>{sk.sorted.map((s) => <tr key={s.player.id}><td>{s.player.number}</td><td className="l"><Link className="pl" to={`/player/${s.player.id}`}><Avatar player={s.player} size={28} />{s.player.name}</Link>{s.player.retired && <span className="tag">ALUM</span>}</td><td>{s.player.position}</td><td>{s.gp}</td><td>{s.g}</td><td>{s.a}</td><td><b>{s.pts}</b></td>{showSog && <><td>{s.sog}</td><td>{pct(s.shPct)}</td></>}<td>{s.pim}</td>{anyS('ppg') && <td>{s.ppg}</td>}{anyS('shg') && <td>{s.shg}</td>}{anyS('gwg') && <td>{s.gwg}</td>}{anyS('gtg') && <td>{s.gtg}</td>}{anyS('soAtt') && <td>{s.soG}/{s.soAtt}</td>}</tr>)}</tbody></table></div>
 
       <h3 className="sect">Goalies</h3>
-      <div className="scroll"><table><thead><tr><th>#</th><th className="l">Player</th>{gl.th('gp', 'GP')}{gl.th('sa', 'SA')}{gl.th('ga', 'GA')}{gl.th('sv', 'SV')}{gl.th('svPct', 'SV%')}{gl.th('gaa', 'GAA')}</tr></thead>
-        <tbody>{gl.sorted.map((s) => <tr key={s.player.id}><td>{s.player.number}</td><td className="l"><Link className="pl" to={`/player/${s.player.id}`}><Avatar player={s.player} size={28} />{s.player.name}</Link>{s.player.retired && <span className="tag">ALUM</span>}</td><td>{s.gp}</td><td>{s.sa}</td><td>{s.ga}</td><td>{s.sv}</td><td><b>{pct(s.svPct)}</b></td><td>{s.gaa.toFixed(2)}</td></tr>)}</tbody></table></div>
+      <div className="scroll"><table><thead><tr><th>#</th><th className="l">Player</th>{gl.th('gp', 'GP')}{gl.th('sa', 'SA')}{gl.th('ga', 'GA')}{gl.th('sv', 'SV')}{gl.th('svPct', 'SV%')}{gl.th('gaa', 'GAA')}{showRec && <>{gl.th('w', 'W')}{gl.th('l', 'L')}{gl.th('otl', 'OTL')}</>}{anyG('so') && gl.th('so', 'SO')}{anyG('soSA') && gl.th('soSA', 'Shootout')}</tr></thead>
+        <tbody>{gl.sorted.map((s) => <tr key={s.player.id}><td>{s.player.number}</td><td className="l"><Link className="pl" to={`/player/${s.player.id}`}><Avatar player={s.player} size={28} />{s.player.name}</Link>{s.player.retired && <span className="tag">ALUM</span>}</td><td>{s.gp}</td><td>{s.sa}</td><td>{s.ga}</td><td>{s.sv}</td><td><b>{pct(s.svPct)}</b></td><td>{s.gaa.toFixed(2)}</td>{showRec && <><td>{s.w}</td><td>{s.l}</td><td>{s.otl}</td></>}{anyG('so') && <td>{s.so}</td>}{anyG('soSA') && <td title="shootout saves / attempts against">{s.soSA - s.soGA}/{s.soSA}</td>}</tr>)}</tbody></table></div>
     </>
   );
 }

@@ -265,3 +265,8 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .played-table input[type=number]{width:64px;min-height:36px;text-align:center}
 .played-table input[type=checkbox]{width:20px;height:20px}
 .goalie-fields .check{align-self:center}
+
+/* game page: plays grouped by period */
+.period-block+.period-block{margin-top:10px}
+.period-bar{margin:0;padding:8px 16px;background:#2c3e50;color:#fff;font:800 14px var(--cond);letter-spacing:.1em;text-transform:uppercase}
+.game-plays .goal-tag{font-size:11px;padding:1px 6px}

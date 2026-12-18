@@ -17,25 +17,27 @@ export function record(games: Game[]) {
   return { gp, w, l, otl, gf, ga, pts: w * 2 + otl, pct: gp ? (w * 2 + otl) / (gp * 2) : 0 };
 }
 
-export interface Skater { player: Player; gp: number; g: number; a: number; pts: number; pim: number; sog: number; shPct: number }
-export interface Goalie { player: Player; gp: number; sa: number; ga: number; sv: number; svPct: number; gaa: number }
+export interface Skater { player: Player; gp: number; g: number; a: number; pts: number; pim: number; sog: number; shPct: number; ppg: number; shg: number; gwg: number; gtg: number; soAtt: number; soG: number }
+export interface Goalie { player: Player; gp: number; sa: number; ga: number; sv: number; svPct: number; gaa: number; w: number; l: number; otl: number; so: number; soSA: number; soGA: number }
 
 /** Totals from per-game box scores plus any imported season totals (legacy seasons). */
 export function playerStats(players: Player[], games: Game[], legacy: SeasonStat[] = []) {
   const skaters: Skater[] = [], goalies: Goalie[] = [];
   for (const p of players) {
     let gp = 0, g = 0, a = 0, pim = 0, sog = 0, sa = 0, ga = 0;
+    const x = { ppg: 0, shg: 0, gwg: 0, gtg: 0, soAtt: 0, soG: 0, w: 0, l: 0, otl: 0, so: 0, soSA: 0, soGA: 0 };
     for (const game of finals(games)) {
       const l = game.lines?.find((x) => x.playerId === p.id);
       if (!l) continue;
       gp++; g += l.g ?? 0; a += l.a ?? 0; pim += l.pim ?? 0; sog += l.sog ?? 0; sa += l.sa ?? 0; ga += l.ga ?? 0;
+      for (const k of Object.keys(x) as (keyof typeof x)[]) x[k] += l[k] ?? 0;
     }
     for (const l of legacy) {
       if (l.playerId !== p.id) continue;
       gp += l.gp; g += l.g ?? 0; a += l.a ?? 0; pim += l.pim ?? 0; sog += l.sog ?? 0; sa += l.sa ?? 0; ga += l.ga ?? 0;
     }
-    if (p.position === 'G') goalies.push({ player: p, gp, sa, ga, sv: sa - ga, svPct: sa ? (sa - ga) / sa : 0, gaa: gp ? ga / gp : 0 });
-    else skaters.push({ player: p, gp, g, a, pts: g + a, pim, sog, shPct: sog ? g / sog : 0 });
+    if (p.position === 'G') goalies.push({ player: p, gp, sa, ga, sv: sa - ga, svPct: sa ? (sa - ga) / sa : 0, gaa: gp ? ga / gp : 0, w: x.w, l: x.l, otl: x.otl, so: x.so, soSA: x.soSA, soGA: x.soGA });
+    else skaters.push({ player: p, gp, g, a, pts: g + a, pim, sog, shPct: sog ? g / sog : 0, ppg: x.ppg, shg: x.shg, gwg: x.gwg, gtg: x.gtg, soAtt: x.soAtt, soG: x.soG });
   }
   return { skaters, goalies };
 }
