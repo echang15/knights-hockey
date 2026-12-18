@@ -8,7 +8,7 @@ export const firstLast = (n: string) => { const m = /^([^,]+),\s*(.+)$/.exec(n.t
 /** For matching names across sources: lowercase letters only. */
 export const nameKey = (n: string) => firstLast(n).toLowerCase().replace(/[^a-z]/g, '');
 
-const row = (number: number, name: string, pos: string, height = '', weight = '', shoots = '', hometown = '', captain = '', photo = ''): RosterEntry => {
+export const row = (number: number, name: string, pos: string, height = '', weight = '', shoots = '', hometown = '', captain = '', photo = ''): RosterEntry => {
   const [p, alt] = pos.split('·') as Position[];
   return {
     number, name: firstLast(name), position: p, altPosition: alt || undefined,

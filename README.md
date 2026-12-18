@@ -64,6 +64,8 @@ The Roster page links to both.
 - **Load the current roster:** Admin → players → **Load roster** brings in the Winter 2026/2027 roster (`shared/roster.ts`) with photos from `web/public/roster/`. Players already on the site are matched by name and updated (bios, stats, uploaded photos and Hall of Fame are kept). Tick the box to move every other active player to Alumni. The box disappears once the roster is loaded.
 - Player pages show the photo, number, position, captaincy, height, weight, hometown, stats and **Photos**: every gallery photo the player is tagged in.
 - **Tagging:** open a photo in a gallery album and click **Tag players** (admins). Tagged names show under the photo and link to the player. Anyone can see them, like the rest of the gallery.
+- **Load the old inactive list:** Admin → players → **Load alumni** adds the old site's 109 inactive players as alumni (`shared/alumni.ts`, 6 with photos). Anyone already on the site keeps what they have, only blanks are filled, and current roster players are never retired. Retirement years weren't on the old site; set them per player and the Alumni cards view groups by them.
+- The Alumni page has the same **List / Cards** switch: an A–Z list (by last name) or cards grouped by retirement year.
 - Players can have a second position ("Also plays", shown as D/F) and a captain mark (C or A), both in the player form.
 
 ## About the Knights (championship seasons)

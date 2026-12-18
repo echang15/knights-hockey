@@ -7,6 +7,7 @@ import { Avatar } from '../components/Avatar';
 import { SignIn } from '../components/SignIn';
 import { fmtDate } from '../stats';
 import { CURRENT_ROSTER, ROSTER_LABEL, nameKey } from '../../../shared/roster';
+import { INACTIVE_ROSTER } from '../../../shared/alumni';
 import ImportHistory from './ImportHistory';
 import HonorsAdmin from './HonorsAdmin';
 import HistoryAdmin from './HistoryAdmin';
@@ -197,6 +198,35 @@ function LoadRoster() {
   );
 }
 
+/** One-click import of the old site's inactive list as alumni. Never touches anyone on the active roster. */
+function LoadAlumni() {
+  const { data } = useData();
+  const s = useSaver();
+  const byName = new Map(data!.players.map((p) => [nameKey(p.name), p]));
+  const rows = INACTIVE_ROSTER.map((r) => ({ r, match: byName.get(nameKey(r.name)) }));
+  const todo = rows.filter(({ match }) => !match);
+  if (!todo.length) return null;
+  const active = rows.filter(({ match }) => match && !match.retired);
+  const fill = rows.filter(({ match }) => match?.retired);
+  const load = () => s.run(async () => {
+    for (const { r, match } of rows) {
+      if (match && !match.retired) continue; // back on the active roster: leave them be
+      // Existing alumni (e.g. from a stats import) only get blanks filled in; nothing they have is overwritten.
+      const p: Player = match
+        ? { ...Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)), ...Object.fromEntries(Object.entries(match).filter(([, v]) => v !== undefined && v !== '')), number: match.number || r.number } as Player
+        : { id: newId('p'), ...r, retired: true };
+      await save('players', p);
+    }
+  });
+  return (
+    <div className="card form hof-fields">
+      <b>Load the old site’s inactive players as alumni</b>
+      <span className="muted">{INACTIVE_ROSTER.length} players with numbers, positions and whatever height, weight and hometown the old site had (6 have photos). {todo.length} will be added as alumni{fill.length ? `; ${fill.length} alumni already here get blanks filled in` : ''}{active.length ? `; ${active.length} on the current roster are left as they are (${active.map(({ match }) => match!.name).join(', ')})` : ''}. Set retirement years later in each player’s form.</span>
+      <div><button className="btn" disabled={s.busy} onClick={load}>Load alumni</button> <span className="muted">{s.msg}</span></div>
+    </div>
+  );
+}
+
 function Players() {
   const { data } = useData();
   const [editing, setEditing] = useState<Player | null>(null);
@@ -210,6 +240,7 @@ function Players() {
   return (
     <>
       <LoadRoster />
+      <LoadAlumni />
       <button className="btn" onClick={() => setEditing({ id: newId('p'), name: '', number: 0, position: 'F' })}>+ New player</button> <span className="muted">{s.msg}</span>
       {editing && (
         <form key={editing.id} onSubmit={submit} className="card form"><div className="row">

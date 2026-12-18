@@ -11,15 +11,16 @@ function Photo({ p }: { p: Player }) {
     : <div className="roster-photo ph" aria-hidden><img src="/logo.png" alt="" onError={(e) => (e.currentTarget.style.display = 'none')} /></div>;
 }
 
-function RosterTable({ ps }: { ps: Player[] }) {
+/** League-style roster table; `alumni` adds a retired-year column. */
+export function RosterTable({ ps, alumni }: { ps: Player[]; alumni?: boolean }) {
   const nav = useNavigate();
   return (
     <div className="scroll roster-scroll"><table className="roster-table">
-      <thead><tr><th className="l player-col">Player</th><th>#</th><th>Pos</th><th>Sh</th><th>Ht</th><th>Wt</th><th className="l">Hometown</th></tr></thead>
+      <thead><tr><th className="l player-col">Player</th><th>#</th><th>Pos</th><th>Sh</th><th>Ht</th><th>Wt</th><th className="l">Hometown</th>{alumni && <th>Retired</th>}</tr></thead>
       <tbody>{ps.map((p) => (
         <tr key={p.id} onClick={() => nav(`/player/${p.id}`)}>
           <td className="l player-col"><Link to={`/player/${p.id}`} className="roster-name"><Headshot p={p} /><span>{p.name}</span><CaptainBadge p={p} /></Link></td>
-          <td className="num-col">{p.number}</td><td>{posLabel(p)}</td><td>{p.shoots ?? '–'}</td><td className="nowrap">{p.height ?? '–'}</td><td>{weightNum(p.weight) || '–'}</td><td className="l">{p.hometown ?? '–'}</td>
+          <td className="num-col">{p.number || '–'}</td><td>{posLabel(p)}</td><td>{p.shoots ?? '–'}</td><td className="nowrap">{p.height ?? '–'}</td><td>{weightNum(p.weight) || '–'}</td><td className="l">{p.hometown ?? '–'}</td>{alumni && <td>{p.retiredYear ?? '–'}</td>}
         </tr>
       ))}</tbody>
     </table></div>

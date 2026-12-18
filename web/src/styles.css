@@ -454,3 +454,5 @@ html{scroll-padding-top:110px}
 .roster-table td.l{text-align:left}
 .roster-table tbody tr:nth-child(even) td.player-col{background:#fafbfa}
 .roster-table tbody tr:hover td.player-col{background:#f3f8f5}
+.roster-bar .sect.grow{flex:1;margin:0}
+.roster-bar.spaced{margin:36px 0 14px}
