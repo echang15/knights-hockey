@@ -1,0 +1,99 @@
+import { useState } from 'react';
+import type { Game, Play, Player } from '../../../shared/types';
+import { INFRACTIONS, PENALTY_MINUTES, describePlay, linesFromPlays, playerGroups } from '../../../shared/plays';
+import { newId, save } from '../api';
+import { useData } from '../DataContext';
+
+/** Who dressed, when the admin hasn't said yet: the players checked in for this game. */
+export const defaultPlayed = (game: Game, checkinsIn: string[]) =>
+  game.played ?? (game.lines?.length ? game.lines.map((l) => l.playerId) : checkinsIn);
+
+/** A player <select> with the "Checked in" group first, then "Other players". */
+function PlayerSelect({ value, onChange, groups, exclude = [], placeholder = '- select player -', disabled }: {
+  value: string; onChange: (v: string) => void; groups: { checkedIn: Player[]; others: Player[] };
+  exclude?: string[]; placeholder?: string; disabled?: boolean;
+}) {
+  const opt = (p: Player) => !exclude.includes(p.id) && <option key={p.id} value={p.id}>#{p.number} {p.name}</option>;
+  return (
+    <select value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled}>
+      <option value="">{placeholder}</option>
+      {groups.checkedIn.length > 0 && <optgroup label="Checked in">{groups.checkedIn.map(opt)}</optgroup>}
+      {groups.others.length > 0 && <optgroup label="Other players">{groups.others.map(opt)}</optgroup>}
+    </select>
+  );
+}
+
+/**
+ * Admin game form: log Knights goals and penalties one at a time. Each add or remove saves the game straight away
+ * (from the stored copy, so unsaved edits elsewhere in the form are untouched) and rebuilds its stat lines.
+ */
+export function PlayPanel({ game }: { game: Game }) {
+  const { data, reload } = useData();
+  const stored = data?.games.find((g) => g.id === game.id);
+  const [type, setType] = useState<Play['type']>('goal');
+  const [who, setWho] = useState('');
+  const [a1, setA1] = useState('');
+  const [a2, setA2] = useState('');
+  const [infraction, setInfraction] = useState('');
+  const [minutes, setMinutes] = useState(2);
+  const [served, setServed] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  if (!stored) return <div className="play-panel"><h4>Add a play</h4><p className="muted">Save the game first to log plays.</p></div>;
+  const players = data!.players;
+  const checkins = data!.checkins;
+  const groups = playerGroups(players, stored, checkins);
+  const plays = stored.plays ?? [];
+
+  const write = async (next: Play[]) => {
+    const inIds = checkins.filter((c) => c.gameId === stored.id && c.status === 'in').map((c) => c.playerId);
+    const played = defaultPlayed(stored, inIds);
+    await save('games', { ...stored, plays: next, played, lines: linesFromPlays(next, played, stored.goalies ?? []) });
+    await reload();
+  };
+  const run = async (fn: () => Promise<void>, after?: () => void) => {
+    setBusy(true); setErr('');
+    try { await fn(); after?.(); } catch (e) { setErr((e as Error).message); } // on failure the choices stay, ready to retry
+    setBusy(false);
+  };
+  const ready = type === 'goal' ? !!who : !!who && !!infraction;
+  const add = () => {
+    const play: Play = type === 'goal'
+      ? { id: newId('pl'), type: 'goal', scorer: who, ...(a1 && { a1 }), ...(a1 && a2 && { a2 }) }
+      : { id: newId('pl'), type: 'penalty', player: who, infraction, minutes, servedBy: served || who };
+    run(() => write([...plays, play]), () => { setWho(''); setA1(''); setA2(''); setInfraction(''); setMinutes(2); setServed(''); });
+  };
+  const removePlay = (p: Play) => { if (confirm('Remove this play?')) run(() => write(plays.filter((x) => x.id !== p.id))); };
+
+  return (
+    <div className="play-panel">
+      <h4>Add a play</h4>
+      <div className="seg play-type">{(['goal', 'penalty'] as const).map((t) => (
+        <button type="button" key={t} className={type === t ? 'on' : ''} onClick={() => setType(t)}>{t === 'goal' ? 'Goal' : 'Penalty'}</button>))}</div>
+      {type === 'goal' ? (
+        <div className="row">
+          <label>Scorer<PlayerSelect value={who} onChange={(v) => { setWho(v); if (v === a1) setA1(''); if (v === a2) setA2(''); }} groups={groups} /></label>
+          <label>1st assist<PlayerSelect value={a1} onChange={(v) => { setA1(v); if (!v || v === a2) setA2(''); }} groups={groups} exclude={[who]} placeholder="- none -" /></label>
+          <label>2nd assist<PlayerSelect value={a2} onChange={setA2} groups={groups} exclude={[who, a1]} placeholder="- none -" disabled={!a1} /></label>
+        </div>
+      ) : (
+        <div className="row">
+          <label>Player<PlayerSelect value={who} onChange={setWho} groups={groups} /></label>
+          <label>Infraction<select value={infraction} onChange={(e) => setInfraction(e.target.value)}><option value="">- select -</option>{INFRACTIONS.map((i) => <option key={i}>{i}</option>)}</select></label>
+          <label>Minutes<select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>{PENALTY_MINUTES.map((m) => <option key={m} value={m}>{m} min</option>)}</select></label>
+          <label>Served by<PlayerSelect value={served} onChange={setServed} groups={groups} placeholder="- same player -" /></label>
+        </div>
+      )}
+      <button type="button" className="btn add-play" disabled={!ready || busy} onClick={add}>{busy ? 'Saving…' : 'Add play'}</button>
+      {err && <p className="error">Couldn’t save: {err}</p>}
+      <ol className="play-log">
+        {plays.length === 0 && <li className="muted">No plays logged yet.</li>}
+        {plays.map((p) => (
+          <li key={p.id} className={`play ${p.type}`}><span>{describePlay(p, players)}</span>
+            <button type="button" className="play-x" title="Remove this play" aria-label="Remove this play" disabled={busy} onClick={() => removePlay(p)}>✕</button></li>
+        ))}
+      </ol>
+    </div>
+  );
+}

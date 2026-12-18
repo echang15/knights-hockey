@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import type { Game, Member, Player, Post, StatLine, Team } from '../../../shared/types';
+import type { Game, GoalieLine, Member, Player, Post, Team } from '../../../shared/types';
 import { useData } from '../DataContext';
 import { signOut, useAuth } from '../auth';
 import { inviteMember, listMembers, newId, remove, removeMember, save, setMemberPlayer, uploadPhoto } from '../api';
@@ -14,6 +14,8 @@ import ImportHistory from './ImportHistory';
 import HonorsAdmin from './HonorsAdmin';
 import HistoryAdmin from './HistoryAdmin';
 import { scoringRoster } from '../../../shared/scoring';
+import { linesFromPlays } from '../../../shared/plays';
+import { PlayPanel, defaultPlayed } from '../components/PlayPanel';
 import { linkByName, opponentOf, teamsFromSchedule } from '../../../shared/teams';
 import { OppBadge } from '../components/OppBadge';
 import { awardMantooth, isMantooth, mantoothWins, removeMantooth } from '../../../shared/honors';
@@ -132,6 +134,11 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
   const { data } = useData();
   // active players (and anyone already in this box score), checked-in players first
   const rows = scoringRoster(players, game, data?.checkins ?? []);
+  const stored = data?.games.find((g) => g.id === game.id);
+  const inIds = rows.filter((r) => r.status === 'in').map((r) => r.player.id);
+  const dressed = new Set(defaultPlayed(stored ?? game, inIds));
+  const netminders = rows.map((r) => r.player).filter((p) => p.position === 'G' || p.altPosition === 'G');
+  const goalieLine = (id: string) => (stored ?? game).goalies?.find((g) => g.playerId === id) ?? (stored ?? game).lines?.find((l) => l.playerId === id);
   const teams = data?.teams ?? [];
   // a game from before teams existed whose name matches no team keeps its text as an option
   const current = opponentOf(game, teams);
@@ -150,16 +157,14 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
     if (status === 'final') {
       out.ourScore = num(f.get('our')) ?? 0; out.theirScore = num(f.get('their')) ?? 0;
       out.decision = String(f.get('decision')) as Game['decision'];
-      const lines: StatLine[] = [];
-      for (const { player: p } of rows) {
-        const v = (k: string) => num(f.get(`${p.id}.${k}`));
-        const l: StatLine = p.position === 'G'
-          ? { playerId: p.id, sa: v('sa'), ga: v('ga') }
-          : { playerId: p.id, g: v('g'), a: v('a'), sog: v('sog'), pim: v('pim') };
-        if (Object.entries(l).some(([k, x]) => k !== 'playerId' && x !== undefined)) lines.push(l);
-      }
-      out.lines = lines;
     }
+    // plays come from the stored game (PlayPanel saves them as they're logged), never this form's older copy
+    const plays = stored?.plays ?? game.plays ?? [];
+    const played = f.getAll('played').map(String);
+    const goalies: GoalieLine[] = status === 'final'
+      ? netminders.map((p) => ({ playerId: p.id, sa: num(f.get(`${p.id}.sa`)), ga: num(f.get(`${p.id}.ga`)) })).filter((g) => g.sa !== undefined || g.ga !== undefined)
+      : stored?.goalies ?? game.goalies ?? [];
+    Object.assign(out, { plays, played, goalies, lines: linesFromPlays(plays, played, goalies) });
     onSave(out);
   };
   return (
@@ -182,14 +187,23 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
             <label>Decided in<select name="decision" defaultValue={game.decision ?? 'REG'}><option value="REG">Regulation</option><option value="OT">OT</option><option value="SO">Shootout</option></select></label>
           </div>
           <label>Recap<textarea name="recap" rows={4} defaultValue={game.recap} /></label>
-          <table className="entry"><thead><tr><th className="l">Player</th><th>G</th><th>A</th><th>SOG</th><th>PIM</th><th>SA</th><th>GA</th></tr></thead><tbody>
-            {rows.map(({ player: p, status: rsvp }) => {
-              const l = game.lines?.find((x) => x.playerId === p.id); const G = p.position === 'G';
-              const cell = (k: keyof StatLine, on: boolean) => <td>{on ? <input name={`${p.id}.${k}`} type="number" min="0" defaultValue={l?.[k]} /> : null}</td>;
-              return <tr key={p.id}><td className="l">#{p.number} {p.name}{rsvp && <span className={`tag rsvp-${rsvp}`}>{rsvp === 'in' ? 'IN' : 'OUT'}</span>}{p.retired && <span className="tag">ALUM</span>}</td>{cell('g', !G)}{cell('a', !G)}{cell('sog', !G)}{cell('pim', !G)}{cell('sa', G)}{cell('ga', G)}</tr>;
-            })}</tbody></table>
+          <div className="goalie-fields"><h4>Goalies</h4>
+            {netminders.length === 0 && <p className="muted">No goalies on the roster.</p>}
+            {netminders.map((p) => { const l = goalieLine(p.id); return (
+              <div key={p.id} className="row"><span className="goalie-name">#{p.number} {p.name}</span>
+                <label>Shots against<input name={`${p.id}.sa`} type="number" min="0" inputMode="numeric" defaultValue={l?.sa} /></label>
+                <label>Goals against<input name={`${p.id}.ga`} type="number" min="0" inputMode="numeric" defaultValue={l?.ga} /></label></div>); })}
+            <small className="muted">Leave a goalie blank if they didn’t play.</small>
+          </div>
         </>
       )}
+      <PlayPanel game={game} />
+      <fieldset className="played"><legend>Played</legend>
+        {rows.map(({ player: p, status: rsvp }) => (
+          <label key={p.id} className="check"><span><input type="checkbox" name="played" value={p.id} defaultChecked={dressed.has(p.id)} /> #{p.number} {p.name}{rsvp && <span className={`tag rsvp-${rsvp}`}>{rsvp === 'in' ? 'IN' : 'OUT'}</span>}{p.retired && <span className="tag">ALUM</span>}</span></label>
+        ))}
+        <small className="muted">Everyone ticked gets a game played. Checked-in players start ticked.</small>
+      </fieldset>
       <div><button className="btn">Save game</button> <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button></div>
     </form>
   );
