@@ -118,7 +118,7 @@ function Games() {
       <div className="card flush">{[...data!.games].reverse().map((g) => (
         <div key={g.id}>
           <div className={`admin-row${editing?.id === g.id ? ' editing' : ''}`}>
-            <span>{fmtDate(g.date, { month: 'short', day: 'numeric', year: 'numeric' })} — vs {opponentOf(g, data!.teams).name} {g.status === 'final' && <b>({g.ourScore}-{g.theirScore})</b>}</span>
+            <span>{fmtDate(g.date, { month: 'short', day: 'numeric', year: 'numeric' })} — vs {opponentOf(g, data!.teams).name} {g.playoff && <span className="tag playoff-tag">PLAYOFFS</span>} {g.status === 'final' && <b>({g.ourScore}-{g.theirScore})</b>}</span>
             <span>{g.status === 'scheduled'
               ? <Link to={`/game/${g.id}`} className="btn ghost" title="Open the game page to check players in or out">Check-ins{(() => { const r = rsvpFor(data!.checkins, g.id); return r.ins.length + r.outs.length ? ` (${r.ins.length} in)` : ''; })()}</Link>
               : <Link to={`/game/${g.id}`} className="btn ghost">Game page</Link>} {editing?.id === g.id
@@ -171,6 +171,7 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
       id: game.id, date: String(f.get('date')), ...pickOpponent(String(f.get('opponentId'))),
       location: String(f.get('location')), status, recap: String(f.get('recap') ?? '') || undefined,
       ...(recapAudio && { recapAudio }), // the voiceover is kept unless removed below
+      ...(f.get('playoff') === 'on' && { playoff: true }),
     };
     const awards = Object.fromEntries(AWARDS.map(({ key }) => [key, String(f.get(`award.${key}`) ?? '')]).filter(([, v]) => v));
     if (Object.keys(awards).length) out.awards = awards;
@@ -206,6 +207,7 @@ function GameForm({ game, players, onSave, onCancel }: { game: Game; players: Pl
           {!current.teamId && game.opponent && <option value={LEGACY}>{game.opponent} (not in teams)</option>}
         </select></label>
         <label>Location<input name="location" defaultValue={game.location} /></label>
+        <label className="check playoff-check"><span><input type="checkbox" name="playoff" defaultChecked={!!game.playoff} /> Playoff game</span></label>
         <label>Status<select value={status} onChange={(e) => setStatus(e.target.value as Game['status'])}><option value="scheduled">Scheduled</option><option value="final">Final</option><option value="cancelled">Cancelled</option></select></label>
       </div>
       {status === 'final' && (

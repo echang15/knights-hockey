@@ -27,6 +27,7 @@ export function validate(c: Collection, b: any): string | null {
   if (c === 'games' && b.opponentId !== undefined && (typeof b.opponentId !== 'string' || !ID.test(b.opponentId))) return 'bad opponentId';
   if (c === 'games') { const e = validatePlays(b); if (e) return e; }
   if (c === 'games' && b.awards !== undefined && (typeof b.awards !== 'object' || b.awards === null || Object.keys(b.awards).some((k) => !['macho', 'wrench'].includes(k)) || Object.values(b.awards).some((v) => v !== undefined && (typeof v !== 'string' || !ID.test(v))))) return 'awards must be macho/wrench player ids';
+  if (c === 'games' && b.playoff !== undefined && typeof b.playoff !== 'boolean') return 'playoff must be true/false';
   if (c === 'games' && b.recapAudio !== undefined && (typeof b.recapAudio !== 'string' || !/^\/(audio\/[A-Za-z0-9_-]+|photos\/audio-[A-Za-z0-9_-]+)\.(m4a|mp3|wav)$/.test(b.recapAudio))) return 'recapAudio must be a site audio file';
   if (c === 'content' && (typeof b.title !== 'string' || b.title.length > 160 || typeof b.body !== 'string' || !b.body.trim() || b.body.length > 8000)) return 'page text needs a title (≤160 chars) and body (≤8000 chars)';
   if (c === 'seasons') {

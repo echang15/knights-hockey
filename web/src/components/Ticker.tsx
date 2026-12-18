@@ -17,7 +17,7 @@ export function Ticker({ games }: { games: Game[] }) {
         const r = resultOf(g);
         return (
           <Link key={g.id} to={`/game/${g.id}`} className="tick">
-            <small>{r ? `Final${r.suffix}` : `${fmtDate(g.date)} · ${fmtTime(g.date)}`}</small>
+            <small>{g.playoff && <b className="tick-playoff">PLAYOFFS · </b>}{r ? `Final${r.suffix}` : `${fmtDate(g.date)} · ${fmtTime(g.date)}`}</small>
             <span className={`tt ${r ? (r.win ? 'won' : 'lost') : ''}`}><i>{TEAM.name}</i><b>{r ? g.ourScore : ''}</b></span>
             <span className={`tt ${r ? (r.win ? 'lost' : 'won') : ''}`}><i>{opponentOf(g, teams).name}</i><b>{r ? g.theirScore : ''}</b></span>
             {r && <small>{fmtDate(g.date)}</small>}

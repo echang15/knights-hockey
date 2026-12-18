@@ -138,6 +138,8 @@ export interface Game {
   recap?: string;
   /** Optional voiceover of the recap: a site audio file, e.g. /audio/g-2026-12-17-recap.m4a. */
   recapAudio?: string;
+  /** A playoff game (badged on the site; upcoming ones switch the home page to the playoff hype video). */
+  playoff?: boolean;
   /** Per-game titles (shared/awards.ts): player ids. */
   awards?: { macho?: string; wrench?: string };
   /** Derived from plays + played + goalies on every save (shared/plays.ts linesFromPlays); stats read this. */

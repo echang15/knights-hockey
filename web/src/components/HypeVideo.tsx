@@ -6,14 +6,22 @@ export const HYPE = {
   poster: '/video/knights-hype-poster.jpg',
 };
 
+/** "Playoffs are coming" (rendered by ~/Documents/code/knights-playoffs-hype): the home hero while a playoff game is upcoming. */
+export const PLAYOFF_HYPE = {
+  full: '/video/playoffs-hype.mp4', // 720p with sound
+  loop: '/video/playoffs-hype-loop.mp4', // the montage, silent
+  poster: '/video/playoffs-hype-poster.jpg',
+};
+export type HypeSet = typeof HYPE;
+
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Silent looping background for the home hero. Clicking it (or the Watch button) opens the full video. */
-export function HypeBackdrop({ onPlay }: { onPlay: () => void }) {
+export function HypeBackdrop({ onPlay, video = HYPE }: { onPlay: () => void; video?: HypeSet }) {
   const [still] = useState(reducedMotion);
   return (
     <button type="button" className="hero-video" onClick={onPlay} aria-label="Play the Knights hype video">
-      {still ? <img src={HYPE.poster} alt="" /> : <video src={HYPE.loop} poster={HYPE.poster} autoPlay muted loop playsInline preload="auto" />}
+      {still ? <img src={video.poster} alt="" /> : <video key={video.loop} src={video.loop} poster={video.poster} autoPlay muted loop playsInline preload="auto" />}
     </button>
   );
 }

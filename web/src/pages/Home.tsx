@@ -11,7 +11,8 @@ import { OppBadge, useOpponent } from '../components/OppBadge';
 import type { Game } from '../../../shared/types';
 import { STRIP } from '../photos';
 import { milestoneWatch } from '../milestones';
-import { HypeBackdrop, HypeModal } from '../components/HypeVideo';
+import { HYPE, HypeBackdrop, HypeModal, PLAYOFF_HYPE } from '../components/HypeVideo';
+import { playoffTime } from '../../../shared/playoffs';
 
 function Opp({ g }: { g: Game }) {
   const o = useOpponent(g);
@@ -23,6 +24,9 @@ export default function Home() {
   const { isMember } = useAuth();
   const [playing, setPlaying] = useState(false);
   const { games, players, posts, seasons } = data!;
+  // an upcoming playoff game on the schedule switches the hero to the playoff hype video (local date, not UTC)
+  const playoffs = playoffTime(games, new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString());
+  const hype = playoffs ? PLAYOFF_HYPE : HYPE;
   const watch = milestoneWatch(players, games, data!.seasonStats, data!.honors);
   const seasonLabel = currentSeason(games, seasons);
   const season = gamesIn(games, seasonLabel, seasons); // record and leaders are for this season only
@@ -34,7 +38,7 @@ export default function Home() {
   return (
     <>
       <section className="hero has-video">
-        <HypeBackdrop onPlay={() => setPlaying(true)} />
+        <HypeBackdrop onPlay={() => setPlaying(true)} video={hype} />
         <div className="hero-in">
           <div className="hero-rec">
             <p className="eyebrow">{seasonLabel} season</p>
@@ -42,11 +46,11 @@ export default function Home() {
             <div className="hero-stats">
               {[['PTS', rec.pts], ['GF', rec.gf], ['GA', rec.ga], ['DIFF', (rec.gf - rec.ga > 0 ? '+' : '') + (rec.gf - rec.ga)]].map(([k, v]) => <span key={k}><b>{v}</b><small>{k}</small></span>)}
             </div>
-            <button type="button" className="watch" onClick={() => setPlaying(true)}><span className="watch-icon">▶</span> Watch the Knights intro</button>
+            <button type="button" className="watch" onClick={() => setPlaying(true)}><span className="watch-icon">▶</span> {playoffs ? 'Watch: Playoffs are coming' : 'Watch the Knights intro'}</button>
           </div>
           {next ? (
             <Link to={`/game/${next.id}`} className="matchup">
-              <p className="eyebrow dark">Next game · {fmtDate(next.date, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+              <p className="eyebrow dark">{next.playoff ? 'Playoffs · ' : ''}Next game · {fmtDate(next.date, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
               <div className="mu-teams">
                 <span className="mu-team"><Crest size={72} /><b>{TEAM.name}</b></span>
                 <span className="mu-vs">VS<small>{fmtTime(next.date)}</small></span>
@@ -66,7 +70,7 @@ export default function Home() {
           ) : null}
         </div>
       </section>
-      {playing && <HypeModal onClose={() => setPlaying(false)} />}
+      {playing && <HypeModal onClose={() => setPlaying(false)} src={hype.full} poster={hype.poster} label={playoffs ? 'Playoffs are coming' : 'Knights hype video'} />}
 
       <div className="grid2">
         <section>
