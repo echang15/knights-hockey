@@ -95,21 +95,29 @@ export function playerGroups(players: Player[], game: Game, checkins: Checkin[])
   return { checkedIn: pool.filter((p) => inIds.has(p.id)), others: pool.filter((p) => !inIds.has(p.id)) };
 }
 
-export interface PeriodSummary { periods: { period: Period; us: number; them: number }[]; us: number; them: number }
+export interface BoxRow { team: 'us' | 'them'; cells: (number | null)[]; total: number; shots: number | null }
+export interface BoxScore { cols: string[]; rows: [BoxRow, BoxRow] }
 
 /**
- * Goals by period for a final game, or null when it would be guesswork: no periods logged, or goals against never
- * logged (unless it was a shutout). 1st-3rd always show; OT only when a play happened in it. Totals are the final score.
+ * The TV-style box score for a final game: goals by period (1st, 2nd, 3rd, OT when it went there, SO for a shootout),
+ * the final, and shots. A team's period cells only show when its logged goals add up to its score (otherwise null, a
+ * dash), so a half-logged game never shows a wrong number. Shots: Knights from skater SOG, opponent from goalie SA.
  */
-export function periodSummary(g: Game): PeriodSummary | null {
+export function boxScore(g: Game): BoxScore | null {
+  if (g.status !== 'final' || g.ourScore == null || g.theirScore == null) return null;
   const plays = g.plays ?? [];
-  if (g.status !== 'final' || g.ourScore == null || g.theirScore == null || !plays.some((p) => p.period)) return null;
-  if (g.theirScore > 0 && !plays.some((p) => p.type === 'oppgoal')) return null;
-  const shown = PERIODS.filter((per) => per !== 'OT' || plays.some((p) => p.period === 'OT'));
-  return {
-    periods: shown.map((period) => ({ period, us: plays.filter((p) => p.period === period && p.type === 'goal').length, them: plays.filter((p) => p.period === period && p.type === 'oppgoal').length })),
-    us: g.ourScore, them: g.theirScore,
+  const so = g.decision === 'SO';
+  const periods = PERIODS.filter((per) => per !== 'OT' || so || g.decision === 'OT' || plays.some((p) => p.period === 'OT'));
+  const cols = [...periods.map(periodLabel), ...(so ? ['SO'] : [])];
+  const row = (team: 'us' | 'them', total: number, shots: number | null): BoxRow => {
+    const kind = team === 'us' ? 'goal' : 'oppgoal';
+    const byPeriod = periods.map((per) => plays.filter((p) => p.type === kind && p.period === per).length);
+    const soGoal = so ? (team === 'us' ? Number(g.ourScore! > g.theirScore!) : Number(g.theirScore! > g.ourScore!)) : 0;
+    const known = byPeriod.reduce((n, x) => n + x, 0) + soGoal === total;
+    return { team, cells: [...(known ? byPeriod : byPeriod.map(() => null)), ...(so ? [known ? soGoal : null] : [])], total, shots };
   };
+  const sum = (xs: (number | undefined)[]) => (xs.some((x) => x != null) ? xs.reduce<number>((n, x) => n + (x ?? 0), 0) : null);
+  return { cols, rows: [row('us', g.ourScore, sum((g.skaters ?? []).map((x) => x.sog))), row('them', g.theirScore, sum((g.goalies ?? []).map((x) => x.sa)))] };
 }
 
 /** The team numbers under the scoreboard. `shotsAgainst` is undefined when no goalie shots were entered. */

@@ -1,5 +1,6 @@
 // Calendar (.ics) files for scheduled games.
 import type { Game } from './types';
+import { locationLine } from './venues';
 
 /** Game times are entered as rink time; the rinks are in Delaware. */
 export const RINK_TZ = 'America/New_York';
@@ -37,7 +38,7 @@ function eventLines(g: Game, opponent: string, now: Date): string[] {
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,
     `SUMMARY:${esc(title)}`,
-    ...(g.location ? [`LOCATION:${esc(g.location)}`] : []),
+    ...(g.location ? [`LOCATION:${esc(locationLine(g.location))}`] : []),
     `URL:${SITE}/game/${g.id}`,
     'END:VEVENT',
   ];

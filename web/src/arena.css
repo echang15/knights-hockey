@@ -403,10 +403,19 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .game-nav-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line-2);background:#fff;color:var(--brand);font:700 14px var(--cond);text-transform:uppercase;letter-spacing:.05em}
 .game-nav-link:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
 @media (max-width:640px){.game-nav-link span{display:none}.game-nav-link{font-size:20px;padding:4px 14px}}
-.period-score{max-width:720px;margin:18px auto 0}
-.period-score td,.period-score th{text-align:center}
-.period-score td.l,.period-score th.l{text-align:left;font-weight:700}
-.period-score td.total{font-weight:900;color:var(--brand)}
+.box-score{max-width:720px;margin:18px auto 0;border:0;background:var(--brand-xdk);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.box-score th{background:#020d07;color:#bfe0cd;font:800 13px var(--cond);letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:8px 10px;border-bottom:3px solid var(--gold)}
+.box-score th.l{text-align:left;color:var(--gold)}
+.box-score td{text-align:center;font:700 22px var(--cond);padding:8px 10px;border-top:1px solid rgba(255,255,255,.1);background:transparent;color:#e4efe8}
+.box-score td.l{text-align:left}
+.box-team{display:inline-flex;align-items:center;gap:10px;font:800 18px var(--cond);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.box-score td.t{background:rgba(254,184,28,.14);color:#fff;font-weight:900;font-size:26px}
+.box-score th.t{color:var(--gold)}
+.box-score td.sog,.box-score th.sog{border-left:2px solid rgba(255,255,255,.18)}
+.box-score td.sog{color:#bfe0cd}
+.box-score tr.won td.t{color:var(--gold)}
+.box-note{text-align:center;font-size:12px;margin:6px 0 0}
+@media (max-width:640px){.box-score td{font-size:18px;padding:7px 6px}.box-team{font-size:14px;gap:6px}.box-score th{padding:7px 6px;font-size:11px}}
 .team-strip{display:flex;justify-content:center;flex-wrap:wrap;gap:0;margin:14px auto 0;max-width:720px;background:var(--brand-dk);border-bottom:3px solid var(--gold)}
 .team-strip div{flex:1 1 110px;display:flex;flex-direction:column;align-items:center;padding:10px 8px;color:#fff}
 .team-strip div+div{border-left:1px solid rgba(255,255,255,.12)}
@@ -416,3 +425,19 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .game-plays li.oppgoal .play-team{background:#8a2a2a}
 .play-log li.oppgoal span{font-weight:400;color:#6b2020}
 .opp-goal-note{margin:0}
+
+/* game page: getting there */
+.venue-card{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);padding:16px 18px}
+.venue-pin{flex:none;width:48px;height:48px;border-radius:50%;background:var(--brand-dk);color:var(--gold);display:grid;place-items:center}
+.venue-pin svg{width:26px;height:26px}
+.venue-info{flex:1 1 240px;display:flex;flex-direction:column;gap:2px}
+.venue-info b{font:800 22px var(--cond);text-transform:uppercase;letter-spacing:.03em;color:var(--brand-xdk)}
+.venue-rink{font:700 13px var(--cond);text-transform:uppercase;letter-spacing:.08em;color:var(--brand)}
+.venue-info address{font-style:normal;color:#4a5550}
+.venue-links{display:flex;gap:8px;flex-wrap:wrap}
+.venue-links .ga-btn{padding:9px 14px;font-size:14px;text-decoration:none}
+@media (max-width:640px){.venue-links{width:100%}.venue-links .ga-btn{flex:1;justify-content:center}}
+.box-score tbody tr:nth-child(even) td{background:transparent}
+.box-score tbody tr:nth-child(even) td.t{background:rgba(254,184,28,.14)}
+.getting-there{margin-bottom:22px}
+@media (max-width:640px){.venue-links .ga-btn{padding:9px 6px;font-size:12px;white-space:nowrap;gap:4px}}

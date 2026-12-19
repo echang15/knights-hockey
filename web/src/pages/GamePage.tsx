@@ -8,8 +8,10 @@ import { OppBadge } from '../components/OppBadge';
 import { GameActions } from '../components/GameActions';
 import { ShareCardButton } from '../components/ShareCard';
 import { opponentOf } from '../../../shared/teams';
-import { PERIODS, goalTags, neighbours, periodLabel, periodSummary, playerLabel, teamStats } from '../../../shared/plays';
+import { PERIODS, goalTags, boxScore, neighbours, periodLabel, playerLabel, teamStats } from '../../../shared/plays';
 import { AWARDS } from '../../../shared/awards';
+import { directionsLinks, venueFor } from '../../../shared/venues';
+import { PinIcon } from '../components/GameActions';
 import type { Play, Player } from '../../../shared/types';
 
 /** One play, worded like describePlay() in shared/plays.ts, with each player linked to their page. */
@@ -23,6 +25,30 @@ function PlayLine({ p, players, opp }: { p: Play; players: Player[]; opp: string
     return <>Goal by {who(p.scorer)} ({helpers.length ? <>assisted by {who(helpers[0])}{helpers[1] && <> and {who(helpers[1])}</>}</> : 'unassisted'})</>;
   }
   return <>{who(p.player)}, {p.minutes} minutes for {p.infraction.toLowerCase()} (served by {who(p.servedBy ?? p.player)})</>;
+}
+
+/** Rink name, address and map links, for an upcoming game at a rink we know. */
+function GettingThere({ location }: { location?: string }) {
+  const v = venueFor(location);
+  if (!v) return null;
+  const d = directionsLinks(v);
+  const link = (href: string, label: string, icon: JSX.Element) => <a href={href} target="_blank" rel="noopener noreferrer" className="ga-btn">{icon}<span>{label}</span></a>;
+  return (
+    <section className="getting-there"><h3 className="sect">Getting there</h3>
+      <div className="venue-card">
+        <div className="venue-pin"><PinIcon /></div>
+        <div className="venue-info">
+          <b>{v.name}</b><span className="venue-rink">{v.rink} · University of Delaware</span>
+          <address>{v.address}</address>
+        </div>
+        <div className="venue-links">
+          {link(d.google, 'Google Maps', <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path fill="currentColor" d="M21.7 11.3 12.7 2.3a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4ZM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5L14 14.5Z" /></svg>)}
+          {link(d.apple, 'Apple Maps', <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path fill="currentColor" d="M15 4 9 2 3 4v18l6-2 6 2 6-2V2l-6 2Zm0 15.8-6-2V4.2l6 2v13.6Z" /></svg>)}
+          {link(d.waze, 'Waze', <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path fill="currentColor" d="M12.5 3C7.8 3 4 6.4 4 10.6c0 1.4-.6 2.6-2 3.3.9 1.6 2.6 2.7 4.5 3a2.5 2.5 0 0 0 4.9.4h2.3a2.5 2.5 0 0 0 4.8-.6C21 15.3 22 13 22 10.6 22 6.4 17.2 3 12.5 3Zm-2.5 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm5 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm-5.2 2.3h.1c.4 0 .7.2.9.5.5.8 1.3 1.2 2.2 1.2s1.7-.4 2.2-1.2a1 1 0 0 1 1.7 1c-.9 1.4-2.3 2.2-3.9 2.2s-3-.8-3.9-2.2a1 1 0 0 1 .7-1.5Z" /></svg>)}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 /** The recap's optional voiceover: nothing downloads until the button is clicked, then it plays with controls. */
@@ -44,10 +70,9 @@ export default function GamePage() {
   // skaters: most points first, then goals, then sweater number
   sk.sort((a, b) => ((b.l.g ?? 0) + (b.l.a ?? 0)) - ((a.l.g ?? 0) + (a.l.a ?? 0)) || (b.l.g ?? 0) - (a.l.g ?? 0) || a.p!.number - b.p!.number);
   const nav = neighbours(data!.games, g.id);
-  const byPeriod = periodSummary(g);
+  const box = boxScore(g);
   const ts = teamStats(g);
   const strip: [string, string | number][] = g.status === 'final' ? [
-    ...(ts.shotsAgainst !== undefined ? [['Shots against', ts.shotsAgainst] as [string, number]] : []),
     ['PP goals', ts.ppg], ...(ts.shg ? [['SH goals', ts.shg] as [string, number]] : []), ['PIM', ts.pim],
     ...(ts.penaltyShots ? [['Penalty shots', ts.penaltyShots] as [string, number]] : []),
   ] : [];
@@ -64,16 +89,20 @@ export default function GamePage() {
       </div>
       <div className="scoreboard">
         <div className="side"><Crest size={64} /><small>KNIGHTS</small><b>{g.status === 'final' ? g.ourScore : '–'}</b></div>
-        <div className="mid">{g.playoff && <span className="playoff-banner">PLAYOFFS</span>}<small>{r ? `FINAL${r.suffix}` : g.status === 'cancelled' ? 'POSTPONED' : 'UPCOMING'}</small><span>{fmtDate(g.date, { weekday: 'long', month: 'long', day: 'numeric' })}</span><span>{fmtTime(g.date)} · {g.location}</span></div>
+        <div className="mid">{g.playoff && <span className="playoff-banner">PLAYOFFS</span>}<small>{r ? `FINAL${r.suffix}` : g.status === 'cancelled' ? 'POSTPONED' : 'UPCOMING'}</small><span>{fmtDate(g.date, { weekday: 'long', month: 'long', day: 'numeric' })}</span><span>{fmtTime(g.date)} · {venueFor(g.location)?.name ?? g.location}</span></div>
         <div className="side"><OppBadge name={opp.name} logoUrl={opp.logoUrl} size={64} /><small>{opp.name.toUpperCase()}</small><b>{g.status === 'final' ? g.theirScore : '–'}</b></div>
       </div>
-      {byPeriod && (
-        <div className="scroll"><table className="period-score">
-          <thead><tr><th className="l">Team</th>{byPeriod.periods.map((x) => <th key={x.period}>{periodLabel(x.period)}</th>)}<th>T</th></tr></thead>
-          <tbody>
-            <tr><td className="l">Knights</td>{byPeriod.periods.map((x) => <td key={x.period}>{x.us}</td>)}<td className="total">{byPeriod.us}</td></tr>
-            <tr><td className="l">{opp.name}</td>{byPeriod.periods.map((x) => <td key={x.period}>{x.them}</td>)}<td className="total">{byPeriod.them}</td></tr>
-          </tbody></table></div>
+      {box && (
+        <div className="scroll"><table className="box-score">
+          <thead><tr><th className="l">Final</th>{box.cols.map((c) => <th key={c}>{c}</th>)}<th className="t">T</th><th className="sog">SOG</th></tr></thead>
+          <tbody>{box.rows.map((row) => (
+            <tr key={row.team} className={row.total > box.rows[row.team === 'us' ? 1 : 0].total ? 'won' : ''}>
+              <td className="l"><span className="box-team">{row.team === 'us' ? <Crest size={26} /> : <OppBadge name={opp.name} logoUrl={opp.logoUrl} size={26} />}{row.team === 'us' ? 'Knights' : opp.name}</span></td>
+              {row.cells.map((c, i) => <td key={i}>{c ?? '–'}</td>)}
+              <td className="t">{row.total}</td><td className="sog">{row.shots ?? '–'}</td>
+            </tr>))}</tbody></table>
+          {box.rows.some((r) => r.cells.some((c) => c === null)) && <p className="box-note muted">Goals by period show once every goal is logged with its period.</p>}
+        </div>
       )}
       {strip.length > 0 && <div className="team-strip">{strip.map(([k, v]) => <div key={k}><b>{v}</b><small>{k}</small></div>)}</div>}
       {g.awards && (g.awards.macho || g.awards.wrench) && (
@@ -82,6 +111,7 @@ export default function GamePage() {
       )}
       {g.status === 'final' && <div className="game-page-actions"><ShareCardButton g={g} opp={opp} players={data!.players} /></div>}
       {g.status === 'scheduled' && <div className="game-page-actions"><GameActions g={g} opponent={opp.name} labels /></div>}
+      {g.status === 'scheduled' && <GettingThere location={g.location} />}
       {g.status === 'scheduled' && <Rsvp game={g} />}
       {(g.plays?.length ?? 0) > 0 && (
         <section><h3 className="sect">Scoring &amp; penalties</h3>

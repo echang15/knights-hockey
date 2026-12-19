@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { venueFor } from '../../../shared/venues';
 import { Link } from 'react-router-dom';
 import { useData } from '../DataContext';
 import { currentSeason, finals, fmtDate, fmtTime, gamesIn, playerStats, ranked, record, rsvpFor } from '../stats';
@@ -56,7 +57,7 @@ export default function Home() {
                 <span className="mu-vs">VS<small>{fmtTime(next.date)}</small></span>
                 <Opp g={next} />
               </div>
-              <p className="mu-foot"><span>{next.location}</span>{isMember ? <span className="tag">{rsvpFor(data!.checkins, next.id).ins.length} IN</span> : <span className="go">Game details →</span>}</p>
+              <p className="mu-foot"><span>{(() => { const v = venueFor(next.location); return v ? `${v.name} · ${v.rink}` : next.location; })()}</span>{isMember ? <span className="tag">{rsvpFor(data!.checkins, next.id).ins.length} IN</span> : <span className="go">Game details →</span>}</p>
             </Link>
           ) : last ? (
             <Link to={`/game/${last.id}`} className="matchup">
