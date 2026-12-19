@@ -26,7 +26,7 @@ export interface GameResult { our: number; their: number; decision?: 'REG' | 'OT
 
 /** Everyone a play involves (scorer and assists, or the penalized player and who served). */
 export const playersIn = (p: Play): string[] =>
-  (p.type === 'goal' ? [p.scorer, p.a1, p.a2] : p.type === 'psmiss' ? [p.shooter] : [p.player, p.servedBy]).filter((x): x is string => !!x);
+  (p.type === 'goal' ? [p.scorer, p.a1, p.a2] : p.type === 'psmiss' ? [p.shooter] : p.type === 'oppgoal' ? [] : [p.player, p.servedBy]).filter((x): x is string => !!x);
 
 /**
  * One line per player: those who played, then anyone in a play, then goalies (first appearance wins the order).
@@ -77,6 +77,7 @@ export const playerLabel = (id: string | undefined, players: Named[]) => {
 /** "Goal by #81 Ryan Harrison (assisted by #10 Dan Meany and #24 Stephen Mulry)" / "#18 Rob Riedel, 2 minutes for roughing (served by #18 Rob Riedel)" */
 export function describePlay(p: Play, players: Named[]): string {
   const n = (id?: string) => playerLabel(id, players);
+  if (p.type === 'oppgoal') return 'Opponent goal';
   if (p.type === 'psmiss') return `Penalty shot by ${n(p.shooter)} (no goal)`;
   if (p.type === 'goal' && p.ps) return `Penalty-shot goal by ${n(p.scorer)}`;
   if (p.type === 'goal') {
@@ -92,4 +93,42 @@ export function playerGroups(players: Player[], game: Game, checkins: Checkin[])
   const inPlays = new Set((game.plays ?? []).flatMap(playersIn));
   const pool = players.filter((p) => !p.retired || inPlays.has(p.id)).sort((a, b) => a.number - b.number);
   return { checkedIn: pool.filter((p) => inIds.has(p.id)), others: pool.filter((p) => !inIds.has(p.id)) };
+}
+
+export interface PeriodSummary { periods: { period: Period; us: number; them: number }[]; us: number; them: number }
+
+/**
+ * Goals by period for a final game, or null when it would be guesswork: no periods logged, or goals against never
+ * logged (unless it was a shutout). 1st-3rd always show; OT only when a play happened in it. Totals are the final score.
+ */
+export function periodSummary(g: Game): PeriodSummary | null {
+  const plays = g.plays ?? [];
+  if (g.status !== 'final' || g.ourScore == null || g.theirScore == null || !plays.some((p) => p.period)) return null;
+  if (g.theirScore > 0 && !plays.some((p) => p.type === 'oppgoal')) return null;
+  const shown = PERIODS.filter((per) => per !== 'OT' || plays.some((p) => p.period === 'OT'));
+  return {
+    periods: shown.map((period) => ({ period, us: plays.filter((p) => p.period === period && p.type === 'goal').length, them: plays.filter((p) => p.period === period && p.type === 'oppgoal').length })),
+    us: g.ourScore, them: g.theirScore,
+  };
+}
+
+/** The team numbers under the scoreboard. `shotsAgainst` is undefined when no goalie shots were entered. */
+export function teamStats(g: Game) {
+  const plays = g.plays ?? [];
+  const goals = plays.filter((p): p is Extract<Play, { type: 'goal' }> => p.type === 'goal');
+  const sa = (g.goalies ?? []).filter((x) => x.sa != null);
+  return {
+    ppg: goals.filter((p) => p.ppg).length,
+    shg: goals.filter((p) => p.shg).length,
+    pim: plays.reduce((n, p) => n + (p.type === 'penalty' ? p.minutes : 0), 0),
+    shotsAgainst: sa.length ? sa.reduce((n, x) => n + (x.sa ?? 0), 0) : undefined,
+    penaltyShots: plays.filter((p) => p.type === 'psmiss' || (p.type === 'goal' && p.ps)).length,
+  };
+}
+
+/** The games either side of `id` by date, skipping cancelled ones. */
+export function neighbours(games: Game[], id: string): { prev?: Game; next?: Game } {
+  const list = games.filter((g) => g.status !== 'cancelled' || g.id === id).sort((a, b) => a.date.localeCompare(b.date));
+  const i = list.findIndex((g) => g.id === id);
+  return i < 0 ? {} : { prev: list[i - 1], next: list[i + 1] };
 }

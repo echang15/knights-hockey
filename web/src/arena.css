@@ -396,3 +396,23 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .edit-profile-photo{width:96px;height:96px;object-fit:cover;flex:none}
 .edit-profile-photo.ph{display:grid;place-items:center;background:var(--brand-dk);color:var(--gold);font:900 36px var(--cond)}
 .captain-digest{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;padding:10px 14px;background:#f4f7f5;border:1px solid var(--line)}
+
+/* game page: prev/next, score by period, team strip, goals against */
+.game-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.game-nav-arrows{display:flex;gap:8px;margin-top:12px}
+.game-nav-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line-2);background:#fff;color:var(--brand);font:700 14px var(--cond);text-transform:uppercase;letter-spacing:.05em}
+.game-nav-link:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media (max-width:640px){.game-nav-link span{display:none}.game-nav-link{font-size:20px;padding:4px 14px}}
+.period-score{max-width:720px;margin:18px auto 0}
+.period-score td,.period-score th{text-align:center}
+.period-score td.l,.period-score th.l{text-align:left;font-weight:700}
+.period-score td.total{font-weight:900;color:var(--brand)}
+.team-strip{display:flex;justify-content:center;flex-wrap:wrap;gap:0;margin:14px auto 0;max-width:720px;background:var(--brand-dk);border-bottom:3px solid var(--gold)}
+.team-strip div{flex:1 1 110px;display:flex;flex-direction:column;align-items:center;padding:10px 8px;color:#fff}
+.team-strip div+div{border-left:1px solid rgba(255,255,255,.12)}
+.team-strip b{font:900 28px var(--cond);line-height:1}
+.team-strip small{font:700 11px var(--cond);text-transform:uppercase;letter-spacing:.08em;color:#bfe0cd;margin-top:4px}
+.game-plays li.oppgoal{background:#f6f6f4;color:#4a5550}
+.game-plays li.oppgoal .play-team{background:#8a2a2a}
+.play-log li.oppgoal span{font-weight:400;color:#6b2020}
+.opp-goal-note{margin:0}

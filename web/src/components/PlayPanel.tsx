@@ -3,6 +3,7 @@ import type { Game, Period, Play, Player } from '../../../shared/types';
 import { INFRACTIONS, PENALTY_MINUTES, PERIODS, describePlay, goalTags, linesFromPlays, periodLabel, playerGroups, replacePlay, withSingleGwg } from '../../../shared/plays';
 import { newId, save } from '../api';
 import { useData } from '../DataContext';
+import { opponentOf } from '../../../shared/teams';
 
 /** Who dressed, when the admin hasn't said yet: the players checked in for this game. */
 export const defaultPlayed = (game: Game, checkinsIn: string[]) =>
@@ -30,7 +31,7 @@ function PlayerSelect({ value, onChange, groups, exclude = [], placeholder = '- 
 export function PlayPanel({ game }: { game: Game }) {
   const { data, reload } = useData();
   const stored = data?.games.find((g) => g.id === game.id);
-  type Kind = 'goal' | 'penalty' | 'ps';
+  type Kind = 'goal' | 'penalty' | 'ps' | 'opp';
   const [type, setType] = useState<Kind>('goal');
   const [psScored, setPsScored] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -65,12 +66,13 @@ export function PlayPanel({ game }: { game: Game }) {
     try { await fn(); after?.(); } catch (e) { setErr((e as Error).message); } // on failure the choices stay, ready to retry
     setBusy(false);
   };
-  const ready = type === 'penalty' ? !!who && !!infraction : !!who;
+  const ready = type === 'opp' ? true : type === 'penalty' ? !!who && !!infraction : !!who;
+  const oppName = opponentOf(stored, data!.teams).name;
   const reset = () => { setEditingId(null); setWho(''); setA1(''); setA2(''); setInfraction(''); setMinutes(2); setServed(''); setPsScored(true); setFlags({ ppg: false, shg: false, gwg: false, gtg: false }); };
   const submit = () => {
     const on = Object.fromEntries(Object.entries(flags).filter(([, v]) => v));
     const id = editingId ?? newId('pl');
-    const play: Play = type === 'goal' ? { id, type: 'goal', scorer: who, period, ...(a1 && { a1 }), ...(a1 && a2 && { a2 }), ...on }
+    const play: Play = type === 'opp' ? { id, type: 'oppgoal', period } : type === 'goal' ? { id, type: 'goal', scorer: who, period, ...(a1 && { a1 }), ...(a1 && a2 && { a2 }), ...on }
       : type === 'ps' ? (psScored ? { id, type: 'goal', scorer: who, period, ps: true, ...on } : { id, type: 'psmiss', shooter: who, period })
       : { id, type: 'penalty', player: who, period, infraction, minutes, servedBy: served || who };
     const next = editingId ? replacePlay(plays, play) : play.type === 'goal' && play.gwg ? withSingleGwg([...plays, play], play.id) : [...plays, play];
@@ -81,6 +83,7 @@ export function PlayPanel({ game }: { game: Game }) {
     reset(); setEditingId(p.id); if (p.period) setPeriod(p.period);
     if (p.type === 'penalty') { setType('penalty'); setWho(p.player); setInfraction(p.infraction); setMinutes(p.minutes); setServed(p.servedBy && p.servedBy !== p.player ? p.servedBy : ''); }
     else if (p.type === 'psmiss') { setType('ps'); setPsScored(false); setWho(p.shooter); }
+    else if (p.type === 'oppgoal') setType('opp');
     else { setType(p.ps ? 'ps' : 'goal'); setWho(p.scorer); setA1(p.a1 ?? ''); setA2(p.a2 ?? ''); setFlags({ ppg: !!p.ppg, shg: !!p.shg, gwg: !!p.gwg, gtg: !!p.gtg }); }
   };
   const removePlay = (p: Play) => { if (confirm('Remove this play?')) run(() => write(plays.filter((x) => x.id !== p.id)), () => { if (p.id === editingId) reset(); }); };
@@ -90,7 +93,7 @@ export function PlayPanel({ game }: { game: Game }) {
   return (
     <div className="play-panel">
       <h4>{editingId ? 'Edit play' : 'Add a play'}</h4>
-      <div className="seg play-type">{([['goal', 'Goal'], ['penalty', 'Penalty'], ['ps', 'Penalty shot']] as const).map(([t, label]) => (
+      <div className="seg play-type">{([['goal', 'Goal'], ['penalty', 'Penalty'], ['ps', 'Penalty shot'], ['opp', `${oppName} goal`]] as const).map(([t, label]) => (
         <button type="button" key={t} className={type === t ? 'on' : ''} onClick={() => setType(t)}>{label}</button>))}</div>
       <label className="period-pick">Period<select value={period} onChange={(e) => setPeriod(e.target.value as Period)}>{PERIODS.map((p) => <option key={p} value={p}>{periodLabel(p)}</option>)}</select></label>
       {type === 'goal' ? (
@@ -102,6 +105,8 @@ export function PlayPanel({ game }: { game: Game }) {
         </div>
         {goalFlags}
         </>
+      ) : type === 'opp' ? (
+        <p className="muted opp-goal-note">A goal against, for the score by period. Pick the period above; it doesn’t count toward anyone’s stats.</p>
       ) : type === 'ps' ? (
         <>
         <div className="row">
@@ -129,7 +134,7 @@ export function PlayPanel({ game }: { game: Game }) {
       <ol className="play-log">
         {plays.length === 0 && <li className="muted">No plays logged yet.</li>}
         {plays.map((p) => (
-          <li key={p.id} className={`play ${p.type}${p.id === editingId ? ' editing' : ''}`}><span><small className="play-period">{p.period ? periodLabel(p.period) : '—'}</small> {describePlay(p, players)}{goalTags(p).map((t) => <span key={t} className="tag goal-tag">{t}</span>)}</span>
+          <li key={p.id} className={`play ${p.type}${p.id === editingId ? ' editing' : ''}`}><span><small className="play-period">{p.period ? periodLabel(p.period) : '—'}</small> {p.type === 'oppgoal' ? `${oppName} goal` : describePlay(p, players)}{goalTags(p).map((t) => <span key={t} className="tag goal-tag">{t}</span>)}</span>
             <span className="play-btns"><button type="button" className="play-edit" title="Edit this play" aria-label="Edit this play" disabled={busy} onClick={() => startEdit(p)}>Edit</button>
             <button type="button" className="play-x" title="Remove this play" aria-label="Remove this play" disabled={busy} onClick={() => removePlay(p)}>✕</button></span></li>
         ))}

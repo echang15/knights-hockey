@@ -46,3 +46,7 @@ assert.equal(validate('seasons', { id: 's1', name: "Fall '26 / Winter '27", star
 for (const [why, body] of [['empty name', { name: '  ', start: '2026-10-01' }], ['long name', { name: 'x'.repeat(61), start: '2026-10-01' }], ['bad start', { name: 'Spring', start: '2026-10' }]] as const)
   assert.equal(typeof validate('seasons', body), 'string', `season should reject: ${why}`);
 console.log('ok');
+// opponent goals: just a period
+assert.equal(validate('games', { ...ok, plays: [{ id: 'o1', type: 'oppgoal', period: '3' }, { id: 'o2', type: 'oppgoal' }] }), null);
+assert.equal(typeof validate('games', { ...ok, plays: [{ id: 'o1', type: 'oppgoal', period: '5' }] }), 'string');
+console.log('ok (oppgoal)');
