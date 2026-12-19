@@ -36,7 +36,7 @@ export default function App() {
       {data && <Ticker games={data.games} />}
       <header className="nav">
         <div className="nav-in">
-          <Link to="/" className="brand"><Crest size={58} /><span><b>{TEAM.name}</b><small>{TEAM.full}</small></span></Link>
+          <Link to="/" className="brand"><Crest size={58} festive /><span><b>{TEAM.name}</b><small>{TEAM.full}</small></span></Link>
           <nav>
             {[['/', 'Home'], ['/schedule', 'Schedule'], ['/roster', 'Roster'], ['/stats', 'Stats'], ['/about', 'History'], ['/blog', 'News'], ['/gallery', 'Gallery']].map(([to, l]) => (
               <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive || (to === '/about' && inHistory) ? 'active' : '')}>{l}</NavLink>

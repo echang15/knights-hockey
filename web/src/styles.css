@@ -41,6 +41,8 @@ code{background:#e6ebe8;padding:1px 5px;border-radius:3px;font-size:.9em}
 .nav-in{position:relative;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:8px 20px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;color:#fff}.brand span{display:flex;flex-direction:column;line-height:1}
 .brand b{font-size:32px;font-weight:900;letter-spacing:.04em}.brand small{color:#bfe0cd;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-top:3px}
+.crest-festive{position:relative;display:inline-flex;flex:none}
+.santa-hat{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 .brand img,.crest-img{object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .nav nav{display:flex;gap:2px;flex:1;flex-wrap:wrap}
 .nav nav a{position:relative;white-space:nowrap;color:#e6f3eb;font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.06em;padding:20px 11px}
