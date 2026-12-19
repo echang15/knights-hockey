@@ -71,6 +71,7 @@ export default function GamePage() {
   sk.sort((a, b) => ((b.l.g ?? 0) + (b.l.a ?? 0)) - ((a.l.g ?? 0) + (a.l.a ?? 0)) || (b.l.g ?? 0) - (a.l.g ?? 0) || a.p!.number - b.p!.number);
   const nav = neighbours(data!.games, g.id);
   const box = boxScore(g);
+  const final = g.status === 'final';
   const ts = teamStats(g);
   const strip: [string, string | number][] = g.status === 'final' ? [
     ['PP goals', ts.ppg], ...(ts.shg ? [['SH goals', ts.shg] as [string, number]] : []), ['PIM', ts.pim],
@@ -87,10 +88,10 @@ export default function GamePage() {
           {nav.next && <Link to={`/game/${nav.next.id}`} className="game-nav-link" title="Next game"><span>{fmtDate(nav.next.date, { month: 'short', day: 'numeric' })} vs {opponentOf(nav.next, data!.teams).name}</span> ›</Link>}
         </span>
       </div>
-      <div className="scoreboard">
-        <div className="side"><Crest size={64} /><small>KNIGHTS</small><b>{g.status === 'final' ? g.ourScore : '–'}</b></div>
+      <div className={`scoreboard${final ? '' : ' upcoming'}`}>
+        <div className="side"><Crest size={final ? 64 : 150} /><small>KNIGHTS</small>{final && <b>{g.ourScore}</b>}</div>
         <div className="mid">{g.playoff && <span className="playoff-banner">PLAYOFFS</span>}<small>{r ? `FINAL${r.suffix}` : g.status === 'cancelled' ? 'POSTPONED' : 'UPCOMING'}</small><span>{fmtDate(g.date, { weekday: 'long', month: 'long', day: 'numeric' })}</span><span>{fmtTime(g.date)} · {venueFor(g.location)?.name ?? g.location}</span></div>
-        <div className="side"><OppBadge name={opp.name} logoUrl={opp.logoUrl} size={64} /><small>{opp.name.toUpperCase()}</small><b>{g.status === 'final' ? g.theirScore : '–'}</b></div>
+        <div className="side"><OppBadge name={opp.name} logoUrl={opp.logoUrl} size={final ? 64 : 150} /><small>{opp.name.toUpperCase()}</small>{final && <b>{g.theirScore}</b>}</div>
       </div>
       {box && (
         <div className="scroll"><table className="box-score">
