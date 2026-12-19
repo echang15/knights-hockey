@@ -83,7 +83,7 @@ export default function App() {
             {auth.isAdmin && <Link to="/admin">Admin</Link>}
           </span>
         </div>
-        <p className="copy">© {new Date().getFullYear()} {TEAM.full}</p>
+        <p className="copy">© {new Date().getFullYear()} {TEAM.full} · Site by <a href="https://ericchang.dev" target="_blank" rel="author noopener" className="site-author">Eric Chang</a></p>
       </footer>
     </>
   );

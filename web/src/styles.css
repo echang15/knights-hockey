@@ -266,6 +266,7 @@ footer{background:var(--brand-xdk);color:#a9c9b7;border-top:4px solid var(--gold
 .foot-nav{display:flex;gap:22px;flex:1;flex-wrap:wrap}.foot-nav a{color:#fff;font:700 16px var(--cond);text-transform:uppercase;letter-spacing:.1em}
 .foot-links{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 footer a:hover,.foot-nav a:hover{color:var(--gold)}
+.site-author{color:#fff;border-bottom:1px solid rgba(254,184,28,.6)}
 .copy{max-width:1200px;margin:0 auto;padding:14px 20px 24px;border-top:1px solid #ffffff1a;font-size:13px;color:#7fa18e}
 .linklike{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-decoration:underline}
 .devrole{display:flex;flex-direction:row;align-items:center;gap:6px;border:1px dashed var(--gold);padding:3px 8px;border-radius:var(--radius);color:var(--gold);text-transform:none}
