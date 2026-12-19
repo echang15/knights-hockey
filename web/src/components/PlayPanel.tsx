@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Game, Period, Play, Player } from '../../../shared/types';
-import { INFRACTIONS, PENALTY_MINUTES, PERIODS, describePlay, goalTags, linesFromPlays, periodLabel, playerGroups, withSingleGwg } from '../../../shared/plays';
+import { INFRACTIONS, PENALTY_MINUTES, PERIODS, describePlay, goalTags, linesFromPlays, periodLabel, playerGroups, replacePlay, withSingleGwg } from '../../../shared/plays';
 import { newId, save } from '../api';
 import { useData } from '../DataContext';
 
@@ -24,13 +24,16 @@ function PlayerSelect({ value, onChange, groups, exclude = [], placeholder = '- 
 }
 
 /**
- * Admin game form: log Knights goals and penalties one at a time. Each add or remove saves the game straight away
+ * Admin game form: log Knights goals, penalties and penalty shots one at a time; edit or remove any of them. Each change saves the game straight away
  * (from the stored copy, so unsaved edits elsewhere in the form are untouched) and rebuilds its stat lines.
  */
 export function PlayPanel({ game }: { game: Game }) {
   const { data, reload } = useData();
   const stored = data?.games.find((g) => g.id === game.id);
-  const [type, setType] = useState<Play['type']>('goal');
+  type Kind = 'goal' | 'penalty' | 'ps';
+  const [type, setType] = useState<Kind>('goal');
+  const [psScored, setPsScored] = useState(true);
+  const [editingId, setEditingId] = useState<string | null>(null);
   // the period sticks between plays: set it once per period (starts at the last logged play's period, else the 1st)
   const [period, setPeriod] = useState<Period>(() => [...(data?.games.find((g) => g.id === game.id)?.plays ?? [])].reverse().find((p) => p.period)?.period ?? '1');
   const [flags, setFlags] = useState({ ppg: false, shg: false, gwg: false, gtg: false });
@@ -62,22 +65,33 @@ export function PlayPanel({ game }: { game: Game }) {
     try { await fn(); after?.(); } catch (e) { setErr((e as Error).message); } // on failure the choices stay, ready to retry
     setBusy(false);
   };
-  const ready = type === 'goal' ? !!who : !!who && !!infraction;
-  const add = () => {
+  const ready = type === 'penalty' ? !!who && !!infraction : !!who;
+  const reset = () => { setEditingId(null); setWho(''); setA1(''); setA2(''); setInfraction(''); setMinutes(2); setServed(''); setPsScored(true); setFlags({ ppg: false, shg: false, gwg: false, gtg: false }); };
+  const submit = () => {
     const on = Object.fromEntries(Object.entries(flags).filter(([, v]) => v));
-    const play: Play = type === 'goal'
-      ? { id: newId('pl'), type: 'goal', scorer: who, period, ...(a1 && { a1 }), ...(a1 && a2 && { a2 }), ...on }
-      : { id: newId('pl'), type: 'penalty', player: who, period, infraction, minutes, servedBy: served || who };
-    const next = play.type === 'goal' && play.gwg ? withSingleGwg([...plays, play], play.id) : [...plays, play];
-    run(() => write(next), () => { setWho(''); setA1(''); setA2(''); setInfraction(''); setMinutes(2); setServed(''); setFlags({ ppg: false, shg: false, gwg: false, gtg: false }); });
+    const id = editingId ?? newId('pl');
+    const play: Play = type === 'goal' ? { id, type: 'goal', scorer: who, period, ...(a1 && { a1 }), ...(a1 && a2 && { a2 }), ...on }
+      : type === 'ps' ? (psScored ? { id, type: 'goal', scorer: who, period, ps: true, ...on } : { id, type: 'psmiss', shooter: who, period })
+      : { id, type: 'penalty', player: who, period, infraction, minutes, servedBy: served || who };
+    const next = editingId ? replacePlay(plays, play) : play.type === 'goal' && play.gwg ? withSingleGwg([...plays, play], play.id) : [...plays, play];
+    run(() => write(next), reset);
   };
-  const removePlay = (p: Play) => { if (confirm('Remove this play?')) run(() => write(plays.filter((x) => x.id !== p.id))); };
+  /** Load a logged play back into the form; saving replaces it in place. */
+  const startEdit = (p: Play) => {
+    reset(); setEditingId(p.id); if (p.period) setPeriod(p.period);
+    if (p.type === 'penalty') { setType('penalty'); setWho(p.player); setInfraction(p.infraction); setMinutes(p.minutes); setServed(p.servedBy && p.servedBy !== p.player ? p.servedBy : ''); }
+    else if (p.type === 'psmiss') { setType('ps'); setPsScored(false); setWho(p.shooter); }
+    else { setType(p.ps ? 'ps' : 'goal'); setWho(p.scorer); setA1(p.a1 ?? ''); setA2(p.a2 ?? ''); setFlags({ ppg: !!p.ppg, shg: !!p.shg, gwg: !!p.gwg, gtg: !!p.gtg }); }
+  };
+  const removePlay = (p: Play) => { if (confirm('Remove this play?')) run(() => write(plays.filter((x) => x.id !== p.id)), () => { if (p.id === editingId) reset(); }); };
+  const goalFlags = <div className="goal-flags">{([['gwg', 'Game-winning goal'], ['gtg', 'Game-tying goal'], ['ppg', 'Power-play goal'], ['shg', 'Shorthanded goal']] as const).map(([k, label]) => (
+    <label key={k} className="check"><span><input type="checkbox" checked={flags[k]} onChange={(e) => flag(k, e.target.checked)} /> {label}</span></label>))}</div>;
 
   return (
     <div className="play-panel">
-      <h4>Add a play</h4>
-      <div className="seg play-type">{(['goal', 'penalty'] as const).map((t) => (
-        <button type="button" key={t} className={type === t ? 'on' : ''} onClick={() => setType(t)}>{t === 'goal' ? 'Goal' : 'Penalty'}</button>))}</div>
+      <h4>{editingId ? 'Edit play' : 'Add a play'}</h4>
+      <div className="seg play-type">{([['goal', 'Goal'], ['penalty', 'Penalty'], ['ps', 'Penalty shot']] as const).map(([t, label]) => (
+        <button type="button" key={t} className={type === t ? 'on' : ''} onClick={() => setType(t)}>{label}</button>))}</div>
       <label className="period-pick">Period<select value={period} onChange={(e) => setPeriod(e.target.value as Period)}>{PERIODS.map((p) => <option key={p} value={p}>{periodLabel(p)}</option>)}</select></label>
       {type === 'goal' ? (
         <>
@@ -86,8 +100,18 @@ export function PlayPanel({ game }: { game: Game }) {
           <label>1st assist<PlayerSelect value={a1} onChange={(v) => { setA1(v); if (!v || v === a2) setA2(''); }} groups={groups} exclude={[who]} placeholder="- none -" /></label>
           <label>2nd assist<PlayerSelect value={a2} onChange={setA2} groups={groups} exclude={[who, a1]} placeholder="- none -" disabled={!a1} /></label>
         </div>
-        <div className="goal-flags">{([['gwg', 'Game-winning goal'], ['gtg', 'Game-tying goal'], ['ppg', 'Power-play goal'], ['shg', 'Shorthanded goal']] as const).map(([k, label]) => (
-          <label key={k} className="check"><span><input type="checkbox" checked={flags[k]} onChange={(e) => flag(k, e.target.checked)} /> {label}</span></label>))}</div>
+        {goalFlags}
+        </>
+      ) : type === 'ps' ? (
+        <>
+        <div className="row">
+          <label>Shooter<PlayerSelect value={who} onChange={setWho} groups={groups} /></label>
+          <div className="seg ps-result" role="group" aria-label="Penalty shot result">
+            <button type="button" className={psScored ? 'on' : ''} onClick={() => setPsScored(true)}>Scored</button>
+            <button type="button" className={!psScored ? 'on' : ''} onClick={() => setPsScored(false)}>No goal</button>
+          </div>
+        </div>
+        {psScored && goalFlags}
         </>
       ) : (
         <div className="row">
@@ -97,13 +121,17 @@ export function PlayPanel({ game }: { game: Game }) {
           <label>Served by<PlayerSelect value={served} onChange={setServed} groups={groups} placeholder="- same player -" /></label>
         </div>
       )}
-      <button type="button" className="btn add-play" disabled={!ready || busy} onClick={add}>{busy ? 'Saving…' : 'Add play'}</button>
+      <div className="play-actions">
+        <button type="button" className="btn add-play" disabled={!ready || busy} onClick={submit}>{busy ? 'Saving…' : editingId ? 'Save changes' : 'Add play'}</button>
+        {editingId && <button type="button" className="btn ghost" disabled={busy} onClick={reset}>Cancel edit</button>}
+      </div>
       {err && <p className="error">Couldn’t save: {err}</p>}
       <ol className="play-log">
         {plays.length === 0 && <li className="muted">No plays logged yet.</li>}
         {plays.map((p) => (
-          <li key={p.id} className={`play ${p.type}`}><span><small className="play-period">{p.period ? periodLabel(p.period) : '—'}</small> {describePlay(p, players)}{goalTags(p).map((t) => <span key={t} className="tag goal-tag">{t}</span>)}</span>
-            <button type="button" className="play-x" title="Remove this play" aria-label="Remove this play" disabled={busy} onClick={() => removePlay(p)}>✕</button></li>
+          <li key={p.id} className={`play ${p.type}${p.id === editingId ? ' editing' : ''}`}><span><small className="play-period">{p.period ? periodLabel(p.period) : '—'}</small> {describePlay(p, players)}{goalTags(p).map((t) => <span key={t} className="tag goal-tag">{t}</span>)}</span>
+            <span className="play-btns"><button type="button" className="play-edit" title="Edit this play" aria-label="Edit this play" disabled={busy} onClick={() => startEdit(p)}>Edit</button>
+            <button type="button" className="play-x" title="Remove this play" aria-label="Remove this play" disabled={busy} onClick={() => removePlay(p)}>✕</button></span></li>
         ))}
       </ol>
     </div>

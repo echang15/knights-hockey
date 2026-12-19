@@ -70,14 +70,17 @@ function validatePlays(b: any): string | null {
     for (const p of b.plays) {
       if (!p || typeof p.id !== 'string' || !ID.test(p.id)) return 'each play needs an id';
       if (p.period !== undefined && !['1', '2', '3', 'OT'].includes(p.period)) return 'period must be 1, 2, 3 or OT';
-      if (['gwg', 'gtg', 'ppg', 'shg'].some((k) => p[k] !== undefined && typeof p[k] !== 'boolean')) return 'goal types must be true/false';
+      if (['gwg', 'gtg', 'ppg', 'shg', 'ps'].some((k) => p[k] !== undefined && typeof p[k] !== 'boolean')) return 'goal types must be true/false';
       if (p.type === 'goal') {
         if (typeof p.scorer !== 'string' || !ID.test(p.scorer) || !optId(p.a1) || !optId(p.a2)) return 'a goal needs a scorer (assists optional)';
+        if (p.ps && (p.a1 || p.a2)) return 'a penalty-shot goal has no assists';
+      } else if (p.type === 'psmiss') {
+        if (typeof p.shooter !== 'string' || !ID.test(p.shooter)) return 'a penalty shot needs a shooter';
       } else if (p.type === 'penalty') {
         if (typeof p.player !== 'string' || !ID.test(p.player) || !optId(p.servedBy)) return 'a penalty needs a player';
         if (typeof p.infraction !== 'string' || !p.infraction.trim() || p.infraction.length > 40) return 'a penalty needs an infraction (≤40 chars)';
         if (!PENALTY_MINUTES.includes(p.minutes)) return 'penalty minutes must be 2, 4, 5 or 10';
-      } else return 'play type must be goal or penalty';
+      } else return 'play type must be goal, penalty or psmiss';
     }
   }
   if (b.played !== undefined && (!Array.isArray(b.played) || b.played.length > 100 || !b.played.every((x: unknown) => typeof x === 'string' && ID.test(x)))) return 'played must be a list of player ids';

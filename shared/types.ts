@@ -108,11 +108,12 @@ export interface PageText { id: string; title: string; body: string }
 /** A named league season (e.g. "Fall '26 / Winter '27"). It runs from `start` (YYYY-MM-DD) until the next season starts. */
 export interface Season { id: string; name: string; start: string }
 
-/** One Knights play, logged from the admin game form (no period or clock). Ids are player ids. */
+/** One Knights play, logged from the admin game form. Ids are player ids. A goal with `ps` was scored on a penalty shot (no assists); `psmiss` is a penalty shot that didn't go in. */
 export type Period = '1' | '2' | '3' | 'OT';
 export type Play =
-  | { id: string; type: 'goal'; scorer: string; a1?: string; a2?: string; period?: Period; gwg?: boolean; gtg?: boolean; ppg?: boolean; shg?: boolean }
-  | { id: string; type: 'penalty'; player: string; infraction: string; minutes: number; servedBy?: string; period?: Period };
+  | { id: string; type: 'goal'; scorer: string; a1?: string; a2?: string; period?: Period; gwg?: boolean; gtg?: boolean; ppg?: boolean; shg?: boolean; ps?: boolean }
+  | { id: string; type: 'penalty'; player: string; infraction: string; minutes: number; servedBy?: string; period?: Period }
+  | { id: string; type: 'psmiss'; shooter: string; period?: Period };
 
 /** A goalie's hand-entered numbers for one game. `decision`: this goalie gets the W/L/OTL; `shutout: false` opts out of the automatic shutout. */
 export interface GoalieLine { playerId: string; sa?: number; ga?: number; soSA?: number; soGA?: number; decision?: boolean; shutout?: boolean }

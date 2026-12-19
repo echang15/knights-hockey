@@ -28,6 +28,14 @@ for (const [why, body] of [
   ['decision not a boolean', { ...ok, goalies: [{ playerId: 'g1', decision: 'x' }] }],
 ] as const) assert.equal(typeof validate('games', body), 'string', `should reject: ${why}`);
 
+// penalty shots: a scored one is a goal with ps (no assists); a missed one names the shooter
+assert.equal(validate('games', { ...ok, plays: [{ id: 'q1', type: 'goal', scorer: 'pa', ps: true }, { id: 'q2', type: 'psmiss', shooter: 'pb', period: '2' }] }), null);
+for (const [why, body] of [
+  ['ps not a boolean', { ...ok, plays: [{ id: 'q1', type: 'goal', scorer: 'pa', ps: 'yes' }] }],
+  ['assisted penalty shot', { ...ok, plays: [{ id: 'q1', type: 'goal', scorer: 'pa', a1: 'pb', ps: true }] }],
+  ['missed shot without shooter', { ...ok, plays: [{ id: 'q2', type: 'psmiss' }] }],
+] as const) assert.equal(typeof validate('games', body), 'string', `should reject: ${why}`);
+
 // recap audio: a site audio file only
 assert.equal(validate('games', { ...ok, recapAudio: '/audio/g-2026-12-17-recap.m4a' }), null);
 for (const bad of ['https://evil.example/x.mp3', '/audio/../secret.m4a', '/photos/x.jpg', 42])

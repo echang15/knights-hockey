@@ -216,6 +216,14 @@ footer::before{content:"";position:absolute;inset:0;background:var(--gold-slash)
 .play-log li.goal span{font-weight:700}
 .play-x{flex:none;width:36px;height:36px;border:1px solid var(--line-2);background:#fff;color:#b3261e;font-size:16px;cursor:pointer;border-radius:4px}
 .play-x:hover{background:#b3261e;color:#fff;border-color:#b3261e}
+.play-btns{display:flex;gap:6px;flex:none}
+.play-edit{flex:none;height:36px;padding:0 12px;border:1px solid var(--line-2);background:#fff;color:var(--brand);font:700 13px var(--cond);text-transform:uppercase;letter-spacing:.05em;cursor:pointer;border-radius:4px}
+.play-edit:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+.play-log li.editing{background:#fff6dc;box-shadow:inset 4px 0 0 var(--gold,#feb81c)}
+.play-actions{display:flex;gap:8px}
+.play-actions .add-play{flex:1}
+.ps-result{align-self:end}
+.ps-result button{min-height:44px;padding:0 16px}
 .played{border:1px solid var(--line-2);padding:10px 14px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px}
 .played legend{font:800 14px var(--cond);text-transform:uppercase;letter-spacing:.06em;color:var(--brand);padding:0 6px}
 .played small{grid-column:1/-1}

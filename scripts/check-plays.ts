@@ -39,7 +39,7 @@ assert.deepEqual(grp2.others.map((p) => p.id), ['old', 'dm', 'rr', 'sm', 'gk', '
 console.log('ok');
 
 // ---- periods, goal types, skater shots/shootouts, goalie results
-import { goalTags, periodLabel, withSingleGwg } from '../shared/plays';
+import { goalTags, periodLabel, withSingleGwg, playersIn, replacePlay } from '../shared/plays';
 {
   const flagged: Play[] = [
     { id: 'f1', type: 'goal', scorer: 'ry', period: '2', ppg: true, gwg: true },
@@ -66,5 +66,20 @@ import { goalTags, periodLabel, withSingleGwg } from '../shared/plays';
   assert.deepEqual(linesFromPlays([], [], gl, [])[0], { playerId: 'gk', sa: 20, ga: 2 }); // not final yet: no result
   assert.equal(periodLabel('2'), '2nd'); assert.equal(periodLabel('OT'), 'OT'); assert.equal(periodLabel(undefined), 'Period not recorded');
   assert.deepEqual(goalTags({ id: 'z', type: 'goal', scorer: 'ry', gwg: true, ppg: true, gtg: false }), ['PPG', 'GWG']);
+  // penalty shots: a scored one is a goal (no assists) tagged PS; a missed one is logged but counts for nothing
+  const psGoal: Play = { id: 'ps1', type: 'goal', scorer: 'ry', ps: true, period: '3' };
+  const psMiss: Play = { id: 'ps2', type: 'psmiss', shooter: 'dm', period: '2' };
+  assert.equal(describePlay(psGoal, P), 'Penalty-shot goal by #81 Ryan Harrison');
+  assert.equal(describePlay(psMiss, P), 'Penalty shot by #10 Dan Meany (no goal)');
+  assert.deepEqual(goalTags(psGoal), ['PS']);
+  assert.deepEqual(goalTags(psMiss), []);
+  assert.deepEqual(linesFromPlays([psGoal, psMiss], [], []), [{ playerId: 'ry', g: 1 }]);
+  assert.deepEqual(playersIn(psMiss), ['dm']);
+  // editing a play keeps its place in the log; a GWG edit clears the flag elsewhere
+  const log: Play[] = [{ id: 'e1', type: 'goal', scorer: 'ry', gwg: true }, { id: 'e2', type: 'goal', scorer: 'dm' }, psMiss];
+  assert.deepEqual(replacePlay(log, { id: 'e2', type: 'goal', scorer: 'sm', a1: 'ry' }).map((x) => x.id), ['e1', 'e2', 'ps2']);
+  assert.equal((replacePlay(log, { id: 'e2', type: 'goal', scorer: 'sm' })[1] as { scorer: string }).scorer, 'sm');
+  assert.deepEqual(replacePlay(log, { id: 'e2', type: 'goal', scorer: 'dm', gwg: true }).map((x) => x.type === 'goal' && !!x.gwg), [false, true, false]);
+  assert.deepEqual(replacePlay(log, { id: 'e2', type: 'penalty', player: 'dm', infraction: 'Hooking', minutes: 2 })[1].type, 'penalty');
   console.log('ok (extras)');
 }

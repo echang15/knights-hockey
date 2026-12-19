@@ -15,6 +15,8 @@ import type { Play, Player } from '../../../shared/types';
 /** One play, worded like describePlay() in shared/plays.ts, with each player linked to their page. */
 function PlayLine({ p, players }: { p: Play; players: Player[] }) {
   const who = (id?: string) => players.some((x) => x.id === id) ? <Link to={`/player/${id}`} className="inline">{playerLabel(id, players)}</Link> : <>{playerLabel(id, players)}</>;
+  if (p.type === 'psmiss') return <>Penalty shot by {who(p.shooter)} (no goal)</>;
+  if (p.type === 'goal' && p.ps) return <>Penalty-shot goal by {who(p.scorer)}</>;
   if (p.type === 'goal') {
     const helpers = [p.a1, p.a2].filter(Boolean) as string[];
     return <>Goal by {who(p.scorer)} ({helpers.length ? <>assisted by {who(helpers[0])}{helpers[1] && <> and {who(helpers[1])}</>}</> : 'unassisted'})</>;

@@ -10,17 +10,23 @@ export const periodLabel = (p?: string) => ({ '1': '1st', '2': '2nd', '3': '3rd'
 
 /** A goal's type tags, in display order. */
 export const goalTags = (p: Play): string[] => p.type !== 'goal' ? [] :
-  ([['PPG', p.ppg], ['SHG', p.shg], ['GWG', p.gwg], ['GTG', p.gtg]] as const).filter(([, on]) => on).map(([t]) => t);
+  ([['PS', p.ps], ['PPG', p.ppg], ['SHG', p.shg], ['GWG', p.gwg], ['GTG', p.gtg]] as const).filter(([, on]) => on).map(([t]) => t);
 
 /** Only one game-winner: clear the flag on every goal but `keepId`. */
 export const withSingleGwg = (plays: Play[], keepId: string): Play[] =>
   plays.map((p) => (p.type === 'goal' && p.gwg && p.id !== keepId ? { ...p, gwg: undefined } : p));
 
+/** Swap in an edited play (same id), keeping its place in the log; a game-winner edit clears the flag elsewhere. */
+export const replacePlay = (plays: Play[], edited: Play): Play[] => {
+  const next = plays.map((p) => (p.id === edited.id ? edited : p));
+  return edited.type === 'goal' && edited.gwg ? withSingleGwg(next, edited.id) : next;
+};
+
 export interface GameResult { our: number; their: number; decision?: 'REG' | 'OT' | 'SO' }
 
 /** Everyone a play involves (scorer and assists, or the penalized player and who served). */
 export const playersIn = (p: Play): string[] =>
-  (p.type === 'goal' ? [p.scorer, p.a1, p.a2] : [p.player, p.servedBy]).filter((x): x is string => !!x);
+  (p.type === 'goal' ? [p.scorer, p.a1, p.a2] : p.type === 'psmiss' ? [p.shooter] : [p.player, p.servedBy]).filter((x): x is string => !!x);
 
 /**
  * One line per player: those who played, then anyone in a play, then goalies (first appearance wins the order).
@@ -39,7 +45,7 @@ export function linesFromPlays(plays: Play[], played: string[], goalies: GoalieL
     if (p.type === 'goal') {
       add(p.scorer, 'g'); if (p.a1) add(p.a1, 'a'); if (p.a2) add(p.a2, 'a');
       if (p.ppg) add(p.scorer, 'ppg'); if (p.shg) add(p.scorer, 'shg'); if (p.gwg) add(p.scorer, 'gwg'); if (p.gtg) add(p.scorer, 'gtg');
-    } else add(p.player, 'pim', p.minutes);
+    } else if (p.type === 'penalty') add(p.player, 'pim', p.minutes);
   }
   for (const s of skaters) {
     const l = line(s.playerId);
@@ -71,6 +77,8 @@ export const playerLabel = (id: string | undefined, players: Named[]) => {
 /** "Goal by #81 Ryan Harrison (assisted by #10 Dan Meany and #24 Stephen Mulry)" / "#18 Rob Riedel, 2 minutes for roughing (served by #18 Rob Riedel)" */
 export function describePlay(p: Play, players: Named[]): string {
   const n = (id?: string) => playerLabel(id, players);
+  if (p.type === 'psmiss') return `Penalty shot by ${n(p.shooter)} (no goal)`;
+  if (p.type === 'goal' && p.ps) return `Penalty-shot goal by ${n(p.scorer)}`;
   if (p.type === 'goal') {
     const helpers = [p.a1, p.a2].filter(Boolean).map(n);
     return `Goal by ${n(p.scorer)} (${helpers.length ? `assisted by ${helpers.join(' and ')}` : 'unassisted'})`;
